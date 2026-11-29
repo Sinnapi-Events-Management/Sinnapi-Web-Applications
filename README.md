@@ -22,7 +22,7 @@ yarn setup:env     # creates apps/*/.env.local from each .env.example (fill in y
 yarn dev:all       # 🚀 runs ALL apps at once (Turborepo, prefixed output)
 ```
 
-Open the four URLs above. Stop everything with `Ctrl+C`.
+Open the four URLs above. Stop everything with `Ctrl+C or Control C on Mac`.
 
 ## Common commands (run from the repo root)
 
