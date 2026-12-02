@@ -5,6 +5,7 @@ import Providers from './providers';
 import PublicNavbar from '@/components/organisms/publicNavbar';
 import PublicFooter from '@/components/organisms/publicFooter';
 import WhatsAppFab from '@/components/atoms/whatsAppFab';
+import ActivityToast from '@/components/organisms/activityToast';
 import { COLOR_MODE_STORAGE_KEY, SITE } from '@/lib/config/site';
 import { fontVariables } from '@/lib/fonts';
 import { RevealRuntime } from '@/lib/motion';
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <PublicFooter />
           </Box>
           <WhatsAppFab />
+          <ActivityToast />
         </Providers>
         {/* Reveal-on-scroll runtime — must stay the last child of <body>. */}
         <RevealRuntime />

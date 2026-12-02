@@ -23,6 +23,7 @@ import type {
   PublicOfferModel,
   CategoryOption,
   SuggestionRow,
+  RecentActivity,
 } from './types';
 
 // Public columns only — vendor email/phone are intentionally excluded everywhere.
@@ -651,4 +652,18 @@ export async function getSearchSuggestions(
   });
   if (error) return [];
   return (data ?? []) as SuggestionRow[];
+}
+
+/**
+ * Recent real activity for the site-wide toast (`list_recent_activity_public`,
+ * migration 20261202000001): anonymised bookings and 4★+ reviews only.
+ * Returns `[]` on failure — the toast is decoration, and no rows simply means
+ * it never appears. Never pad this with invented entries.
+ */
+export async function listRecentActivity(limit = 8): Promise<RecentActivity[]> {
+  const supa = createPublicClient();
+  if (!supa) return [];
+  const { data, error } = await supa.rpc('list_recent_activity_public', { p_limit: limit });
+  if (error) return [];
+  return (data ?? []) as RecentActivity[];
 }
