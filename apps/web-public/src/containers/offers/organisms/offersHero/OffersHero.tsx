@@ -71,7 +71,11 @@ export default function OffersHero({ total }: Props) {
         >
           Offers
         </Typography>
-        <Typography variant="h2" sx={{ fontWeight: 800, maxWidth: '18ch', lineHeight: 1.1 }}>
+        <Typography
+          variant="h2"
+          component="h1"
+          sx={{ fontWeight: 800, maxWidth: '18ch', lineHeight: 1.1 }}
+        >
           {total > 0 ? `${total} live ${total === 1 ? 'offer' : 'offers'}` : 'Offers on Sinnapi'}
         </Typography>
         <Typography sx={{ mt: 2, maxWidth: '58ch', opacity: 0.9, lineHeight: 1.7 }}>

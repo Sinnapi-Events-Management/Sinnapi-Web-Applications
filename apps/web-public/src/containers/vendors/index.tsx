@@ -1,5 +1,6 @@
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { getServiceCategoryOptions } from '@/lib/queries';
+import { Box } from '@sinnapi/ui/atoms';
 import MarketplaceCta from '@/components/organisms/marketplaceCta';
 import VendorsFeatured from './organisms/vendorsFeatured';
 import VendorsBrowser from './organisms/vendorsBrowser';
@@ -39,6 +40,24 @@ export default async function VendorsContainer({
 
   return (
     <>
+      {/* The directory opens straight onto results (no visual header), but the
+          page still needs one <h1> for search engines and screen readers. */}
+      <Box
+        component="h1"
+        sx={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          p: 0,
+          m: -1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          whiteSpace: 'nowrap',
+          border: 0,
+        }}
+      >
+        Find verified event vendors in Uganda
+      </Box>
       <HydrationBoundary state={dehydrate(queryClient)}>
         <VendorsBrowser
           featuredCount={featured.length}
