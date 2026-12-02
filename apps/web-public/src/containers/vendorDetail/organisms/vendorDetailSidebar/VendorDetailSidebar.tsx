@@ -1,5 +1,6 @@
 import NextLink from 'next/link';
 import { Box, Paper, Stack, Typography, Button, Divider } from '@sinnapi/ui/atoms';
+import ShareButton from '@/components/atoms/shareButton';
 import { Alert } from '@sinnapi/ui/molecules';
 import { Storefront, Lock as LockIcon, Language } from '@mui/icons-material';
 import { common, gradientStops, palette, withAlpha } from '@sinnapi/ui/tokens';
@@ -139,28 +140,22 @@ export default function VendorDetailSidebar({ vendor }: { vendor: VendorDetailMo
                 href={portalProfileHref}
                 {...newTab}
                 variant="contained"
+                color="secondary"
                 size="large"
                 sx={{ flex: 1 }}
               >
                 Request a quote
               </Button>
-              {/* Was "Message vendor". Client–vendor messaging is switched off
-                  (`FEATURES.clientVendorMessaging`), and the portal profile
-                  this now opens hides its own message button for the same
-                  reason — so the old label promised the one thing the
-                  destination cannot currently do. Named for what the click
-                  actually delivers instead. If messaging is restored, this is
-                  the label to revisit; the href does not change. */}
-              <Button
-                component={NextLink}
-                href={portalProfileHref}
-                {...newTab}
-                variant="outlined"
-                size="large"
-                sx={{ flex: 1 }}
-              >
-                View vendor profile
-              </Button>
+              {/* The old second button ("View vendor profile") opened the same
+                  portal page as the quote button, on the vendor's own profile.
+                  Sharing is the useful second action here: most event planning
+                  in Uganda is a group decision made over WhatsApp. */}
+              <ShareButton
+                title={`${vendor.business_name} on Sinnapi`}
+                label="Share this vendor"
+                tooltip="Share this vendor"
+                sx={{ flex: 1, minHeight: 48 }}
+              />
             </Stack>
             {vendor.website && (
               <Button

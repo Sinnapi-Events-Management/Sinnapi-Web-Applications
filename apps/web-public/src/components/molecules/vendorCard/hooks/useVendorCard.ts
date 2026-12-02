@@ -1,7 +1,8 @@
 import { formatMoney } from '@/lib/config/site';
 import type { VendorCardModel } from '@/lib/types';
 
-const PLACEHOLDER_IMAGE = '/placeholder-vendor.svg';
+/** Used when a vendor has no image at all; cards render a monogram instead. */
+export const PLACEHOLDER_IMAGE = '/placeholder-vendor.svg';
 
 /**
  * Derives the display-ready values for a vendor card from its raw model.

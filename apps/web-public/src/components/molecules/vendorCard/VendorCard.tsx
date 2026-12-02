@@ -1,11 +1,15 @@
 import NextLink from 'next/link';
-import { Box, Typography, Chip, Rating, Stack, LogoMedia } from '@sinnapi/ui/atoms';
-import { Card, CardActionArea, CardContent, CardMedia } from '@sinnapi/ui/molecules';
-import { Verified as VerifiedIcon, Place as PlaceIcon } from '@mui/icons-material';
+import { Box, Typography, Chip, Stack } from '@sinnapi/ui/atoms';
+import { Card, CardActionArea, CardContent } from '@sinnapi/ui/molecules';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import PlaceIcon from '@mui/icons-material/Place';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
 import type { VendorCardModel } from '@/lib/types';
 import { useVendorCard } from './hooks/useVendorCard';
 import CategoryChips from './atoms/CategoryChips';
+import VendorCardMedia from './atoms/VendorCardMedia';
+import RatingLine from './atoms/RatingLine';
 
 /**
  * Presentational Server Component for a single vendor in a listing grid.
@@ -38,6 +42,7 @@ export default function VendorCard({
           borderColor: 'primary.main',
         },
         '&:hover .vendor-card-media': { transform: 'scale(1.06)' },
+        '&:hover .vendor-card-cta svg': { transform: 'translateX(3px)' },
       }}
     >
       <CardActionArea
@@ -46,33 +51,18 @@ export default function VendorCard({
         sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
         <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-          {isLogo ? (
-            <LogoMedia
-              src={image}
-              alt={`${vendor.business_name} logo`}
-              height={180}
-              className="vendor-card-media"
+          <VendorCardMedia src={image} name={vendor.business_name} isLogo={isLogo} height={180} />
+          {!isLogo && (
+            // Bottom scrim so the badge stays legible over bright photos.
+            <Box
+              aria-hidden
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                background: `linear-gradient(to top, ${withAlpha(common.black, 0.28)} 0%, transparent 42%)`,
+              }}
             />
-          ) : (
-            <>
-              <CardMedia
-                component="img"
-                height="180"
-                image={image}
-                alt={vendor.business_name}
-                className="vendor-card-media"
-                sx={{ bgcolor: 'action.hover', transition: 'transform .4s ease' }}
-              />
-              {/* Bottom scrim so the badge stays legible over bright photos. */}
-              <Box
-                aria-hidden
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  background: `linear-gradient(to top, ${withAlpha(common.black, 0.28)} 0%, transparent 42%)`,
-                }}
-              />
-            </>
           )}
           {vendor.is_featured && (
             <Chip
@@ -83,7 +73,7 @@ export default function VendorCard({
             />
           )}
         </Box>
-        <CardContent sx={{ width: '100%' }}>
+        <CardContent sx={{ width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <Stack direction="row" spacing={0.5} alignItems="center">
             <Typography variant="h6" noWrap>
               {vendor.business_name}
@@ -102,22 +92,44 @@ export default function VendorCard({
             </Stack>
           )}
           <CategoryChips categories={categories} />
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
-            <Rating value={vendor.avg_rating} precision={0.5} size="small" readOnly />
-            <Typography variant="caption" color="text.secondary">
-              ({vendor.review_count})
-            </Typography>
+          <RatingLine avg={vendor.avg_rating} count={vendor.review_count} />
+          <Box sx={{ flex: 1 }} />
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{ mt: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}
+          >
+            {price ? (
+              <Typography variant="body2" component="p">
+                <Box component="span" color="text.secondary">
+                  From{' '}
+                </Box>
+                <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  {price}
+                </Box>
+              </Typography>
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                Price on request
+              </Typography>
+            )}
+            <Stack
+              direction="row"
+              spacing={0.25}
+              alignItems="center"
+              className="vendor-card-cta"
+              sx={{
+                color: 'primary.main',
+                fontWeight: 600,
+                fontSize: 14,
+                '[data-mui-color-scheme="dark"] &': { color: 'primary.light' },
+              }}
+            >
+              <span>View</span>
+              <ArrowForwardRounded sx={{ fontSize: 16, transition: 'transform .25s ease' }} />
+            </Stack>
           </Stack>
-          {price && (
-            <Typography variant="body2" sx={{ mt: 1 }}>
-              <Box component="span" color="text.secondary">
-                From{' '}
-              </Box>
-              <Box component="span" fontWeight={600}>
-                {price}
-              </Box>
-            </Typography>
-          )}
         </CardContent>
       </CardActionArea>
     </Card>

@@ -1,24 +1,19 @@
 'use client';
 import NextLink from 'next/link';
 import { Box, Button, Paper, Stack, Typography } from '@sinnapi/ui/atoms';
+import RequestQuoteOutlined from '@mui/icons-material/RequestQuoteOutlined';
+import ShareButton from '@/components/atoms/shareButton';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
 import { NEW_TAB_LINK_PROPS, isExternalHref } from '@/lib/config/site';
 import { VENDOR_CTA_ANCHOR_ID } from '../../utils/ctaAnchor';
 import { useVendorDetailCtaBar } from './hooks/useVendorDetailCtaBar';
 
 /**
- * Both buttons, sharing the row equally.
- *
- * 48px is the floor for a one-handed tap target and these sit above it: this
- * is the page's conversion moment, and the bar has no other job to spend its
- * height on. 56px from `sm` up, where there is room for it.
- *
- * Width is the constraint, not height. "View vendor profile" is the longest
- * label either action will ever carry and it has to clear a 360px screen on
- * one line — wrapping would make the bar two rows tall and truncating would
- * leave "View vendor pro…" — so the type and the inner padding both step down
- * on `xs`. At 14px that label measures ~150px against the ~164px each button
- * gets there, which is the margin the smaller horizontal padding buys back.
+ * One primary action. The bar used to carry two buttons that opened the same
+ * portal page ("Request a quote" and "View vendor profile" — on the vendor's
+ * profile), which halved each tap target and pushed the price off small
+ * phones. Now: price on the left at every width, one full-strength quote
+ * button, and a compact share (most shares here go out over WhatsApp).
  */
 const ACTION_SX = {
   flex: 1,
@@ -26,7 +21,7 @@ const ACTION_SX = {
   whiteSpace: 'nowrap',
   fontSize: { xs: 18, sm: 20 },
   fontWeight: 600,
-  px: { xs: 1, sm: 2 },
+  px: { xs: 1.5, sm: 2.5 },
 } as const;
 
 type Props = {
@@ -109,42 +104,48 @@ export default function VendorDetailCtaBar({ vendorName, price, portalProfileHre
         transition: 'transform .24s ease, visibility .24s',
       }}
     >
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        {price && (
-          /* From `sm` up only. On a 360px phone the price block and two
-               legible buttons do not share one row, and between the two the
-               buttons are what the bar exists for — the price is already in
-               the band at the top of the page and on every package card. */
-          <Box sx={{ display: { xs: 'none', sm: 'block' }, flexShrink: 0 }}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-              Starting from
-            </Typography>
-            <Typography variant="subtitle1" sx={{ lineHeight: 1.2, fontWeight: 700 }}>
-              {price}
-            </Typography>
-          </Box>
-        )}
+      <Stack direction="row" spacing={1.25} alignItems="center">
+        <Box sx={{ flexShrink: 0, minWidth: 0, maxWidth: { xs: 132, sm: 'none' } }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: 'block', lineHeight: 1.2 }}
+          >
+            {price ? 'Starting from' : 'Pricing'}
+          </Typography>
+          <Typography
+            noWrap
+            sx={{ lineHeight: 1.25, fontWeight: 700, fontSize: { xs: 16, sm: 18 } }}
+          >
+            {price ?? 'On request'}
+          </Typography>
+        </Box>
 
-        <Stack direction="row" spacing={1} sx={{ flex: 1, minWidth: 0 }}>
-          <Button
-            component={NextLink}
-            href={portalProfileHref}
-            {...newTab}
-            variant="contained"
-            sx={ACTION_SX}
-          >
-            Request a quote
-          </Button>
-          <Button
-            component={NextLink}
-            href={portalProfileHref}
-            {...newTab}
-            variant="outlined"
-            sx={ACTION_SX}
-          >
-            View vendor profile
-          </Button>
-        </Stack>
+        <Button
+          component={NextLink}
+          href={portalProfileHref}
+          {...newTab}
+          variant="contained"
+          color="secondary"
+          startIcon={<RequestQuoteOutlined />}
+          sx={ACTION_SX}
+        >
+          Request a quote
+        </Button>
+        <ShareButton
+          title={`${vendorName} on Sinnapi`}
+          label=""
+          tooltip="Share this vendor"
+          sx={{
+            minWidth: 52,
+            minHeight: { xs: 52, sm: 56 },
+            px: 0,
+            flexShrink: 0,
+            border: 1,
+            borderColor: 'divider',
+            '& .MuiButton-startIcon': { m: 0 },
+          }}
+        />
       </Stack>
     </Paper>
   );
