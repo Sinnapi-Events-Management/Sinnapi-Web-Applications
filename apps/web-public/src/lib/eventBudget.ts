@@ -1,13 +1,25 @@
 import { formatMoney } from '@/lib/config/site';
 import type { EventCardModel } from '@/lib/types';
 
+/**
+ * Budget bounds as entered, with a zero/negative minimum treated as "no
+ * minimum" — "USh 0 – USh 8,000,000" reads as a typo; "Up to USh 8,000,000"
+ * is what the planner meant.
+ */
+function bounds(event: EventCardModel): { min: number | null; max: number | null } {
+  const min = event.budget_min != null && event.budget_min > 0 ? event.budget_min : null;
+  const max = event.budget_max != null && event.budget_max > 0 ? event.budget_max : null;
+  return { min, max };
+}
+
 /** Full budget label from the event's [min, max] range; null when unpriced. */
 export function budgetLabel(event: EventCardModel): string | null {
   const { currency } = event;
-  const min = event.budget_min;
-  const max = event.budget_max;
+  const { min, max } = bounds(event);
   if (min != null && max != null)
-    return `${formatMoney(min, currency)} – ${formatMoney(max, currency)}`;
+    return min === max
+      ? formatMoney(min, currency)
+      : `${formatMoney(min, currency)} – ${formatMoney(max, currency)}`;
   if (min != null) return `From ${formatMoney(min, currency)}`;
   if (max != null) return `Up to ${formatMoney(max, currency)}`;
   return null;
@@ -51,8 +63,7 @@ function compactAmount(value: number): string {
  * symbol once and stays short enough to sit on a single line in a tile.
  */
 export function compactBudgetLabel(event: EventCardModel): string | null {
-  const min = event.budget_min;
-  const max = event.budget_max;
+  const { min, max } = bounds(event);
   if (min == null && max == null) return null;
 
   const symbol = currencySymbol(event.currency ?? 'UGX');

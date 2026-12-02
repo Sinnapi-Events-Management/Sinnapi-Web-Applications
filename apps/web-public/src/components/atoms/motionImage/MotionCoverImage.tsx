@@ -9,7 +9,7 @@ export type MotionCoverImageProps = {
 /**
  * Plain `<img>` counterpart to MotionImage, for cover photos whose URL is
  * arbitrary (Supabase storage / CMS) and so bypasses next/image's optimizer —
- * see EventDetailHero / VendorDetailHero. Same `data-reveal="image"` entrance
+ * see EventDetailHero. Same `data-reveal="image"` entrance
  * driven by the site-wide runtime in `@/lib/motion`; absolutely positioned to
  * fill its parent, so the marker sits on the image rather than a wrapper.
  */
