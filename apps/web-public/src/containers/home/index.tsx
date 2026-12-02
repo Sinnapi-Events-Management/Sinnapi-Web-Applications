@@ -18,7 +18,7 @@ import FinalCta from './organisms/finalCta';
  * fetching to the getHomeData server loader (presentation vs. logic split).
  */
 export default async function HomeContainer() {
-  const { featured, events } = await getHomeData();
+  const { featured, events, categories, categoryTotal } = await getHomeData();
 
   return (
     <>
@@ -31,7 +31,7 @@ export default async function HomeContainer() {
       <HowItWorks />
       <EventsInspiration events={events} />
       <DualCta />
-      <CategoryGrid />
+      <CategoryGrid categories={categories} total={categoryTotal} />
       <OurClients />
       <Testimonials />
       <OurPartners />

@@ -68,6 +68,20 @@ html[data-motion] [data-reveal='image']:not([data-revealed]) {
   transform: scale(1.045);
 }
 
+/* Category line art draws itself in when its revealed ancestor enters view.
+   Strokes carry pathLength=1 (see CategoryIcon), so a dash of 1 is the whole
+   stroke regardless of its real length. Same arming rule: no data-motion,
+   nothing is hidden. */
+.cat-art .cat-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1000ms cubic-bezier(0.33, 1, 0.68, 1)
+    calc(var(--reveal-delay, 0ms) + 120ms);
+}
+html[data-motion] [data-reveal]:not([data-revealed]) .cat-art .cat-stroke {
+  stroke-dashoffset: 1;
+}
+
 /* ── Marquee ribbon (src/components/atoms/marquee) ─────────────────────────── */
 @keyframes sinnapi-marquee {
   from {

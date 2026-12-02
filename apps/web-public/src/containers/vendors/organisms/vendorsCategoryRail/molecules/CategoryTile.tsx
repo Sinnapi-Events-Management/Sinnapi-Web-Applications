@@ -1,10 +1,15 @@
 'use client';
 import type { ElementType } from 'react';
 import { Box, ButtonBase, Typography } from '@sinnapi/ui/atoms';
+import CategoryIcon from '@/components/atoms/categoryIcon';
+import { categoryTileSx } from '@/components/molecules/categoryTile/categoryTileSx';
 
 type CategoryTileProps = {
   label: string;
-  icon: ElementType;
+  /** Category key → hand-drawn/outlined category icon. */
+  categoryKey?: string;
+  /** Explicit icon for non-category tiles (e.g. "All"). */
+  icon?: ElementType;
   active: boolean;
   /** Result count; omitted while counts are unavailable. */
   count?: number;
@@ -14,12 +19,14 @@ type CategoryTileProps = {
 };
 
 /**
- * One icon-over-label tile. The whole tile is the tap target (≥ 76×84px, well
- * past the 44px minimum) and the icon sits in a circle so the selected state
- * reads from across the room, not just from a thin underline.
+ * Filter tile for the `/vendors` rail: one rounded icon-over-label button, in
+ * the same language as the home category band. The whole tile is the tap
+ * target (≥ 88×104px). Look shared with the landing-page link tiles via
+ * `categoryTileSx`.
  */
 export default function CategoryTile({
   label,
+  categoryKey,
   icon: Icon,
   active,
   count,
@@ -34,61 +41,23 @@ export default function CategoryTile({
       data-active={active}
       // The visible label is clipped to two lines; the name stays complete here.
       aria-label={count != null ? `${label}, ${count} vendors` : label}
-      sx={{
-        flex: '0 0 auto',
-        width: { xs: 80, md: 92 },
-        px: 0.5,
-        pt: 1,
-        pb: 1.25,
-        gap: 0.75,
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
-        borderRadius: 2,
-        scrollSnapAlign: 'center',
-        opacity: disabled ? 0.4 : 1,
-        borderBottom: '2px solid',
-        borderColor: active ? 'primary.main' : 'transparent',
-        transition: 'background-color .2s ease, border-color .2s ease, opacity .2s ease',
-        '&:hover': { bgcolor: 'action.hover' },
-        '&.Mui-focusVisible': { outline: '2px solid', outlineColor: 'primary.main' },
-      }}
+      sx={categoryTileSx(active, disabled)}
     >
-      <Box
-        sx={{
-          width: 48,
-          height: 48,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          border: '1px solid',
-          borderColor: active ? 'primary.main' : 'divider',
-          bgcolor: active ? 'primary.main' : 'background.paper',
-          color: active ? 'primary.contrastText' : 'text.secondary',
-          transition: 'all .2s ease',
-        }}
-      >
-        <Icon fontSize="small" />
+      <Box className="tile-icon">
+        {categoryKey ? (
+          <CategoryIcon categoryKey={categoryKey} size={40} />
+        ) : Icon ? (
+          <Icon sx={{ fontSize: 32 }} />
+        ) : null}
       </Box>
-      <Typography
-        variant="caption"
-        sx={{
-          lineHeight: 1.25,
-          fontWeight: active ? 700 : 500,
-          color: active ? 'text.primary' : 'text.secondary',
-          textAlign: 'center',
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          overflowWrap: 'anywhere',
-          minHeight: '2.5em',
-        }}
-      >
+      <Typography component="span" className="tile-label">
         {label}
       </Typography>
       {count != null && (
-        <Typography variant="caption" sx={{ color: 'text.disabled', lineHeight: 1, fontSize: 11 }}>
+        <Typography
+          component="span"
+          sx={{ opacity: active ? 0.8 : 0.55, lineHeight: 1, fontSize: 11 }}
+        >
           {count}
         </Typography>
       )}

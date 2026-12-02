@@ -1,4 +1,5 @@
 import { listFeaturedVendors, listPublicEvents } from '@/lib/queries';
+import { getRankedCategories } from '@/lib/categories';
 
 /**
  * Upper bound on the featured spotlight. The rail scrolls horizontally, so this
@@ -26,10 +27,11 @@ const EVENTS_LIMIT = 3;
  * what is actually published.
  */
 export async function getHomeData() {
-  const [featured, events] = await Promise.all([
+  const [featured, events, categories] = await Promise.all([
     listFeaturedVendors(FEATURED_LIMIT),
     listPublicEvents(EVENTS_LIMIT),
+    getRankedCategories(),
   ]);
 
-  return { featured, events };
+  return { featured, events, categories, categoryTotal: categories.length };
 }

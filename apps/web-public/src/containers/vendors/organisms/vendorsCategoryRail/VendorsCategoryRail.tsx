@@ -5,7 +5,6 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import GridView from '@mui/icons-material/GridView';
 import type { CategoryOption, VendorFacetCounts } from '@/lib/types';
 import { useVendorsFilters } from '../../hooks/useVendorsFilters';
-import { iconForCategory } from '../../data/categoryIcons';
 import { useCategoryRail } from './hooks/useCategoryRail';
 import CategoryTile from './molecules/CategoryTile';
 
@@ -52,7 +51,8 @@ export default function VendorsCategoryRail({ categories, facetCounts }: Vendors
         role="group"
         sx={{
           display: 'flex',
-          gap: { xs: 0.25, md: 0.5 },
+          gap: { xs: 1, md: 1.5 },
+          py: 1,
           overflowX: 'auto',
           px: { xs: 2, sm: 0 },
           scrollSnapType: 'x proximity',
@@ -76,7 +76,7 @@ export default function VendorsCategoryRail({ categories, facetCounts }: Vendors
             <CategoryTile
               key={category.key}
               label={category.name}
-              icon={iconForCategory(category.name)}
+              categoryKey={category.key}
               active={active}
               count={count}
               disabled={count === 0 && !active}
@@ -96,7 +96,7 @@ export default function VendorsCategoryRail({ categories, facetCounts }: Vendors
             sx={{
               display: { xs: 'none', md: 'inline-flex' },
               position: 'absolute',
-              top: 24,
+              top: 52,
               [side === 'start' ? 'left' : 'right']: -12,
               bgcolor: 'background.paper',
               border: '1px solid',
