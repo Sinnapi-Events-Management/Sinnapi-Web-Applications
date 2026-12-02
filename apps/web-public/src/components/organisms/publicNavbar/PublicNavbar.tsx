@@ -3,23 +3,20 @@ import { useState } from 'react';
 import NextLink from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Container, Box, Button, IconButton, Stack, Divider } from '@sinnapi/ui/atoms';
-import {
-  PrimaryButton,
-  List,
-  ListItemButton,
-  ListItemText,
-  ThemeToggle,
-} from '@sinnapi/ui/molecules';
-import { AppBar, Toolbar, Drawer } from '@sinnapi/ui/organisms';
+import { Container, Box, Button, IconButton, Stack } from '@sinnapi/ui/atoms';
+import { PrimaryButton, ThemeToggle } from '@sinnapi/ui/molecules';
+import { AppBar, Toolbar } from '@sinnapi/ui/organisms';
 import { useColorScheme } from '@sinnapi/ui/theme';
 import type { Theme } from '@sinnapi/ui/theme';
 import { useScrollTrigger } from '@sinnapi/ui/system';
-import { Menu as MenuIcon } from '@mui/icons-material';
-import { common, withAlpha } from '@sinnapi/ui/tokens';
+import MenuIcon from '@mui/icons-material/MenuRounded';
+import SearchRounded from '@mui/icons-material/SearchRounded';
+import { common, gradientStops, withAlpha } from '@sinnapi/ui/tokens';
 import { PRIMARY_NAV, SITE } from '@/lib/config/site';
 import { isActiveHref } from '@/lib/nav';
+import { openSiteSearch } from '@/lib/searchEvents';
 import NavTopBar from './atoms/NavTopBar';
+import NavDrawer from './molecules/NavDrawer';
 
 export default function PublicNavbar() {
   const [open, setOpen] = useState(false);
@@ -72,21 +69,6 @@ export default function PublicNavbar() {
         }),
   });
 
-  // The active item in the mobile drawer gets the same soft-teal pill plus a
-  // brand accent bar down its leading edge — a common modern "current section"
-  // cue in vertical nav lists.
-  const drawerActiveSx = {
-    borderRadius: 1.5,
-    '&.Mui-selected': {
-      backgroundColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.1)',
-      borderLeft: '3px solid',
-      borderColor: 'primary.main',
-      '&:hover': {
-        backgroundColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.16)',
-      },
-    },
-  };
-
   // The "Become a Vendor" CTA doubles as a nav entry to `/apply`, so it lights up
   // like the primary-nav items when the vendor-application flow is open.
   const applyActive = isActiveHref(pathname, '/apply');
@@ -110,6 +92,7 @@ export default function PublicNavbar() {
       // mode the default AppBar paints its own `var(--AppBar-background)` (plus a dark-mode
       // Paper overlay), which would otherwise override the solid surface we set below.
       color="transparent"
+      className={transparent ? 'nav-transparent' : undefined}
       sx={{
         transition: 'background-color .3s ease, color .3s ease, border-color .3s ease',
         backdropFilter: transparent ? 'none' : 'blur(8px)',
@@ -124,6 +107,9 @@ export default function PublicNavbar() {
         ...(transparent
           ? null
           : { '[data-mui-color-scheme="dark"] &': { backgroundColor: 'background.paper' } }),
+        // Without JS the scroll hook never runs, so the home bar would stay
+        // see-through over light sections. Give it the deep-teal fill instead.
+        'html:not([data-js]) &.nav-transparent': { backgroundColor: gradientStops.tealDeep },
       }}
     >
       {/* Utility bar — discovery search (left) + contact & socials (right). Sits
@@ -144,7 +130,7 @@ export default function PublicNavbar() {
               width={626}
               height={399}
               priority
-              style={{ height: 40, width: 'auto' }}
+              style={{ height: 'clamp(32px, 9vw, 40px)', width: 'auto' }}
             />
           </Box>
 
@@ -203,6 +189,15 @@ export default function PublicNavbar() {
           </Stack>
 
           <Box sx={{ flex: 1, display: { lg: 'none' } }} />
+          {/* Phones: the search strip above is hidden, so search lives here. */}
+          <IconButton
+            color="inherit"
+            aria-label="Search vendors and events"
+            onClick={openSiteSearch}
+            sx={{ display: { xs: 'inline-flex', md: 'none' } }}
+          >
+            <SearchRounded />
+          </IconButton>
           <ThemeToggle scrolled={scrolled} sx={{ display: { lg: 'none' } }} />
           <IconButton
             color="inherit"
@@ -215,57 +210,7 @@ export default function PublicNavbar() {
         </Toolbar>
       </Container>
 
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
-        <Box sx={{ width: 280 }} role="presentation" onClick={() => setOpen(false)}>
-          <List>
-            {PRIMARY_NAV.map((item) => {
-              const active = isActiveHref(pathname, item.href);
-              return (
-                <ListItemButton
-                  key={item.href}
-                  component={NextLink}
-                  href={item.href}
-                  selected={active}
-                  aria-current={active ? 'page' : undefined}
-                  sx={active ? drawerActiveSx : undefined}
-                >
-                  <ListItemText
-                    primary={item.label}
-                    primaryTypographyProps={{
-                      fontWeight: active ? 700 : undefined,
-                      color: active ? 'primary.main' : undefined,
-                    }}
-                  />
-                </ListItemButton>
-              );
-            })}
-          </List>
-          <Divider />
-          <List>
-            <ListItemButton
-              component={NextLink}
-              href="/apply"
-              selected={applyActive}
-              aria-current={applyActive ? 'page' : undefined}
-              sx={applyActive ? drawerActiveSx : undefined}
-            >
-              <ListItemText
-                primary="Become a Vendor"
-                primaryTypographyProps={{
-                  fontWeight: applyActive ? 700 : undefined,
-                  color: applyActive ? 'primary.main' : undefined,
-                }}
-              />
-            </ListItemButton>
-            <ListItemButton component={NextLink} href="/sign-in">
-              <ListItemText primary="Sign in" />
-            </ListItemButton>
-            <ListItemButton component={NextLink} href="/sign-up">
-              <ListItemText primary="Get started" />
-            </ListItemButton>
-          </List>
-        </Box>
-      </Drawer>
+      <NavDrawer open={open} onClose={() => setOpen(false)} pathname={pathname ?? '/'} />
     </AppBar>
   );
 }

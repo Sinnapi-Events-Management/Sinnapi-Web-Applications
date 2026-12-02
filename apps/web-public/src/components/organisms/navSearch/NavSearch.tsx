@@ -1,9 +1,11 @@
 'use client';
+import { useEffect } from 'react';
 import { type Theme } from '@sinnapi/ui/theme';
 import { type SxProps } from '@sinnapi/ui/system';
 import { useNavSearch } from './hooks/useNavSearch';
 import SearchTrigger from './molecules/SearchTrigger';
 import SearchOverlay from './molecules/SearchOverlay';
+import { OPEN_SEARCH_EVENT } from '@/lib/searchEvents';
 
 type NavSearchProps = {
   /** When true, styles the pill for legibility over the dark hero overlay. */
@@ -29,6 +31,14 @@ type NavSearchProps = {
  */
 export default function NavSearch({ transparent = false, sx }: NavSearchProps) {
   const search = useNavSearch();
+  const { openWith } = search;
+
+  // Other controls (phone header icon, bottom nav, drawer) open this palette.
+  useEffect(() => {
+    const onOpen = () => openWith();
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
+  }, [openWith]);
 
   return (
     <>

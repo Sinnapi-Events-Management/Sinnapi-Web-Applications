@@ -92,6 +92,16 @@ html[data-motion] [data-reveal]:not([data-revealed]) .cat-art .cat-stroke {
   }
 }
 
+/* Room at the end of the document for the phone bottom nav (BottomNav,
+   64px + the home-indicator inset), so the footer's last row isn't hidden
+   behind it. The sticky-CTA rule below is more specific and wins while a
+   page's own action bar replaces the nav. */
+@media (max-width: 899.95px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Room at the end of the document while a page's fixed mobile action bar is
    up, so the footer's last row can be scrolled clear of it. On <body> rather
    than inside the page, because the footer lives in the root layout and the

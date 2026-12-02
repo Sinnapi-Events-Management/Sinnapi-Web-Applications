@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Box } from '@sinnapi/ui/atoms';
 import { ColorSchemeScript } from '@sinnapi/ui/theme';
 import Providers from './providers';
@@ -6,6 +6,7 @@ import PublicNavbar from '@/components/organisms/publicNavbar';
 import PublicFooter from '@/components/organisms/publicFooter';
 import WhatsAppFab from '@/components/atoms/whatsAppFab';
 import ActivityToast from '@/components/organisms/activityToast';
+import BottomNav from '@/components/organisms/bottomNav';
 import { COLOR_MODE_STORAGE_KEY, SITE } from '@/lib/config/site';
 import { fontVariables } from '@/lib/fonts';
 import { RevealRuntime } from '@/lib/motion';
@@ -28,6 +29,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// viewport-fit=cover exposes env(safe-area-inset-*) so the bottom nav and
+// floating buttons clear the iPhone home indicator.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#07504D',
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
@@ -44,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Box>
           <WhatsAppFab />
           <ActivityToast />
+          <BottomNav />
         </Providers>
         {/* Reveal-on-scroll runtime — must stay the last child of <body>. */}
         <RevealRuntime />

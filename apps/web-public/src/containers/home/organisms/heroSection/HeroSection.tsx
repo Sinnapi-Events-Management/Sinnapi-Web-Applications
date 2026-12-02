@@ -40,7 +40,7 @@ export default function HeroSection({ categories, regions }: HeroSectionProps) {
         color: common.white,
         backgroundColor: 'primary.dark',
         // Clears the fixed, transparent navbar that overlays the hero.
-        pt: { xs: 17, md: 18 },
+        pt: { xs: 12, md: 18 },
         pb: { xs: 6, md: 12 },
       }}
     >

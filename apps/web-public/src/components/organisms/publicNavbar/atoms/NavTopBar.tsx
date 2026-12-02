@@ -27,6 +27,9 @@ export default function NavTopBar({ transparent = false }: { transparent?: boole
   return (
     <Box
       sx={{
+        // Phones get a single compact header row (search moves to an icon
+        // there and to the bottom nav), so the strip starts at tablet width.
+        display: { xs: 'none', md: 'block' },
         bgcolor: transparent ? 'transparent' : 'primary.main',
         borderBottom: 1,
         borderColor: transparent ? withAlpha(common.white, 0.16) : withAlpha(common.black, 0.14),

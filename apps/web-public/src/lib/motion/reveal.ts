@@ -14,6 +14,9 @@
  * viewport, and a MutationObserver picks up elements added by client-side
  * navigation. Reduced-motion users never get `data-motion`, so nothing hides.
  *
+ * It also sets `<html data-js>` first thing, so CSS can tell a no-JS visit
+ * apart (e.g. the home navbar's transparent state needs JS to turn solid).
+ *
  * Elements carry `suppressHydrationWarning` because the script adds
  * `data-revealed` before React sees the DOM; React never manages that
  * attribute, so it is never stripped on re-render.
@@ -40,7 +43,7 @@ export function staggerDelay(index: number, step = STAGGER_STEP_MS): number {
  * anything throws, `data-motion` is never set and content stays visible.
  */
 export const REVEAL_SCRIPT = `(function(){try{
-var d=document,h=d.documentElement;
+var d=document,h=d.documentElement;h.setAttribute('data-js','');
 if(!('IntersectionObserver' in window))return;
 if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){var e=es[i];if(e.isIntersecting){e.target.setAttribute('${REVEALED_ATTR}','');io.unobserve(e.target);}}},{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
