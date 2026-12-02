@@ -193,8 +193,8 @@ export default function HeroSection() {
                 pl: { md: 4 },
               }}
             >
-              {/* Primary tall image */}
-              <ScrollReveal
+              {/* Primary tall image — the LCP element, so it paints immediately (no reveal). */}
+              <Box
                 sx={{
                   position: 'relative',
                   width: '100%',
@@ -212,9 +212,10 @@ export default function HeroSection() {
                   fill
                   placeholder="blur"
                   sizes="(max-width: 900px) 90vw, 40vw"
+                  priority
                   style={{ objectFit: 'cover' }}
                 />
-              </ScrollReveal>
+              </Box>
 
               {/* Offset secondary image — hidden on the smallest screens to avoid clutter */}
               <ScrollReveal

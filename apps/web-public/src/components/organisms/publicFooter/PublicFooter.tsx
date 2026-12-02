@@ -164,7 +164,7 @@ export default function PublicFooter() {
                 );
                 return href ? (
                   <Link
-                    key={label}
+                    key={href ?? label}
                     href={href}
                     underline="none"
                     {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -177,7 +177,7 @@ export default function PublicFooter() {
                     {content}
                   </Link>
                 ) : (
-                  <Box key={label}>{content}</Box>
+                  <Box key={href ?? label}>{content}</Box>
                 );
               })}
             </Stack>

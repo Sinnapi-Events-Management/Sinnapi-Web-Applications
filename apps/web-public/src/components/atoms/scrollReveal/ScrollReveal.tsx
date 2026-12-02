@@ -1,46 +1,48 @@
-'use client';
-
-import type { ReactNode } from 'react';
+import type { CSSProperties, ElementType, ReactNode } from 'react';
 import { Box } from '@sinnapi/ui/atoms';
 import type { Theme } from '@sinnapi/ui/theme';
 import type { SxProps } from '@sinnapi/ui/system';
-import { useEntranceMotion } from '@/hooks/useEntranceMotion';
+import type { RevealVariant } from '@/lib/motion';
 
 type ScrollRevealProps = {
   children: ReactNode;
-  /** Stagger delay in ms — pass `index * step` to cascade a list. */
+  /** Stagger delay in ms — use `staggerDelay(index)` from `@/lib/motion` for lists. */
   delay?: number;
-  /** Initial downward offset in px before the element settles into place. */
+  /** Travel distance in px for the directional variants. */
   y?: number;
+  /** Entrance flavour. Defaults to a fade + lift. */
+  variant?: RevealVariant;
+  /** Rendered element (e.g. 'li', 'section'). Defaults to a div. */
+  component?: ElementType;
   /** Extra styles merged onto the wrapper (e.g. `height: '100%'` for grid cells). */
   sx?: SxProps<Theme>;
 };
 
 /**
- * Reveal-on-scroll wrapper. Fades + lifts its children into place the first time
- * they enter the viewport, then disconnects — a one-shot, GPU-only transition
- * (opacity + transform) that stays cheap on the main thread.
+ * Reveal-on-scroll wrapper. A pure marker: it renders visible HTML tagged with
+ * `data-reveal`, and the site-wide runtime (`@/lib/motion`) animates it in the
+ * first time it enters the viewport. No client JS of its own, so it can wrap
+ * server components without pulling them into the client bundle, and the
+ * content is never hidden behind hydration.
  *
- * Deliberately framework-free (no animation dependency): a single
- * IntersectionObserver drives a CSS transition. Honours `prefers-reduced-motion`
- * and degrades gracefully where IO is unavailable by showing content immediately,
- * so the copy is never trapped behind an animation that won't run.
+ * Don't wrap the hero / LCP image or headline — above-the-fold content should
+ * paint immediately.
  */
-export default function ScrollReveal({ children, delay = 0, y = 24, sx }: ScrollRevealProps) {
-  const { ref, shown } = useEntranceMotion<HTMLDivElement>();
+export default function ScrollReveal({
+  children,
+  delay = 0,
+  y = 24,
+  variant = 'up',
+  component = 'div',
+  sx,
+}: ScrollRevealProps) {
+  const style = {
+    '--reveal-delay': `${delay}ms`,
+    '--reveal-distance': `${y}px`,
+  } as CSSProperties;
 
   return (
-    <Box
-      ref={ref}
-      sx={{
-        opacity: shown ? 1 : 0,
-        transform: shown ? 'none' : `translateY(${y}px)`,
-        transition: `opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 600ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-        // Only hint the compositor while a transition is still pending.
-        willChange: shown ? 'auto' : 'opacity, transform',
-        ...sx,
-      }}
-    >
+    <Box component={component} data-reveal={variant} suppressHydrationWarning style={style} sx={sx}>
       {children}
     </Box>
   );

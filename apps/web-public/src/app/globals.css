@@ -29,6 +29,55 @@ a {
   }
 }
 
+/* ── Reveal-on-scroll (see src/lib/motion/reveal.ts) ─────────────────────────
+   Content is visible by default. Only once the inline runtime has proven it
+   can reveal things does it set <html data-motion>, which arms the hidden
+   start state below. No JS / reduced motion → no data-motion → nothing hides.
+   Only opacity + transform animate (compositor-only, no layout or CLS). */
+:root {
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-duration: 560ms;
+}
+
+[data-reveal] {
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0ms),
+    transform calc(var(--reveal-duration) + 80ms) var(--reveal-ease) var(--reveal-delay, 0ms);
+}
+
+[data-reveal='image'] {
+  --reveal-duration: 900ms;
+}
+
+html[data-motion] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+html[data-motion] [data-reveal='up']:not([data-revealed]) {
+  transform: translate3d(0, var(--reveal-distance, 24px), 0);
+}
+html[data-motion] [data-reveal='left']:not([data-revealed]) {
+  transform: translate3d(calc(var(--reveal-distance, 24px) * -1), 0, 0);
+}
+html[data-motion] [data-reveal='right']:not([data-revealed]) {
+  transform: translate3d(var(--reveal-distance, 24px), 0, 0);
+}
+html[data-motion] [data-reveal='scale']:not([data-revealed]) {
+  transform: scale(0.94);
+}
+html[data-motion] [data-reveal='image']:not([data-revealed]) {
+  transform: scale(1.045);
+}
+
+/* ── Marquee ribbon (src/components/atoms/marquee) ─────────────────────────── */
+@keyframes sinnapi-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 /* Room at the end of the document while a page's fixed mobile action bar is
    up, so the footer's last row can be scrolled clear of it. On <body> rather
    than inside the page, because the footer lives in the root layout and the

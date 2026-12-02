@@ -7,6 +7,7 @@ import PublicFooter from '@/components/organisms/publicFooter';
 import WhatsAppFab from '@/components/atoms/whatsAppFab';
 import { COLOR_MODE_STORAGE_KEY, SITE } from '@/lib/config/site';
 import { fontVariables } from '@/lib/fonts';
+import { RevealRuntime } from '@/lib/motion';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body>
         {/* Applies the persisted color scheme before paint — must stay first in <body>. */}
         <ColorSchemeScript modeStorageKey={COLOR_MODE_STORAGE_KEY} />
@@ -42,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Box>
           <WhatsAppFab />
         </Providers>
+        {/* Reveal-on-scroll runtime — must stay the last child of <body>. */}
+        <RevealRuntime />
       </body>
     </html>
   );
