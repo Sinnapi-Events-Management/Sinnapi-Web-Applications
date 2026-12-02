@@ -1,0 +1,204 @@
+import NextLink from 'next/link';
+import Image from 'next/image';
+import { Box, Button, Container, Stack, Typography } from '@sinnapi/ui/atoms';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
+import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
+import { common, gradientStops, withAlpha } from '@sinnapi/ui/tokens';
+import ScrollReveal from '@/components/atoms/scrollReveal';
+import { staggerDelay } from '@/lib/motion';
+import { IMAGES } from '@/lib/assets';
+
+/** Platform facts only — each one is something the vendor portal does today. */
+const BENEFITS = [
+  'Receive quote requests from clients planning real events',
+  'Get paid safely — client deposits are held in escrow',
+  'Instant WhatsApp alerts when a new request comes in',
+  'Show off your work with photos, videos and packages',
+];
+
+const DEEP_GOLD = '#7A5A09';
+const DARK = '[data-mui-color-scheme="dark"] &';
+
+/**
+ * Supply-side recruitment band. Deep-gold field (gold is the vendor colour
+ * across the site) with the benefits a vendor actually gets, one primary
+ * door to /apply and a secondary one to pricing. The photo carries a
+ * clearly-illustrative "new quote request" card to show the product, not to
+ * claim activity.
+ */
+export default function VendorBand() {
+  return (
+    <Box
+      component="section"
+      aria-labelledby="home-vendor-band-title"
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        color: common.white,
+        background: `linear-gradient(120deg, ${gradientStops.goldDark} 0%, ${DEEP_GOLD} 100%)`,
+        [DARK]: {
+          background: 'none',
+          bgcolor: 'background.paper',
+          color: 'text.primary',
+          borderBlock: 1,
+          borderColor: 'divider',
+        },
+      }}
+    >
+      <Container sx={{ py: { xs: 7, md: 10 } }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+            gap: { xs: 5, md: 8 },
+            alignItems: 'center',
+          }}
+        >
+          <Box>
+            <ScrollReveal>
+              <Typography
+                variant="overline"
+                sx={{
+                  color: withAlpha(common.white, 0.8),
+                  letterSpacing: '0.18em',
+                  [DARK]: { color: 'secondary.main' },
+                }}
+              >
+                For vendors
+              </Typography>
+              <Typography
+                id="home-vendor-band-title"
+                variant="h2"
+                sx={{ mt: 0.5, color: 'inherit' }}
+              >
+                Grow your event business with Sinnapi
+              </Typography>
+            </ScrollReveal>
+
+            <Stack component="ul" spacing={1.75} sx={{ listStyle: 'none', p: 0, m: 0, mt: 3.5 }}>
+              {BENEFITS.map((b, i) => (
+                <ScrollReveal key={b} component="li" variant="left" delay={staggerDelay(i, 80)}>
+                  <Stack direction="row" spacing={1.5} alignItems="flex-start">
+                    <CheckCircleRounded
+                      sx={{
+                        mt: '3px',
+                        fontSize: 22,
+                        color: common.white,
+                        opacity: 0.95,
+                        [DARK]: { color: 'secondary.main' },
+                      }}
+                    />
+                    <Typography sx={{ fontSize: { xs: 18, md: 20 }, lineHeight: 1.4 }}>
+                      {b}
+                    </Typography>
+                  </Stack>
+                </ScrollReveal>
+              ))}
+            </Stack>
+
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4.5 }}>
+              <Button
+                component={NextLink}
+                href="/apply"
+                size="large"
+                variant="contained"
+                sx={{
+                  bgcolor: common.white,
+                  color: DEEP_GOLD,
+                  '&:hover': { bgcolor: withAlpha(common.white, 0.9) },
+                  [DARK]: { bgcolor: 'secondary.main', color: 'secondary.contrastText' },
+                }}
+              >
+                List your business
+              </Button>
+              <Button
+                component={NextLink}
+                href="/pricing"
+                size="large"
+                variant="outlined"
+                sx={{
+                  color: 'inherit',
+                  borderColor: withAlpha(common.white, 0.7),
+                  '&:hover': { borderColor: common.white, bgcolor: withAlpha(common.white, 0.08) },
+                  [DARK]: { borderColor: 'divider' },
+                }}
+              >
+                See plans & pricing
+              </Button>
+            </Stack>
+          </Box>
+
+          <ScrollReveal
+            variant="right"
+            sx={{ position: 'relative', maxWidth: 520, width: '100%', mx: 'auto' }}
+          >
+            <Box
+              sx={{
+                position: 'relative',
+                aspectRatio: '5 / 4',
+                borderRadius: '28px',
+                overflow: 'hidden',
+                boxShadow: `0 30px 60px ${withAlpha(common.black, 0.3)}`,
+              }}
+            >
+              <Image
+                src={IMAGES.ceremonyLawn.src}
+                alt={IMAGES.ceremonyLawn.alt}
+                fill
+                placeholder="blur"
+                sizes="(min-width: 900px) 40vw, 90vw"
+                style={{ objectFit: 'cover' }}
+              />
+            </Box>
+            {/* Illustrative product card — shows what a vendor receives. */}
+            <Box
+              aria-label="Example: a new quote request notification"
+              role="img"
+              sx={{
+                position: 'absolute',
+                left: { xs: 12, md: -28 },
+                bottom: { xs: -22, md: 28 },
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+                p: 1.75,
+                pr: 2.5,
+                borderRadius: '18px',
+                bgcolor: common.white,
+                color: '#1A1320',
+                boxShadow: `0 18px 40px ${withAlpha(common.black, 0.28)}`,
+                '@keyframes vendorBandFloat': {
+                  '0%, 100%': { transform: 'translateY(0)' },
+                  '50%': { transform: 'translateY(-6px)' },
+                },
+                animation: 'vendorBandFloat 5s ease-in-out infinite',
+              }}
+            >
+              <Box
+                sx={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: '12px',
+                  display: 'grid',
+                  placeItems: 'center',
+                  bgcolor: withAlpha(gradientStops.gold, 0.15),
+                  color: gradientStops.goldDark,
+                }}
+              >
+                <NotificationsActiveRounded />
+              </Box>
+              <Box>
+                <Typography sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>
+                  New quote request
+                </Typography>
+                <Typography sx={{ fontSize: 14, color: '#5C5468', lineHeight: 1.3 }}>
+                  Wedding decor · 250 guests
+                </Typography>
+              </Box>
+            </Box>
+          </ScrollReveal>
+        </Box>
+      </Container>
+    </Box>
+  );
+}

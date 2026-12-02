@@ -1,4 +1,4 @@
-import { listFeaturedVendors, listPublicEvents } from '@/lib/queries';
+import { getEventTypes, listFeaturedVendors, listPublicEvents } from '@/lib/queries';
 import { getRankedCategories } from '@/lib/categories';
 
 /**
@@ -27,11 +27,19 @@ const EVENTS_LIMIT = 3;
  * what is actually published.
  */
 export async function getHomeData() {
-  const [featured, events, categories] = await Promise.all([
+  const [featured, events, categories, eventTypes] = await Promise.all([
     listFeaturedVendors(FEATURED_LIMIT),
     listPublicEvents(EVENTS_LIMIT),
     getRankedCategories(),
+    // Ribbon copy only; an outage just hides the ribbon.
+    getEventTypes().catch(() => []),
   ]);
 
-  return { featured, events, categories, categoryTotal: categories.length };
+  return {
+    featured,
+    events,
+    categories,
+    categoryTotal: categories.length,
+    occasionNames: eventTypes.map((t) => t.name),
+  };
 }
