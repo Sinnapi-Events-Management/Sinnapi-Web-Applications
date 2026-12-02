@@ -76,6 +76,10 @@ verify_jwt = false
 [functions.vendor-application]
 verify_jwt = false
 
+# Public website contact form; protected by Turnstile + a per-address rate limit.
+[functions.contact-enquiry]
+verify_jwt = false
+
 [functions.promote-intake]
 verify_jwt = true
 
