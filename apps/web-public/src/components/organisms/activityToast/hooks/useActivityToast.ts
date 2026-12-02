@@ -11,6 +11,9 @@ const FIRST_DELAY_MS = 8_000;
 const VISIBLE_MS = 6_000;
 /** Gap between toasts. */
 const GAP_MS = 20_000;
+/** The first toast waits until the visitor has scrolled this far, so it
+ *  never covers a hero call-to-action on the first screen. */
+const MIN_SCROLL_PX = 480;
 /** Never more than this many in one visit — it's a signal, not a feed. */
 const MAX_PER_SESSION = 4;
 
@@ -91,6 +94,10 @@ export function useActivityToast() {
       if (session.dismissed || session.shown >= MAX_PER_SESSION) return;
       if (document.visibilityState !== 'visible') {
         timerRef.current = setTimeout(showNext, GAP_MS);
+        return;
+      }
+      if (indexRef.current === 0 && window.scrollY < MIN_SCROLL_PX) {
+        timerRef.current = setTimeout(showNext, 1_000);
         return;
       }
       setCurrent(items[indexRef.current % items.length]);
