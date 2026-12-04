@@ -77,7 +77,7 @@ export function CheckoutSummaryPanel({
                 component="p"
                 fontWeight={800}
                 aria-live="polite"
-                sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}
+                sx={{ fontVariantNumeric: 'lining-nums tabular-nums', textAlign: 'right' }}
               >
                 {totalAmount}
               </Typography>

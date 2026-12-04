@@ -69,7 +69,11 @@ function AmountTile({
       <Typography
         variant={emphasis ? 'h5' : 'h6'}
         fontWeight={emphasis ? 800 : 700}
-        sx={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', lineHeight: 1.2 }}
+        sx={{
+          fontVariantNumeric: 'lining-nums tabular-nums',
+          overflowWrap: 'anywhere',
+          lineHeight: 1.2,
+        }}
       >
         {amount}
       </Typography>

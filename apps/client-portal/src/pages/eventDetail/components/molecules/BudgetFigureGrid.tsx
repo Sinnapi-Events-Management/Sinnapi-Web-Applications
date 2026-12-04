@@ -66,7 +66,7 @@ export default function BudgetFigureGrid({ budget }: Props) {
             variant="subtitle1"
             sx={{
               fontWeight: 700,
-              fontVariantNumeric: 'tabular-nums',
+              fontVariantNumeric: 'lining-nums tabular-nums',
               // Only the overage is coloured. Emphasis on the others is
               // carried by weight, so red means one thing on this card.
               color: f.emphasis && budget.state === 'exceeded' ? 'error.main' : 'text.primary',

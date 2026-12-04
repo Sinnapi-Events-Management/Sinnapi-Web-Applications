@@ -27,7 +27,7 @@ export function MoneyRows({ rows, band, width = 290 }: Props) {
         flexDirection: 'column',
         fontSize: 13,
         color: PAPER.ink,
-        fontVariantNumeric: 'tabular-nums',
+        fontVariantNumeric: 'lining-nums tabular-nums',
       }}
     >
       {rows.map((row) => (

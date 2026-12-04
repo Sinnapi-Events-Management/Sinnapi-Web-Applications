@@ -1,7 +1,7 @@
 'use client';
 import { experimental_extendTheme as extendTheme, type ThemeOptions } from '@mui/material/styles';
 import { palette, charcoal, fonts, withAlpha } from './tokens';
-import { modalOverrides } from './theme';
+import { modalOverrides, numeralOverrides } from './theme';
 
 /**
  * The **portal** design language — shared by admin, client and vendor.
@@ -86,6 +86,7 @@ export const portalThemeBase: ThemeOptions = {
   components: {
     // Shared across all four apps: the 4px-blurred modal scrim.
     ...modalOverrides,
+    ...numeralOverrides,
     // Gold (`secondary`) as the default action colour — see the balance note
     // above. Applies to contained, outlined and text alike;
     // `secondary.contrastText` keeps solid buttons AA-legible, and

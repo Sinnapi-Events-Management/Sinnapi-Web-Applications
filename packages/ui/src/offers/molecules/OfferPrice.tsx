@@ -63,7 +63,7 @@ export function OfferPrice({
           <Typography
             variant={variants.list}
             color="text.disabled"
-            sx={{ textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}
+            sx={{ textDecoration: 'line-through', fontVariantNumeric: 'lining-nums tabular-nums' }}
           >
             {formatAmount(listTotal, currency)}
           </Typography>
@@ -80,7 +80,7 @@ export function OfferPrice({
         sx={{
           fontWeight: 800,
           lineHeight: 1.15,
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           color: discounted ? 'success.main' : 'text.primary',
           // Long figures in a narrow card column must not push the layout wide.
           overflowWrap: 'anywhere',

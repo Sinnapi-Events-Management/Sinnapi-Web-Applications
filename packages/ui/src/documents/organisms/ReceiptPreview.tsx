@@ -83,7 +83,7 @@ export function ReceiptPreview({ receipt }: { receipt: ReceiptView }) {
             sx={{
               fontSize: { xs: 30, sm: 42 },
               fontWeight: 700,
-              fontVariantNumeric: 'tabular-nums',
+              fontVariantNumeric: 'lining-nums tabular-nums',
               lineHeight: 1.1,
             }}
           >

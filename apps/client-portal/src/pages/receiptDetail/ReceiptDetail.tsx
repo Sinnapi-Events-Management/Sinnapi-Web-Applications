@@ -78,7 +78,7 @@ export default function ReceiptDetail() {
                 <Typography
                   variant="h6"
                   fontWeight={700}
-                  sx={{ fontVariantNumeric: 'tabular-nums' }}
+                  sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
                 >
                   {formatDocumentMoney(row.amount, row.currency)}
                 </Typography>

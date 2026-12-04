@@ -80,7 +80,7 @@ function Figure({
       </Typography>
       <Typography
         variant="subtitle1"
-        sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: tone }}
+        sx={{ fontWeight: 700, fontVariantNumeric: 'lining-nums tabular-nums', color: tone }}
       >
         {value}
       </Typography>

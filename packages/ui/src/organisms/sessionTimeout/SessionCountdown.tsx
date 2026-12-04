@@ -24,7 +24,7 @@ export function SessionCountdown({ remainingMs, warningMs }: SessionCountdownPro
         component="p"
         align="center"
         aria-live="polite"
-        sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}
+        sx={{ fontVariantNumeric: 'lining-nums tabular-nums', fontWeight: 600 }}
       >
         {seconds}s
       </Typography>

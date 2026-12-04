@@ -40,7 +40,7 @@ export function ReceiptTotal({ label, amount, caption, size = 'hero' }: ReceiptT
         sx={{
           fontWeight: 700,
           lineHeight: 1.15,
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           // A long amount in a narrow rail wraps rather than pushing the
           // panel wider than the grid column it was given.
           overflowWrap: 'anywhere',

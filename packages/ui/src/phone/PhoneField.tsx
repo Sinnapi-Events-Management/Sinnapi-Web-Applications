@@ -165,6 +165,10 @@ export function PhoneField({
         autoComplete="tel-national"
         placeholder={country === 'UG' ? '772 123456' : undefined}
         fullWidth
+        // A flex child keeps its content's min width unless told otherwise;
+        // without this the label + input's default size pushed the row past
+        // a 320px screen (iPhone SE) by ~21px.
+        sx={{ flex: 1, minWidth: 0 }}
       />
     </Stack>
   );

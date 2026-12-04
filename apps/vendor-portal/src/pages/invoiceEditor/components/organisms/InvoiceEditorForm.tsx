@@ -220,7 +220,7 @@ export default function InvoiceEditorForm(props: Props) {
           spacing={1}
           sx={{ px: 0.5, mb: 1 }}
         >
-          <Typography fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Typography fontWeight={700} sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
             <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary', mr: 1 }}>
               Total
             </Box>

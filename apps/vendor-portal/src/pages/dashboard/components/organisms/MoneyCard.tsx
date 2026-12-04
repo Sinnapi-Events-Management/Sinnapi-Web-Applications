@@ -43,7 +43,7 @@ function Line({
       </Stack>
       <Typography
         fontWeight={700}
-        sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+        sx={{ fontVariantNumeric: 'lining-nums tabular-nums', whiteSpace: 'nowrap' }}
       >
         {value}
       </Typography>

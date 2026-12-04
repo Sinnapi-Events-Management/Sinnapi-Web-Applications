@@ -64,10 +64,11 @@ export default function HeroStat({
           <Typography
             variant="h1"
             sx={{
-              // Proportional figures: tabular digits read loose at display size.
+              // Proportional (not tabular) figures: tabular digits read loose at display
+              // size. Lining, like every number in the apps — see numeralOverrides.
               fontSize: { xs: '2.5rem', sm: '3rem' },
               lineHeight: 1.05,
-              fontVariantNumeric: 'normal',
+              fontVariantNumeric: 'lining-nums',
             }}
           >
             {formatValue(value, format)}

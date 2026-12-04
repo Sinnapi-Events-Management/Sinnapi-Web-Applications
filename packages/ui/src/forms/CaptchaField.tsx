@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { Box, FormHelperText, useTheme } from '@mui/material';
 import type { CaptchaFieldBinding } from './useCaptcha';
@@ -18,6 +19,17 @@ export type CaptchaFieldProps = CaptchaFieldBinding & {
  * Used when a caller supplies no `action` of its own.
  */
 const DEFAULT_ACTION = 'turnstile-spin-v2';
+
+/**
+ * Turnstile's `flexible` widget has a hard 300px minimum width. On a 320px
+ * phone inside a padded card that pushed the whole page sideways (it is
+ * there even while `interaction-only` keeps it invisible). Below this width
+ * the widget switches to Turnstile's 150px `compact` size instead.
+ */
+const FLEXIBLE_MIN_WIDTH = 300;
+
+// useLayoutEffect warns during server rendering (web-public); fall back there.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Status line under the widget. `solved` says nothing — silence is the success state. */
 const MESSAGES: Record<string, string> = {
@@ -56,6 +68,14 @@ export function CaptchaField({
   onExpire,
 }: CaptchaFieldProps) {
   const theme = useTheme();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<'flexible' | 'compact'>('flexible');
+
+  // Measured before paint so the widget mounts once at the right size.
+  useIsoLayoutEffect(() => {
+    const width = boxRef.current?.clientWidth ?? FLEXIBLE_MIN_WIDTH;
+    setSize(width < FLEXIBLE_MIN_WIDTH ? 'compact' : 'flexible');
+  }, []);
 
   if (!siteKey) {
     return (
@@ -68,15 +88,17 @@ export function CaptchaField({
   const message = MESSAGES[status];
 
   return (
-    <Box>
+    <Box ref={boxRef} sx={{ maxWidth: '100%' }}>
       <Turnstile
+        // Remount when the size changes: Turnstile reads `size` once at render.
+        key={size}
         ref={instanceRef}
         siteKey={siteKey}
         options={{
           action,
           appearance: 'interaction-only',
           theme: theme.palette.mode,
-          size: 'flexible',
+          size,
           retry: 'auto',
         }}
         onSuccess={onSuccess}

@@ -68,7 +68,7 @@ export function NextStepsList({
                   placeItems: 'center',
                   fontSize: 12,
                   fontWeight: 700,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontVariantNumeric: 'lining-nums tabular-nums',
                   color: `${accent}.main`,
                   bgcolor: (t) => alpha(t.palette[accent].main, 0.14),
                 }}

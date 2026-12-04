@@ -55,7 +55,7 @@ function RateLine({
       <Typography
         variant="body2"
         fontWeight={emphasis ? 700 : 500}
-        sx={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+        sx={{ textAlign: 'right', fontVariantNumeric: 'lining-nums tabular-nums' }}
       >
         {value}
       </Typography>

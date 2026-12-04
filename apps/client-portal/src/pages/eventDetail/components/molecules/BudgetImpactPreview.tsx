@@ -139,7 +139,11 @@ function Row({
       </Typography>
       <Typography
         variant="body2"
-        sx={{ fontWeight: strong ? 700 : 500, fontVariantNumeric: 'tabular-nums', color: tone }}
+        sx={{
+          fontWeight: strong ? 700 : 500,
+          fontVariantNumeric: 'lining-nums tabular-nums',
+          color: tone,
+        }}
       >
         {value}
       </Typography>

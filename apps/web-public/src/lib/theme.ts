@@ -4,6 +4,7 @@ import {
   charcoalSurface,
   extendTheme,
   modalOverrides,
+  numeralOverrides,
   palette,
   type ThemeOptions,
 } from '@sinnapi/ui/theme';
@@ -60,6 +61,7 @@ const shared: ThemeOptions = {
   components: {
     // Shared across all four apps: the 4px-blurred modal scrim.
     ...modalOverrides,
+    ...numeralOverrides,
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {

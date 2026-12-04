@@ -163,7 +163,7 @@ export default function EventVendorCard({ row, onShortlist, onDecline, onAccept,
           <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
             <Typography
               variant="subtitle1"
-              sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+              sx={{ fontWeight: 700, fontVariantNumeric: 'lining-nums tabular-nums' }}
             >
               {formatAmount(row.quotation_total, row.quotation_currency ?? undefined)}
             </Typography>

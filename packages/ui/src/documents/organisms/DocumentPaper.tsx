@@ -104,7 +104,7 @@ export function DocumentPaper({ children, documentNo, isVoid, label }: Props) {
       >
         <span>{SINNAPI_FOOTER}</span>
         {documentNo && (
-          <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Box component="span" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
             {documentNo}
           </Box>
         )}

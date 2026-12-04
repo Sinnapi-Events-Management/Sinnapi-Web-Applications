@@ -1,4 +1,4 @@
-export { lightTheme, darkTheme, modalOverrides, type AppTheme } from './theme';
+export { lightTheme, darkTheme, modalOverrides, numeralOverrides, type AppTheme } from './theme';
 export {
   palette,
   charcoal,

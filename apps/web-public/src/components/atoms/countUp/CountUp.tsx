@@ -70,7 +70,11 @@ export default function CountUp({
   }, [value, duration]);
 
   return (
-    <span ref={ref} aria-label={format(value)} style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <span
+      ref={ref}
+      aria-label={format(value)}
+      style={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+    >
       <span aria-hidden>{format(display)}</span>
     </span>
   );

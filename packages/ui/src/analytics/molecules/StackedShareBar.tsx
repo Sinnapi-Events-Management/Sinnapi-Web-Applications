@@ -102,14 +102,18 @@ export default function StackedShareBar({
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+                sx={{ fontWeight: 600, fontVariantNumeric: 'lining-nums tabular-nums' }}
               >
                 {slice.value.toLocaleString()}
               </Typography>
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ width: 36, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+                sx={{
+                  width: 36,
+                  textAlign: 'right',
+                  fontVariantNumeric: 'lining-nums tabular-nums',
+                }}
               >
                 {pct}%
               </Typography>

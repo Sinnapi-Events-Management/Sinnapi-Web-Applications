@@ -64,7 +64,7 @@ export default function MoneySummaryCard({ money }: Props) {
                 fontWeight: 700,
                 fontSize: { xs: '1.75rem', sm: '2.25rem' },
                 lineHeight: 1.15,
-                fontVariantNumeric: 'tabular-nums',
+                fontVariantNumeric: 'lining-nums tabular-nums',
                 overflowWrap: 'anywhere',
               }}
             >

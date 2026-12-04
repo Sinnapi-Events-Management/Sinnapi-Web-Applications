@@ -15,7 +15,7 @@ export function clientInvoiceColumns(today: string): DataTableColumn<ClientInvoi
       headerName: 'Number',
       sortable: true,
       render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
           {r.document_no}
         </Typography>
       ),
@@ -56,7 +56,7 @@ export function clientReceiptColumns(): DataTableColumn<ClientReceiptListRow>[] 
       headerName: 'Number',
       sortable: true,
       render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
           {r.document_no}
         </Typography>
       ),

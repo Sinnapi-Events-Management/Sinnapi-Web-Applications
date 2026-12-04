@@ -23,7 +23,16 @@ type BillingToggleProps = {
  */
 export default function BillingToggle({ value, onChange, savingPercent }: BillingToggleProps) {
   return (
-    <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
+    // Wraps on the narrowest phones (320px) so the savings chip drops under
+    // the toggle instead of pushing the row past the screen edge.
+    <Stack
+      direction="row"
+      spacing={1.5}
+      useFlexGap
+      flexWrap="wrap"
+      alignItems="center"
+      justifyContent="center"
+    >
       <ToggleButtonGroup
         exclusive
         value={value}

@@ -171,7 +171,7 @@ function LegendItem({ swatch, label, value }: { swatch: string; label: string; v
       </Typography>
       <Typography
         variant="caption"
-        sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+        sx={{ fontWeight: 700, fontVariantNumeric: 'lining-nums tabular-nums' }}
         noWrap
       >
         {value}

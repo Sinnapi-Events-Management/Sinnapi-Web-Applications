@@ -57,7 +57,7 @@ function MetaCell({
         sx={{
           fontSize: highlight ? 15 : 13.5,
           fontWeight: highlight ? 700 : 400,
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           overflowWrap: 'anywhere',
         }}
       >
