@@ -6,6 +6,7 @@ import PlaceIcon from '@mui/icons-material/Place';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
 import type { VendorCardModel } from '@/lib/types';
+import { goldFillLabel } from '@/lib/sx';
 import { useVendorCard } from './hooks/useVendorCard';
 import CategoryChips from './atoms/CategoryChips';
 import VendorCardMedia from './atoms/VendorCardMedia';
@@ -69,7 +70,7 @@ export default function VendorCard({
               size="small"
               color="secondary"
               label="Featured"
-              sx={{ position: 'absolute', top: 12, left: 12, fontWeight: 600 }}
+              sx={{ ...goldFillLabel, position: 'absolute', top: 12, left: 12, fontWeight: 600 }}
             />
           )}
         </Box>

@@ -8,7 +8,9 @@ import {
   VerifiedUser,
   RocketLaunch,
   TrendingUp,
+  EventAvailable,
 } from '@mui/icons-material';
+import { FEATURES } from '@sinnapi/utils/constants';
 
 export type JourneyStep = { Icon: ElementType; title: string; body: string };
 
@@ -45,11 +47,18 @@ export const CLIENT_JOURNEY: Journey = {
       title: 'Book securely',
       body: 'Reserve your vendor and pay your way — directly, or through Sinnapi Escrow for complete peace of mind.',
     },
-    {
-      Icon: Forum,
-      title: 'Manage & celebrate',
-      body: 'Chat with your vendors, track every booking in one place, and leave a review once your event is done.',
-    },
+    // "Chat" follows the shared messaging switch (off as of 2026-12-02).
+    FEATURES.clientVendorMessaging
+      ? {
+          Icon: Forum,
+          title: 'Manage & celebrate',
+          body: 'Chat with your vendors, track every booking in one place, and leave a review once your event is done.',
+        }
+      : {
+          Icon: EventAvailable,
+          title: 'Manage & celebrate',
+          body: 'Track every booking in one place, and leave a review once your event is done.',
+        },
   ],
 };
 
@@ -64,7 +73,7 @@ export const VENDOR_JOURNEY: Journey = {
     {
       Icon: Assignment,
       title: 'Apply',
-      body: 'Submit your application with your portfolio, documents, and verification details — it only takes a few minutes.',
+      body: 'Send a short application with your business and contact details. Your portfolio, ID and payout details come later, in your vendor portal.',
     },
     {
       Icon: VerifiedUser,

@@ -1,7 +1,8 @@
 import NextLink from 'next/link';
 import { Box, Container, Typography } from '@sinnapi/ui/atoms';
 import ArrowForward from '@mui/icons-material/ArrowForward';
-import { common, palette, withAlpha } from '@sinnapi/ui/tokens';
+import { charcoal, common, palette, sectionSurface, withAlpha } from '@sinnapi/ui/tokens';
+import { warmSurface } from '@/lib/sx';
 import ScrollReveal from '@/components/atoms/scrollReveal';
 import CategoryIcon from '@/components/atoms/categoryIcon';
 import { staggerDelay } from '@/lib/motion';
@@ -19,7 +20,10 @@ const DESKTOP_TILES = 11;
 const MOBILE_TILES = 8;
 
 const WHITE = common.white;
-const GOLD = palette.light.secondary.light;
+const TEAL = palette.light.primary.main;
+/** Deep gold: the light gold (#F6D064) washes out on ivory; this keeps line icons ≥3:1. */
+const GOLD_INK = palette.light.secondary.dark;
+const GOLD = palette.light.secondary.main;
 const DARK = '[data-mui-color-scheme="dark"] &';
 
 const tileSx = {
@@ -35,32 +39,41 @@ const tileSx = {
   gap: { xs: 1.25, md: 2.25 },
   textAlign: 'center',
   textDecoration: 'none',
-  color: WHITE,
+  color: TEAL,
   borderRadius: { xs: '20px', md: '28px' },
-  border: `1px solid ${withAlpha(WHITE, 0.55)}`,
+  border: `1px solid ${withAlpha(TEAL, 0.22)}`,
   transition:
     'transform .35s cubic-bezier(.16,1,.3,1), background-color .25s ease, border-color .25s ease, box-shadow .35s ease',
   '& .cat-icon': {
-    color: GOLD,
+    color: GOLD_INK,
     transition: 'transform .45s cubic-bezier(.16,1,.3,1)',
   },
   '&:hover, &:focus-visible': {
     transform: 'translateY(-6px)',
-    bgcolor: withAlpha(WHITE, 0.07),
+    bgcolor: WHITE,
     borderColor: GOLD,
-    boxShadow: `0 18px 40px ${withAlpha(common.black, 0.25)}`,
+    boxShadow: `0 18px 40px ${withAlpha(TEAL, 0.12)}`,
   },
   '&:hover .cat-icon, &:focus-visible .cat-icon': { transform: 'scale(1.08) rotate(-3deg)' },
-  '&:focus-visible': { outline: `2px solid ${GOLD}`, outlineOffset: 3 },
+  '&:focus-visible': { outline: `2px solid ${GOLD_INK}`, outlineOffset: 3 },
   [DARK]: {
+    color: 'text.primary',
     borderColor: withAlpha(WHITE, 0.14),
-    '& .cat-icon': { color: palette.dark.secondary.main },
+    '& .cat-icon': { color: charcoal.secondary.main },
+    '&:hover, &:focus-visible': {
+      bgcolor: withAlpha(WHITE, 0.05),
+      borderColor: charcoal.secondary.main,
+      boxShadow: `0 18px 40px ${withAlpha(common.black, 0.35)}`,
+    },
+    '&:focus-visible': { outline: `2px solid ${charcoal.secondary.main}` },
   },
 } as const;
 
 /**
- * "Browse by category" band — rounded outline tiles with hand-drawn gold line
- * icons on solid brand teal (dark mode: charcoal with hairline tiles). Each
+ * "Browse by category" band — rounded teal-outline tiles with hand-drawn gold
+ * line icons on the warm "soft" section surface. It is the first light section
+ * after the teal hero + ribbon, so the page has one strong brand band instead of
+ * three in a row (dark mode: the raised charcoal step with hairline tiles). Each
  * icon draws itself in as its tile reveals. Tiles are ranked by live vendor
  * counts, and the last tile always leads to the full directory.
  */
@@ -73,12 +86,13 @@ export default function CategoryGrid({ categories, total }: CategoryGridProps) {
       component="section"
       aria-labelledby="home-categories-title"
       sx={{
+        ...warmSurface,
         position: 'relative',
         overflow: 'hidden',
-        bgcolor: 'primary.main',
-        color: WHITE,
-        backgroundImage: `radial-gradient(60% 80% at 85% 0%, ${withAlpha(GOLD, 0.12)}, transparent 70%), radial-gradient(50% 70% at 0% 100%, ${withAlpha(common.black, 0.25)}, transparent 70%)`,
-        [DARK]: { bgcolor: 'background.paper', backgroundImage: 'none' },
+        color: 'text.primary',
+        // Hairline where ivory meets the cool page canvas of the next section.
+        borderBottom: `1px solid ${sectionSurface.softBorder}`,
+        [DARK]: { ...warmSurface['[data-mui-color-scheme="dark"] &'], borderColor: 'divider' },
       }}
     >
       <Container sx={{ py: { xs: 7, md: 11 } }}>
@@ -93,16 +107,13 @@ export default function CategoryGrid({ categories, total }: CategoryGridProps) {
           }}
         >
           <ScrollReveal>
-            <Typography
-              variant="overline"
-              sx={{ color: GOLD, letterSpacing: '0.18em', [DARK]: { color: 'secondary.main' } }}
-            >
+            <Typography variant="overline" color="primary" sx={{ letterSpacing: '0.18em' }}>
               Every service, one marketplace
             </Typography>
             <Typography id="home-categories-title" variant="h2" sx={{ mt: 0.5, color: 'inherit' }}>
               Browse by category
             </Typography>
-            <Typography sx={{ mt: 1.5, maxWidth: 560, color: withAlpha(WHITE, 0.78) }}>
+            <Typography color="text.secondary" sx={{ mt: 1.5, maxWidth: 560 }}>
               Decor, catering, gowns, sound and more — verified vendors for every part of your
               event.
             </Typography>
@@ -183,7 +194,7 @@ export default function CategoryGrid({ categories, total }: CategoryGridProps) {
                   width: { xs: 44, md: 64 },
                   height: { xs: 44, md: 64 },
                   borderRadius: '50%',
-                  border: `1.5px solid ${GOLD}`,
+                  border: '1.5px solid currentColor',
                   display: 'grid',
                   placeItems: 'center',
                 }}

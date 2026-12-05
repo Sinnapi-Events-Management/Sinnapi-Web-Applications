@@ -10,6 +10,7 @@ import {
   formatMoney,
   isExternalHref,
 } from '@/lib/config/site';
+import { goldFillButton } from '@/lib/sx';
 import { VENDOR_CTA_ANCHOR_ID } from '../../utils/ctaAnchor';
 import type { VendorDetailModel } from '@/lib/types';
 
@@ -142,7 +143,7 @@ export default function VendorDetailSidebar({ vendor }: { vendor: VendorDetailMo
                 variant="contained"
                 color="secondary"
                 size="large"
-                sx={{ flex: 1 }}
+                sx={{ ...goldFillButton, flex: 1 }}
               >
                 Request a quote
               </Button>

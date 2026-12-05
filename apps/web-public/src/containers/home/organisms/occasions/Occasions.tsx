@@ -24,7 +24,11 @@ export default function Occasions() {
           sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2 }}
         >
           <ScrollReveal>
-            <SectionHeading overline="Plan by occasion" title="What are you celebrating?" />
+            <SectionHeading
+              id="home-occasions-title"
+              overline="Plan by occasion"
+              title="What are you celebrating?"
+            />
           </ScrollReveal>
           <Typography
             aria-hidden

@@ -31,6 +31,7 @@
     "react": "^18.3.1",
     "react-day-picker": "^9",
     "react-dom": "^18.3.1",
+    "sharp": "^0.33.5",
     "zod": "^3.23.8"
   },
   "devDependencies": {

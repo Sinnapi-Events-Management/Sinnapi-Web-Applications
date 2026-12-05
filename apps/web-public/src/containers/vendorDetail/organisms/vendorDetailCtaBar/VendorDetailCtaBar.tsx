@@ -5,6 +5,7 @@ import RequestQuoteOutlined from '@mui/icons-material/RequestQuoteOutlined';
 import ShareButton from '@/components/atoms/shareButton';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
 import { NEW_TAB_LINK_PROPS, isExternalHref } from '@/lib/config/site';
+import { goldFillButton } from '@/lib/sx';
 import { VENDOR_CTA_ANCHOR_ID } from '../../utils/ctaAnchor';
 import { useVendorDetailCtaBar } from './hooks/useVendorDetailCtaBar';
 
@@ -128,7 +129,7 @@ export default function VendorDetailCtaBar({ vendorName, price, portalProfileHre
           variant="contained"
           color="secondary"
           startIcon={<RequestQuoteOutlined />}
-          sx={ACTION_SX}
+          sx={{ ...ACTION_SX, ...goldFillButton }}
         >
           Request a quote
         </Button>

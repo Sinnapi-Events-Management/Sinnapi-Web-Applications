@@ -1,6 +1,7 @@
 'use client';
 import { Box, Chip, Stack, ToggleButton, ToggleButtonGroup } from '@sinnapi/ui/atoms';
 import type { BillingCycle } from '@/lib/types';
+import { goldFillLabel } from '@/lib/sx';
 
 type BillingToggleProps = {
   value: BillingCycle;
@@ -72,6 +73,7 @@ export default function BillingToggle({ value, onChange, savingPercent }: Billin
             color="secondary"
             label={`Save ${savingPercent}%`}
             sx={{
+              ...goldFillLabel,
               fontWeight: 700,
               opacity: value === 'annual' ? 1 : 0.55,
               transition: 'opacity .2s',

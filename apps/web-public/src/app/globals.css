@@ -36,7 +36,8 @@ a {
    Only opacity + transform animate (compositor-only, no layout or CLS). */
 :root {
   --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --reveal-duration: 560ms;
+  /* ≤500ms: NN/g finds slower scroll fades feel sluggish. */
+  --reveal-duration: 480ms;
 }
 
 [data-reveal] {

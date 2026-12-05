@@ -5,6 +5,9 @@ import VendorLanding from '@/components/organisms/vendorLanding';
 import { tileRailSx } from '@/components/molecules/categoryTile';
 import { getServiceRegions } from '@/lib/queries';
 import { titleize } from '@/lib/config/site';
+import { vendorsInRegion } from '@/lib/seo/config';
+import JsonLd from '@/lib/seo/JsonLd';
+import { vendorItemListSchema, webPageGraph } from '@/lib/seo/schema';
 import { getVendorsByRegionData } from './hooks/getVendorsByRegionData';
 
 /**
@@ -42,15 +45,32 @@ export default async function VendorsByRegionContainer({ params }: { params: { r
       </Box>
     ) : undefined;
 
+  const path = `/vendors/region/${params.region}`;
+  const jsonLd = webPageGraph({
+    type: 'CollectionPage',
+    path,
+    name: vendorsInRegion(name),
+    description: `Verified event vendors serving ${name} on Sinnapi.`,
+    og: { kind: 'region', id: params.region },
+    crumbs: [
+      { name: 'Vendors', path: '/vendors' },
+      { name, path },
+    ],
+    extra: vendors.length > 0 ? [vendorItemListSchema(vendors, vendorsInRegion(name))] : [],
+  });
+
   return (
-    <VendorLanding
-      eyebrow="Region"
-      title={`Vendors in ${name}`}
-      subtitle={`Trusted event providers serving ${name}.`}
-      vendors={vendors}
-      refineHref={`/vendors?region=${encodeURIComponent(params.region)}`}
-      rail={rail}
-      emptyTitle={`No vendors in ${name} yet`}
-    />
+    <>
+      <JsonLd data={jsonLd} />
+      <VendorLanding
+        eyebrow="Region"
+        title={`Vendors in ${name}`}
+        subtitle={`Trusted event providers serving ${name}.`}
+        vendors={vendors}
+        refineHref={`/vendors?region=${encodeURIComponent(params.region)}`}
+        rail={rail}
+        emptyTitle={`No vendors in ${name} yet`}
+      />
+    </>
   );
 }

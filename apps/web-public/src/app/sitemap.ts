@@ -1,17 +1,38 @@
 import type { MetadataRoute } from 'next';
-import { getAllVendorSlugs, getEvents, getServiceCategoryOptions } from '@/lib/queries';
+import {
+  getEventSitemapRows,
+  getServiceCategoryOptions,
+  getServiceRegions,
+  getVendorSitemapRows,
+} from '@/lib/queries';
 import { SITE, VENDOR_CATEGORIES, SERVICE_REGIONS } from '@/lib/config/site';
+import { IS_INDEXABLE } from '@/lib/seo/config';
 
+/** Regenerated hourly: new vendors and events reach crawlers the same day. */
+export const revalidate = 3600;
+
+/**
+ * Every indexable URL, and only those. A URL belongs here only when its own
+ * canonical is itself — no redirects (/mission, /vision, /story), no noindex
+ * pages (sign-in, sign-up, the application form, token pages), no filtered
+ * directory views that canonicalise elsewhere.
+ *
+ * `lastModified` is set only where it is true — a vendor's or event's own
+ * `updated_at`. Static pages carry none: stamping every URL with the build time
+ * is what teaches Google to ignore a site's lastmod altogether. `priority` and
+ * `changefreq` are omitted because Google ignores both.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (!IS_INDEXABLE) return [];
   const base = SITE.url;
-  const now = new Date();
+  const at = (path: string) => `${base}${path}`;
+  const lastModified = (iso: string | null) => (iso ? new Date(iso) : undefined);
 
   const staticRoutes = [
     '',
     '/vendors',
     '/offers',
     '/events',
-    // /mission, /vision and /story 308 to /about — redirects don't belong in a sitemap.
     '/about',
     '/how-it-works',
     '/pricing',
@@ -22,53 +43,40 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/privacy',
     '/escrow-policy',
     '/vendor-terms',
-  ].map((p) => ({
-    url: `${base}${p}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: p === '' ? 1 : 0.7,
-  }));
+    '/client-event-planner-terms',
+  ].map((path) => ({ url: at(path) }));
 
-  // Every active category from the database (production has ~58); the
-  // hardcoded list is only a fallback for when the database is unreachable.
-  const dbCategories = (await getServiceCategoryOptions()).map((c) => c.key);
-  const categoryKeys = dbCategories.length > 0 ? dbCategories : [...VENDOR_CATEGORIES];
+  const [categories, regions, vendors, events] = await Promise.all([
+    getServiceCategoryOptions(),
+    getServiceRegions(),
+    getVendorSitemapRows(),
+    getEventSitemapRows(),
+  ]);
+
+  // Every active category/region from the database; the hardcoded lists only
+  // stand in when the database is unreachable.
+  const categoryKeys = categories.length > 0 ? categories.map((c) => c.key) : VENDOR_CATEGORIES;
+  const regionKeys = regions.length > 0 ? regions.map((r) => r.key) : SERVICE_REGIONS;
 
   const categoryRoutes = categoryKeys.map((c) => ({
-    url: `${base}/vendors/category/${encodeURIComponent(c)}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
+    url: at(`/vendors/category/${encodeURIComponent(c)}`),
   }));
-  // The filtered offers pages, which are the ones that rank for "<category>
-  // offers". Daily rather than weekly: their content is defined by what is live
-  // today, and a weekly crawl of a page about deadlines is a weekly crawl of
-  // stale claims.
+  // Self-canonical: `/offers?category=x` has its own title and canonical (see
+  // the offers page's `generateMetadata`), so it ranks for "<category> offers".
   const offerCategoryRoutes = categoryKeys.map((c) => ({
-    url: `${base}/offers?category=${encodeURIComponent(c)}`,
-    lastModified: now,
-    changeFrequency: 'daily' as const,
-    priority: 0.6,
+    url: at(`/offers?category=${encodeURIComponent(c)}`),
   }));
-  const regionRoutes = SERVICE_REGIONS.map((r) => ({
-    url: `${base}/vendors/region/${r}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
+  const regionRoutes = regionKeys.map((r) => ({
+    url: at(`/vendors/region/${encodeURIComponent(r)}`),
   }));
 
-  const [slugs, events] = await Promise.all([getAllVendorSlugs(), getEvents(200)]);
-  const vendorRoutes = slugs.map((s) => ({
-    url: `${base}/vendors/${s}`,
-    lastModified: now,
-    changeFrequency: 'daily' as const,
-    priority: 0.8,
+  const vendorRoutes = vendors.map((v) => ({
+    url: at(`/vendors/${v.key}`),
+    lastModified: lastModified(v.updated_at),
   }));
   const eventRoutes = events.map((e) => ({
-    url: `${base}/events/${e.id}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: 0.5,
+    url: at(`/events/${e.key}`),
+    lastModified: lastModified(e.updated_at),
   }));
 
   return [

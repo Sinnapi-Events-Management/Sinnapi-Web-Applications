@@ -6,6 +6,10 @@ import PricingTrust from './organisms/pricingTrust';
 import PricingFaq from './organisms/pricingFaq';
 import PricingCta from './organisms/pricingCta';
 import { prefetchPricingData } from './utils/prefetchPricingData';
+import { pricingKeys } from './utils/pricingQueryKeys';
+import type { PricingPlanModel } from '@/lib/types';
+import JsonLd from '@/lib/seo/JsonLd';
+import { pricingSchema } from '@/lib/seo/schema';
 
 /**
  * Pricing page container. Composes the pricing organisms as a funnel:
@@ -27,9 +31,15 @@ import { prefetchPricingData } from './utils/prefetchPricingData';
  */
 export default async function PricingContainer() {
   const queryClient = await prefetchPricingData();
+  // The same catalogue the cards render, as Offers — so "how much does Sinnapi
+  // cost" resolves to the admin-managed prices, never a stale copy.
+  const plans = queryClient.getQueryData<PricingPlanModel[]>(pricingKeys.plans()) ?? [];
 
   return (
     <>
+      {plans.length > 0 && (
+        <JsonLd data={{ '@context': 'https://schema.org', ...pricingSchema(plans) }} />
+      )}
       <PricingHero />
       <HydrationBoundary state={dehydrate(queryClient)}>
         <PricingPlans />

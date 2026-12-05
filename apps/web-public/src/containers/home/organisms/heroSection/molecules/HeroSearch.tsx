@@ -151,10 +151,15 @@ export default function HeroSearch({ categories, regions }: HeroSearchProps) {
           font: 'inherit',
           fontSize: 19,
           fontWeight: 600,
-          color: common.white,
+          // Deep-teal label on gold is 4.9:1 (AA); white on this gold is only
+          // 2.6:1. Hover keeps the gold (teal on the darker gold drops below AA)
+          // and adds a soft glow instead.
+          color: palette.light.primary.dark,
           bgcolor: palette.light.secondary.main,
-          transition: 'background-color .2s ease, transform .2s ease',
-          '&:hover': { bgcolor: palette.light.secondary.dark },
+          transition: 'box-shadow .2s ease, transform .2s ease',
+          '&:hover': {
+            boxShadow: `0 8px 22px ${withAlpha(palette.light.secondary.dark, 0.35)}`,
+          },
           '&:active': { transform: 'scale(0.98)' },
           '&:focus-visible': {
             outline: `3px solid ${palette.light.primary.main}`,

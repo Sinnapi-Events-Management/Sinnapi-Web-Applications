@@ -2,6 +2,10 @@ import NextLink from 'next/link';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import { Button, Container, Grid, Stack, Typography } from '@sinnapi/ui/atoms';
 import { SITE, clientPortalVendorUrl, formatMoney } from '@/lib/config/site';
+import { absoluteUrl } from '@/lib/seo/config';
+import JsonLd from '@/lib/seo/JsonLd';
+import { toDescription } from '@/lib/seo/metadata';
+import { vendorBusinessSchema, webPageGraph } from '@/lib/seo/schema';
 import VendorDetailTabs from './organisms/vendorDetailTabs';
 import VendorDetailOverview from './organisms/vendorDetailOverview';
 import VendorDetailGallery from './organisms/vendorDetailGallery';
@@ -69,33 +73,27 @@ export default async function VendorDetailContainer({ params }: { params: { slug
   // client sections above, is handed the finished href.
   const portalProfileHref = clientPortalVendorUrl(vendor.slug);
 
-  // Structured data for SEO (LocalBusiness + AggregateRating).
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+  // Structured data: the profile page, its breadcrumb trail, and the vendor as
+  // a LocalBusiness (logo, real portfolio photos, rating, packages offered).
+  const path = `/vendors/${vendor.slug}`;
+  const businessId = `${absoluteUrl(path)}#business`;
+  const jsonLd = webPageGraph({
+    type: 'WebPage',
+    path,
     name: vendor.business_name,
-    description: vendor.biography ?? undefined,
-    image: vendor.primary_image_url ?? undefined,
-    url: `${SITE.url}/vendors/${vendor.slug}`,
-    address: vendor.base_city
-      ? { '@type': 'PostalAddress', addressLocality: vendor.base_city }
-      : undefined,
-    aggregateRating:
-      vendor.review_count > 0
-        ? {
-            '@type': 'AggregateRating',
-            ratingValue: vendor.avg_rating,
-            reviewCount: vendor.review_count,
-          }
-        : undefined,
-  };
+    description: toDescription(vendor.biography, `${vendor.business_name} on ${SITE.name}.`),
+    og: { kind: 'vendor', id: vendor.slug },
+    crumbs: [
+      { name: 'Vendors', path: '/vendors' },
+      { name: vendor.business_name, path },
+    ],
+    mainEntityId: businessId,
+    extra: [vendorBusinessSchema({ vendor, media, packages })],
+  });
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <Container sx={{ pt: { xs: 2, md: 3 }, pb: 1 }}>
         <Stack direction="row" alignItems="center" spacing={{ xs: 1, sm: 2 }} sx={{ minWidth: 0 }}>

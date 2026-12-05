@@ -1,3 +1,3 @@
 export { default } from './FaqSection';
-export type { Faq } from './FaqSection';
-export { FAQS, HOW_IT_WORKS_FAQS } from './data/faqs';
+export type { Faq, FaqAudience, FaqGroup } from './types';
+export { default as FaqItem } from './molecules/FaqItem';

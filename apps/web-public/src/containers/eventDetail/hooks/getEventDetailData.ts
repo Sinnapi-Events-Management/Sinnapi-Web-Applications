@@ -1,5 +1,6 @@
 import { getEventById, getEvents } from '@/lib/queries';
 import { MOCK_EVENTS } from '@/containers/events/data/mockEvents';
+import { ALLOW_MOCK_DATA } from '@/lib/config/site';
 import { pickRelated } from '../utils/pickRelated';
 
 /**
@@ -16,7 +17,8 @@ export async function getEventDetailData(id: string) {
     return { event: liveEvent, related: pickRelated(pool, liveEvent) };
   }
 
-  const mockEvent = MOCK_EVENTS.find((event) => event.id === id) ?? null;
+  // Production never invents an event: see `ALLOW_MOCK_DATA`.
+  const mockEvent = ALLOW_MOCK_DATA ? (MOCK_EVENTS.find((event) => event.id === id) ?? null) : null;
   return {
     event: mockEvent,
     related: mockEvent ? pickRelated(MOCK_EVENTS, mockEvent) : [],

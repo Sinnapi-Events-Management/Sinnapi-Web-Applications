@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { Box, Button, Container, Stack, Typography } from '@sinnapi/ui/atoms';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
-import { common, gradientStops, withAlpha } from '@sinnapi/ui/tokens';
+import { common, palette, sectionSurface, withAlpha } from '@sinnapi/ui/tokens';
 import ScrollReveal from '@/components/atoms/scrollReveal';
 import { staggerDelay } from '@/lib/motion';
 import { IMAGES } from '@/lib/assets';
@@ -16,13 +16,19 @@ const BENEFITS = [
   'Show off your work with photos, videos and packages',
 ];
 
-const DEEP_GOLD = '#7A5A09';
+const TEAL = palette.light.primary.main;
+const TEAL_INK = palette.light.primary.dark;
+const GOLD = palette.light.secondary.main;
+/** Deep gold for small marks on ivory (3.7:1); the brighter golds wash out there. */
+const GOLD_INK = palette.light.secondary.dark;
 const DARK = '[data-mui-color-scheme="dark"] &';
 
 /**
- * Supply-side recruitment band. Deep-gold field (gold is the vendor colour
- * across the site) with the benefits a vendor actually gets, one primary
- * door to /apply and a secondary one to pricing. The photo carries a
+ * Supply-side recruitment band, on the warm ivory section surface (a calm light
+ * band, not a saturated field). Gold is the vendor colour across the site, so it
+ * is spent only as the accent: the "List your business" button (deep-teal label,
+ * 4.9:1) and the small marks. It lists the benefits a vendor actually gets, one
+ * primary door to /apply and a secondary one to pricing. The photo carries a
  * clearly-illustrative "new quote request" card to show the product, not to
  * claim activity.
  */
@@ -34,10 +40,12 @@ export default function VendorBand() {
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        color: common.white,
-        background: `linear-gradient(120deg, ${gradientStops.goldDark} 0%, ${DEEP_GOLD} 100%)`,
+        bgcolor: sectionSurface.soft,
+        color: 'text.primary',
+        // Ivory is a small step from the page canvas above, so mark the edge.
+        // The promises ribbon below brings its own top hairline.
+        borderTop: `1px solid ${sectionSurface.softBorder}`,
         [DARK]: {
-          background: 'none',
           bgcolor: 'background.paper',
           color: 'text.primary',
           borderBlock: 1,
@@ -59,7 +67,7 @@ export default function VendorBand() {
               <Typography
                 variant="overline"
                 sx={{
-                  color: withAlpha(common.white, 0.8),
+                  color: GOLD_INK,
                   letterSpacing: '0.18em',
                   [DARK]: { color: 'secondary.main' },
                 }}
@@ -83,8 +91,7 @@ export default function VendorBand() {
                       sx={{
                         mt: '3px',
                         fontSize: 22,
-                        color: common.white,
-                        opacity: 0.95,
+                        color: TEAL,
                         [DARK]: { color: 'secondary.main' },
                       }}
                     />
@@ -103,10 +110,22 @@ export default function VendorBand() {
                 size="large"
                 variant="contained"
                 sx={{
-                  bgcolor: common.white,
-                  color: DEEP_GOLD,
-                  '&:hover': { bgcolor: withAlpha(common.white, 0.9) },
-                  [DARK]: { bgcolor: 'secondary.main', color: 'secondary.contrastText' },
+                  bgcolor: GOLD,
+                  color: TEAL_INK,
+                  boxShadow: 'none',
+                  transition: 'transform .2s ease, box-shadow .2s ease',
+                  // Keep the gold on hover (white/teal on the darker golds fails
+                  // AA); lift instead.
+                  '&:hover': {
+                    bgcolor: GOLD,
+                    transform: 'translateY(-1px)',
+                    boxShadow: `0 10px 24px ${withAlpha(GOLD_INK, 0.3)}`,
+                  },
+                  [DARK]: {
+                    bgcolor: 'secondary.main',
+                    color: 'secondary.contrastText',
+                    '&:hover': { bgcolor: 'secondary.main' },
+                  },
                 }}
               >
                 List your business
@@ -117,10 +136,14 @@ export default function VendorBand() {
                 size="large"
                 variant="outlined"
                 sx={{
-                  color: 'inherit',
-                  borderColor: withAlpha(common.white, 0.7),
-                  '&:hover': { borderColor: common.white, bgcolor: withAlpha(common.white, 0.08) },
-                  [DARK]: { borderColor: 'divider' },
+                  color: TEAL,
+                  borderColor: withAlpha(TEAL, 0.45),
+                  '&:hover': { borderColor: TEAL, bgcolor: withAlpha(TEAL, 0.05) },
+                  [DARK]: {
+                    color: 'text.primary',
+                    borderColor: 'divider',
+                    '&:hover': { borderColor: 'text.secondary', bgcolor: 'action.hover' },
+                  },
                 }}
               >
                 See plans & pricing
@@ -138,7 +161,9 @@ export default function VendorBand() {
                 aspectRatio: '5 / 4',
                 borderRadius: '28px',
                 overflow: 'hidden',
-                boxShadow: `0 30px 60px ${withAlpha(common.black, 0.3)}`,
+                // Softer, teal-tinted shadow: a black 30% shadow reads muddy on ivory.
+                boxShadow: `0 30px 60px ${withAlpha(TEAL_INK, 0.18)}`,
+                [DARK]: { boxShadow: `0 30px 60px ${withAlpha(common.black, 0.3)}` },
               }}
             >
               <Image
@@ -165,8 +190,11 @@ export default function VendorBand() {
                 pr: 2.5,
                 borderRadius: '18px',
                 bgcolor: common.white,
-                color: '#1A1320',
-                boxShadow: `0 18px 40px ${withAlpha(common.black, 0.28)}`,
+                // The card stays white in both schemes, so its ink is pinned
+                // to the light palette rather than the scheme's text colour.
+                color: palette.light.text.primary,
+                boxShadow: `0 18px 40px ${withAlpha(TEAL_INK, 0.16)}`,
+                [DARK]: { boxShadow: `0 18px 40px ${withAlpha(common.black, 0.28)}` },
                 '@keyframes vendorBandFloat': {
                   '0%, 100%': { transform: 'translateY(0)' },
                   '50%': { transform: 'translateY(-6px)' },
@@ -181,8 +209,8 @@ export default function VendorBand() {
                   borderRadius: '12px',
                   display: 'grid',
                   placeItems: 'center',
-                  bgcolor: withAlpha(gradientStops.gold, 0.15),
-                  color: gradientStops.goldDark,
+                  bgcolor: withAlpha(GOLD, 0.15),
+                  color: GOLD_INK,
                 }}
               >
                 <NotificationsActiveRounded />
@@ -191,7 +219,9 @@ export default function VendorBand() {
                 <Typography sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>
                   New quote request
                 </Typography>
-                <Typography sx={{ fontSize: 14, color: '#5C5468', lineHeight: 1.3 }}>
+                <Typography
+                  sx={{ fontSize: 14, color: palette.light.text.secondary, lineHeight: 1.3 }}
+                >
                   Wedding decor · 250 guests
                 </Typography>
               </Box>
