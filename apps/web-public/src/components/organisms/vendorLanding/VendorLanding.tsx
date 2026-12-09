@@ -6,16 +6,14 @@ import VendorCard from '@/components/molecules/vendorCard';
 import EmptyState from '@/components/molecules/emptyState';
 import ScrollReveal from '@/components/atoms/scrollReveal';
 import { staggerDelay } from '@/lib/motion';
-import { mutedSurface } from '@/lib/sx';
+import PageHero from '@/components/organisms/pageHero';
+import { IMAGES } from '@/lib/assets';
 import type { VendorCardModel } from '@/lib/types';
 
 type VendorLandingProps = {
-  /** Small line above the title, e.g. "Category". */
-  eyebrow: string;
   title: string;
+  /** One line about the page, shown above the grid (it's also the page's SEO copy). */
   subtitle: string;
-  /** Large mark beside the title (the category's line art). */
-  mark?: ReactNode;
   vendors: VendorCardModel[];
   /** The full `/vendors` view with this facet preselected. */
   refineHref: string;
@@ -27,15 +25,13 @@ type VendorLandingProps = {
 /**
  * Shared body for the indexable `/vendors/category/*` and `/vendors/region/*`
  * landing pages. They stay real pages (they're in the sitemap) but speak the
- * directory's language: a header with the facet's mark and live count, a rail
- * of sibling facets, the card grid, and one door into `/vendors` where the
- * full search toolbar lives.
+ * directory's language: the shared `PageHero` with the live count as its
+ * first tick, a rail of sibling facets, the card grid, and one door into
+ * `/vendors` where the full search toolbar lives.
  */
 export default function VendorLanding({
-  eyebrow,
   title,
   subtitle,
-  mark,
   vendors,
   refineHref,
   rail,
@@ -45,60 +41,39 @@ export default function VendorLanding({
 
   return (
     <>
-      <Box component="header" sx={{ ...mutedSurface, borderBottom: 1, borderColor: 'divider' }}>
-        <Container sx={{ pt: { xs: 4, md: 6 }, pb: { xs: 3, md: 4 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, md: 3 } }}>
-            {mark && (
-              <Box
-                data-reveal="scale"
-                suppressHydrationWarning
-                sx={{
-                  flexShrink: 0,
-                  width: { xs: 72, md: 104 },
-                  height: { xs: 72, md: 104 },
-                  borderRadius: { xs: '20px', md: '28px' },
-                  display: 'grid',
-                  placeItems: 'center',
-                  bgcolor: 'primary.main',
-                  color: 'secondary.light',
-                  '& svg': { width: { xs: 48, md: 68 }, height: { xs: 48, md: 68 } },
-                  '[data-mui-color-scheme="dark"] &': {
-                    bgcolor: 'background.paper',
-                    border: 1,
-                    borderColor: 'divider',
-                    color: 'secondary.main',
-                  },
-                }}
-              >
-                {mark}
-              </Box>
-            )}
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="overline" color="primary">
-                {eyebrow}
-              </Typography>
-              <Typography
-                variant="h1"
-                sx={{ fontSize: { xs: '2.1rem', md: '3rem' }, lineHeight: 1.1 }}
-              >
-                {title}
-              </Typography>
-              <Typography color="text.secondary" sx={{ mt: 1 }}>
-                {count > 0 ? `${count} verified ${count === 1 ? 'vendor' : 'vendors'} · ` : ''}
-                {subtitle}
-              </Typography>
-            </Box>
-          </Box>
-          {rail && <Box sx={{ mt: { xs: 3, md: 4 }, mx: { xs: -2, sm: 0 } }}>{rail}</Box>}
+      <PageHero
+        title={title}
+        ticks={[
+          count > 0 ? `${count} verified ${count === 1 ? 'vendor' : 'vendors'}` : 'Verified vendors',
+          'Free to compare',
+          'Free quotes',
+        ]}
+        image={IMAGES.gownBeaded}
+        imagePosition="50% 30%"
+      />
+
+      {rail && (
+        <Container sx={{ pt: { xs: 3, md: 4 } }}>
+          <Box sx={{ mx: { xs: -2, sm: 0 } }}>{rail}</Box>
         </Container>
-      </Box>
+      )}
 
       <Container sx={{ py: { xs: 3, md: 5 } }}>
         {count === 0 ? (
           <EmptyState title={emptyTitle} ctaLabel="Browse all vendors" ctaHref="/vendors" />
         ) : (
           <>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2.5 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+                mb: 2.5,
+              }}
+            >
+              <Typography color="text.secondary">{subtitle}</Typography>
               <Button
                 component={NextLink}
                 href={refineHref}

@@ -1,132 +1,27 @@
-import Image from 'next/image';
-import { Box, Container, Typography, Chip } from '@sinnapi/ui/atoms';
-import { CalendarMonth } from '@mui/icons-material';
-import { common, gradientStops, palette, withAlpha } from '@sinnapi/ui/tokens';
+import PageHero from '@/components/organisms/pageHero';
 import { IMAGES } from '@/lib/assets';
 import type { FilterOption } from '@/lib/types';
 import HeroSearchForm from './molecules/HeroSearchForm';
-import HeroQuickFilters from './molecules/HeroQuickFilters';
 
 /**
- * Events hero — keeps the brand teal-over-photo treatment for continuity with
- * the About/How-it-works heroes, but is intentionally its own thing: a
- * search-led, engagement-first banner. The search pill is the focal point and
- * two slow drifting orbs add depth without touching the main thread (GPU-only
- * transforms, paused under `prefers-reduced-motion`).
+ * Events page header: the shared `PageHero` with the live search box as its
+ * action row. The occasion quick-filter chips that used to sit under the box
+ * are gone from here: the toolbar below has the same occasion filter, and the
+ * header stays as slim as every other page's.
  *
- * Stays a Server Component with a `priority` image so the LCP isn't gated behind
- * client JS — only the two interactive islands inside it (the search pill and
- * the quick filters) ship any. Both islands read the current *filters* straight
- * from the URL, so the only thing threaded through is the occasion vocabulary
- * the quick-filter chips are built from — reference data, not state.
+ * Stays a Server Component; only the search box ships JS. It reads the current
+ * filters straight from the URL, so the occasion vocabulary is the only thing
+ * threaded through — reference data, not state.
  */
 export default function EventsHero({ typeOptions }: { typeOptions: FilterOption[] }) {
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        color: 'common.white',
-        backgroundColor: 'primary.dark',
-        pt: { xs: 8, md: 12 },
-        pb: { xs: 8, md: 12 },
-      }}
+    <PageHero
+      title="Find the event. Bring it to life."
+      ticks={['Real events and ideas', 'Search by occasion or town', 'Free to browse']}
+      image={IMAGES.receptionAutumn}
+      imagePosition="50% 45%"
     >
-      {/* Full-bleed background photo. Decorative → empty alt + aria-hidden. */}
-      <Image
-        src={IMAGES.receptionAutumn.src}
-        alt=""
-        aria-hidden
-        fill
-        priority
-        placeholder="blur"
-        sizes="100vw"
-        style={{ objectFit: 'cover', objectPosition: 'center' }}
-      />
-
-      {/* Brand teal overlay keeps the copy legible while the photo glows through. */}
-      <Box
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: `linear-gradient(135deg, ${withAlpha(gradientStops.tealDeep, 0.95)} 0%, ${withAlpha(palette.light.primary.dark, 0.9)} 48%, ${withAlpha(palette.light.primary.main, 0.66)} 100%)`,
-        }}
-      />
-
-      {/* Two slow-drifting glows for depth. Decorative; motion paused for reduced-motion users. */}
-      {[
-        { top: '-12%', left: '-6%', size: 420, color: palette.light.secondary.light, dur: '11s' },
-        { bottom: '-18%', right: '-4%', size: 380, color: palette.light.primary.light, dur: '14s' },
-      ].map((orb, i) => (
-        <Box
-          key={i}
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            top: orb.top,
-            bottom: orb.bottom,
-            left: orb.left,
-            right: orb.right,
-            width: orb.size,
-            height: orb.size,
-            borderRadius: '50%',
-            background: `radial-gradient(circle, ${withAlpha(orb.color, 0.3)} 0%, transparent 70%)`,
-            pointerEvents: 'none',
-            animation: `eventsHeroFloat ${orb.dur} ease-in-out infinite`,
-            animationDelay: i === 0 ? '0s' : '-4s',
-            '@keyframes eventsHeroFloat': {
-              '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
-              '50%': { transform: 'translate3d(0, 26px, 0)' },
-            },
-            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-          }}
-        />
-      ))}
-
-      <Container
-        sx={{ position: 'relative', maxWidth: 'md', textAlign: { xs: 'left', md: 'center' } }}
-      >
-        <Chip
-          icon={<CalendarMonth sx={{ color: 'inherit !important' }} fontSize="small" />}
-          label="Discover events"
-          size="small"
-          sx={{
-            mb: 3,
-            color: 'common.white',
-            bgcolor: withAlpha(common.white, 0.14),
-            fontWeight: 600,
-            '& .MuiChip-icon': { color: palette.light.secondary.light },
-          }}
-        />
-        <Typography
-          variant="h1"
-          sx={{
-            color: 'common.white',
-            fontSize: { xs: '2.4rem', sm: '3rem', md: '3.6rem' },
-            lineHeight: 1.08,
-          }}
-        >
-          Find the event. Bring it to life.
-        </Typography>
-        <Typography
-          variant="h6"
-          sx={{
-            mt: 2.5,
-            mb: 4,
-            fontWeight: 400,
-            color: withAlpha(common.white, 0.9),
-            maxWidth: 620,
-            mx: { md: 'auto' },
-          }}
-        >
-          Browse curated inspiration and open events looking for vendors. Search by occasion, town,
-          or budget — then sign in to express interest.
-        </Typography>
-
-        <HeroSearchForm typeOptions={typeOptions} />
-        <HeroQuickFilters typeOptions={typeOptions} />
-      </Container>
-    </Box>
+      <HeroSearchForm typeOptions={typeOptions} />
+    </PageHero>
   );
 }

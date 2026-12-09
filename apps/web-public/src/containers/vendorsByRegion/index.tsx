@@ -63,7 +63,6 @@ export default async function VendorsByRegionContainer({ params }: { params: { r
     <>
       <JsonLd data={jsonLd} />
       <VendorLanding
-        eyebrow="Region"
         title={`Vendors in ${name}`}
         subtitle={`Trusted event providers serving ${name}.`}
         vendors={vendors}

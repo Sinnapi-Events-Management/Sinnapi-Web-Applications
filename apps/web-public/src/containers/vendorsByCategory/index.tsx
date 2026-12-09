@@ -1,5 +1,4 @@
 import VendorLanding from '@/components/organisms/vendorLanding';
-import CategoryIcon from '@/components/atoms/categoryIcon';
 import { CategoryLinkRail } from '@/components/molecules/categoryTile';
 import { getRankedCategories } from '@/lib/categories';
 import { titleize } from '@/lib/config/site';
@@ -41,10 +40,8 @@ export default async function VendorsByCategoryContainer({
     <>
       <JsonLd data={jsonLd} />
       <VendorLanding
-        eyebrow="Category"
         title={name}
         subtitle={`Compare verified ${name.toLowerCase()} providers and request free quotes.`}
-        mark={<CategoryIcon categoryKey={params.category} size={68} strokeWidth={1.75} />}
         vendors={vendors}
         refineHref={`/vendors?category=${encodeURIComponent(params.category)}`}
         rail={<CategoryLinkRail categories={categories} activeKey={params.category} />}
