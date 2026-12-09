@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Box, Container, Typography } from '@sinnapi/ui/atoms';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { common, gradientStops, palette, withAlpha } from '@sinnapi/ui/tokens';
+import { goldFillLabel } from '@/lib/sx';
 import ScrollReveal from '@/components/atoms/scrollReveal';
 import SectionHeading from '@/components/molecules/sectionHeading';
 import { staggerDelay } from '@/lib/motion';
@@ -97,8 +98,7 @@ export default function Occasions() {
                   '&:hover .occ-img': { transform: 'scale(1.07)' },
                   '&:hover .occ-arrow': {
                     transform: 'translateX(4px)',
-                    bgcolor: GOLD,
-                    color: palette.light.text.primary,
+                    ...goldFillLabel,
                   },
                   '&:focus-visible': { outline: `3px solid ${GOLD}`, outlineOffset: 3 },
                 }}

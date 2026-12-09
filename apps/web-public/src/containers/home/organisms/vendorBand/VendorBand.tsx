@@ -4,6 +4,7 @@ import { Box, Button, Container, Stack, Typography } from '@sinnapi/ui/atoms';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import NotificationsActiveRounded from '@mui/icons-material/NotificationsActiveRounded';
 import { common, palette, sectionSurface, withAlpha } from '@sinnapi/ui/tokens';
+import { goldFillButton } from '@/lib/sx';
 import ScrollReveal from '@/components/atoms/scrollReveal';
 import { staggerDelay } from '@/lib/motion';
 import { IMAGES } from '@/lib/assets';
@@ -110,21 +111,13 @@ export default function VendorBand() {
                 size="large"
                 variant="contained"
                 sx={{
-                  bgcolor: GOLD,
-                  color: TEAL_INK,
+                  ...goldFillButton,
                   boxShadow: 'none',
                   transition: 'transform .2s ease, box-shadow .2s ease',
-                  // Keep the gold on hover (white/teal on the darker golds fails
-                  // AA); lift instead.
+                  // Keep the fill on hover; lift instead.
                   '&:hover': {
-                    bgcolor: GOLD,
+                    ...goldFillButton['&:hover'],
                     transform: 'translateY(-1px)',
-                    boxShadow: `0 10px 24px ${withAlpha(GOLD_INK, 0.3)}`,
-                  },
-                  [DARK]: {
-                    bgcolor: 'secondary.main',
-                    color: 'secondary.contrastText',
-                    '&:hover': { bgcolor: 'secondary.main' },
                   },
                 }}
               >

@@ -146,7 +146,6 @@ export default function StepPath({ audience }: { audience: Audience }) {
                     borderRadius: '50%',
                     display: 'grid',
                     placeItems: 'center',
-                    bgcolor: 'secondary.main',
                     fontSize: 13,
                     fontWeight: 700,
                     lineHeight: 1,
