@@ -1,7 +1,6 @@
 import NextLink from 'next/link';
 import { Box, Typography, Chip, Stack } from '@sinnapi/ui/atoms';
 import { Card, CardActionArea, CardContent } from '@sinnapi/ui/molecules';
-import VerifiedIcon from '@mui/icons-material/Verified';
 import PlaceIcon from '@mui/icons-material/Place';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
@@ -11,6 +10,7 @@ import { useVendorCard } from './hooks/useVendorCard';
 import CategoryChips from './atoms/CategoryChips';
 import VendorCardMedia from './atoms/VendorCardMedia';
 import RatingLine from './atoms/RatingLine';
+import VendorCardName from './atoms/VendorCardName';
 
 /**
  * Presentational Server Component for a single vendor in a listing grid.
@@ -75,12 +75,7 @@ export default function VendorCard({
           )}
         </Box>
         <CardContent sx={{ width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="h6" noWrap>
-              {vendor.business_name}
-            </Typography>
-            <VerifiedIcon fontSize="small" color="primary" titleAccess="Verified vendor" />
-          </Stack>
+          <VendorCardName name={vendor.business_name} />
           {vendor.base_city && (
             <Stack
               direction="row"

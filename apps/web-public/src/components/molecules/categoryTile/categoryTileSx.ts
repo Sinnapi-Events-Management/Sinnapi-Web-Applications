@@ -48,7 +48,13 @@ export function categoryTileSx(active: boolean, disabled = false): SxProps<Theme
       WebkitLineClamp: 2,
       WebkitBoxOrient: 'vertical',
       overflow: 'hidden',
-      overflowWrap: 'anywhere',
+      // Hyphenate at real syllables ("Entertain-ment"), using the page's
+      // lang="en". `anywhere` split long words at any letter, so a narrow
+      // tile showed "Entertainmen / t Provider". `break-word` is kept only as
+      // a last resort for a word the dictionary can't split.
+      hyphens: 'auto',
+      WebkitHyphens: 'auto',
+      overflowWrap: 'break-word',
     },
     '&:hover': {
       transform: 'translateY(-3px)',
@@ -62,10 +68,17 @@ export function categoryTileSx(active: boolean, disabled = false): SxProps<Theme
       outlineOffset: 2,
     },
     [DARK]: {
-      bgcolor: active ? 'action.selected' : 'background.paper',
-      borderColor: active ? 'primary.light' : 'divider',
+      // Selected = a teal tint with a light label. Not `primary.contrastText`:
+      // in dark mode that is dark ink (made for the bright teal fill), and on
+      // this tint it all but vanished.
+      bgcolor: active ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.22)' : 'background.paper',
+      borderColor: active ? 'primary.main' : 'divider',
+      color: 'text.primary',
       '& .tile-icon': { color: 'secondary.main' },
-      '&:hover': { boxShadow: 'none' },
+      '&:hover': {
+        boxShadow: 'none',
+        borderColor: active ? 'primary.light' : 'secondary.main',
+      },
     },
   };
 }

@@ -11,7 +11,7 @@ import {
 
 /**
  * The query-string shape `/vendors` reads and writes. The URL is the single
- * source of truth for the whole browsing experience — the hero's search box and
+ * source of truth for the whole browsing experience — the header's search box and
  * the toolbar's facets live in different subtrees and never talk to each other,
  * they just both read and write here. That also makes every filtered view
  * shareable, bookmarkable and correct under the back button, and gives TanStack

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Container } from '@sinnapi/ui/atoms';
 import type { CategoryOption } from '@/lib/types';
 import SectionHeading from '@/components/molecules/sectionHeading';
+import ScrollReveal from '@/components/atoms/scrollReveal';
 import VendorsToolbar from '../vendorsToolbar';
 import VendorsResults from '../vendorsResults';
 import { useVendorsFilters } from '../../hooks/useVendorsFilters';
@@ -11,8 +12,9 @@ import { useVendorsSearch } from './hooks/useVendorsSearch';
 import VendorsLoadMore from './molecules/VendorsLoadMore';
 
 /**
- * The interactive half of the vendors page: spotlight, category row, toolbar,
- * grid, paging.
+ * The interactive half of the vendors page: spotlight, then the vendor list
+ * (category row, toolbar, grid, paging). The page header with the search box
+ * sits above this, rendered by the page.
  *
  * `featuredSlot` is a fully server-rendered element handed down as a prop, not
  * a component this file imports. That keeps the featured rail in the server
@@ -55,16 +57,34 @@ export default function VendorsBrowser({
     <>
       {isDefaultView && featuredSlot}
 
-      <Container id={RESULTS_ANCHOR_ID} sx={{ py: { xs: 4, md: 6 }, scrollMarginTop: 24 }}>
-        {isDefaultView && <SectionHeading overline="Browse" title="All vendors" />}
+      <Container
+        id={RESULTS_ANCHOR_ID}
+        // Clears the sticky navbar (~56px on phones, ~126px with the desktop
+        // top bar), so a search jump lands with the heading in view rather
+        // than tucked under it.
+        sx={{ py: { xs: 4, md: 6 }, scrollMarginTop: { xs: 72, md: 144 } }}
+      >
+        {/* Same reveal-on-scroll as every other section; the grid's cards
+            already stagger in on their own (VendorsGrid). */}
+        {isDefaultView && (
+          <ScrollReveal>
+            <SectionHeading
+              overline="Browse"
+              title="All vendors"
+              subtitle="Pick a category, then narrow by area, price or rating."
+            />
+          </ScrollReveal>
+        )}
 
-        <VendorsToolbar
-          loaded={vendors.length}
-          total={isDefaultView ? total + featuredCount : total}
-          facetCounts={facetCounts}
-          categories={categories}
-          isLoading={isLoading}
-        />
+        <ScrollReveal delay={isDefaultView ? 80 : 0}>
+          <VendorsToolbar
+            loaded={vendors.length}
+            total={isDefaultView ? total + featuredCount : total}
+            facetCounts={facetCounts}
+            categories={categories}
+            isLoading={isLoading}
+          />
+        </ScrollReveal>
 
         <VendorsResults
           vendors={vendors}
