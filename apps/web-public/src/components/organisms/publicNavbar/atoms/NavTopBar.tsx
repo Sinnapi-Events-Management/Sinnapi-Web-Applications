@@ -9,11 +9,9 @@ import NavContactLinks from './NavContactLinks';
  * quick-contact links and social icons on the right (right cluster is desktop-only;
  * the search stays full-width on mobile).
  *
- * The bar always sits on a dark surface — the hero photo shows through when
- * `transparent`, otherwise a solid brand-teal fill that reads as a distinct
- * branded strip above the main-nav row. Because the surface is dark in both
- * states, the inner controls always render in light-on-dark mode; only the bar's
- * own background transitions between the two.
+ * The bar is a solid brand-teal fill that reads as a distinct branded strip
+ * above the main-nav row. Its surface is dark in both colour schemes, so the
+ * inner controls always render in light-on-dark mode.
  *
  * The solid fill is scheme-specific: brand teal (`primary.main`, `#07504D`) in
  * light mode, and the charcoal canvas (`background.default`) in dark mode, where
@@ -23,25 +21,20 @@ import NavContactLinks from './NavContactLinks';
  * White text clears AA against both fills. The `data-mui-color-scheme` selector
  * resolves the CSS variables at paint time — no flash, no `theme =>` callback.
  */
-export default function NavTopBar({ transparent = false }: { transparent?: boolean }) {
+export default function NavTopBar() {
   return (
     <Box
       sx={{
         // Phones get a single compact header row (search moves to an icon
         // there and to the bottom nav), so the strip starts at tablet width.
         display: { xs: 'none', md: 'block' },
-        bgcolor: transparent ? 'transparent' : 'primary.main',
+        bgcolor: 'primary.main',
         borderBottom: 1,
-        borderColor: transparent ? withAlpha(common.white, 0.16) : withAlpha(common.black, 0.14),
-        transition: 'background-color .3s ease, border-color .3s ease',
-        ...(transparent
-          ? null
-          : {
-              '[data-mui-color-scheme="dark"] &': {
-                bgcolor: 'background.default',
-                borderColor: 'divider',
-              },
-            }),
+        borderColor: withAlpha(common.black, 0.14),
+        '[data-mui-color-scheme="dark"] &': {
+          bgcolor: 'background.default',
+          borderColor: 'divider',
+        },
       }}
     >
       <Container>

@@ -15,7 +15,7 @@
  * navigation. Reduced-motion users never get `data-motion`, so nothing hides.
  *
  * It also sets `<html data-js>` first thing, so CSS can tell a no-JS visit
- * apart (e.g. the home navbar's transparent state needs JS to turn solid).
+ * apart.
  *
  * Elements carry `suppressHydrationWarning` because the script adds
  * `data-revealed` before React sees the DOM; React never manages that

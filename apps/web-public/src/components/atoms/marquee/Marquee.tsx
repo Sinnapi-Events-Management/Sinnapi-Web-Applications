@@ -6,7 +6,7 @@ import type { SxProps } from '@sinnapi/ui/system';
 type MarqueeProps = {
   /** Items to scroll; rendered twice so the loop is seamless. */
   items: ReactNode[];
-  /** Separator between items (e.g. a diamond glyph). */
+  /** Separator between items (e.g. a diamond glyph); `null` for none. */
   separator?: ReactNode;
   /** Seconds for one full loop — longer is calmer. */
   speed?: number;
@@ -50,9 +50,11 @@ export default function Marquee({
           <Box component="li" sx={{ whiteSpace: 'nowrap' }}>
             {item}
           </Box>
-          <Box component="li" aria-hidden sx={{ opacity: 0.5, fontSize: '0.7em' }}>
-            {separator}
-          </Box>
+          {separator !== null && (
+            <Box component="li" aria-hidden sx={{ opacity: 0.5, fontSize: '0.7em' }}>
+              {separator}
+            </Box>
+          )}
         </Fragment>
       ))}
     </Box>

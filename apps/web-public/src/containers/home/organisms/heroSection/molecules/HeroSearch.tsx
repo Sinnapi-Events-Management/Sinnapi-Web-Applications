@@ -2,6 +2,7 @@ import { Box, Typography } from '@sinnapi/ui/atoms';
 import SearchRounded from '@mui/icons-material/SearchRounded';
 import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
 import { common, palette, withAlpha } from '@sinnapi/ui/tokens';
+import { GOLD_FILL } from '@/lib/sx';
 import type { CategoryOption, FilterOption } from '@/lib/types';
 
 type HeroSearchProps = {
@@ -29,8 +30,8 @@ const fieldSx = {
     pr: 3,
     font: 'inherit',
     fontSize: { xs: 18, md: 19 },
-    // The card is always light (it sits on the hero photo), so its ink is
-    // pinned to the light palette rather than following the colour scheme.
+    // The card is always light (in both schemes), so its ink is pinned to
+    // the light palette rather than following the colour scheme.
     color: palette.light.text.primary,
     cursor: 'pointer',
     textOverflow: 'ellipsis',
@@ -58,8 +59,10 @@ const labelSx = {
  * "What · Where · Search" card. A plain GET form onto `/vendors`, whose URL
  * parser already validates `category` and `region` and drops empty values, so
  * it works before hydration and without JS, and phones get their native
- * picker for each select. Always rendered on a light surface (it sits over
- * the hero photo), in both colour schemes.
+ * picker for each select. Always rendered as a white card, in both colour
+ * schemes: on the light hero it lifts with a soft teal-tinted shadow and a
+ * hairline; on the charcoal hero it is the one bright surface, so the search
+ * stays the first thing the eye lands on.
  */
 export default function HeroSearch({ categories, regions }: HeroSearchProps) {
   return (
@@ -78,7 +81,12 @@ export default function HeroSearch({ categories, regions }: HeroSearchProps) {
         borderRadius: { xs: '22px', md: '999px' },
         bgcolor: common.white,
         color: palette.light.text.primary,
-        boxShadow: `0 24px 60px ${withAlpha(common.black, 0.35)}`,
+        border: `1px solid ${withAlpha(palette.light.primary.main, 0.12)}`,
+        boxShadow: `0 20px 50px ${withAlpha(palette.light.primary.dark, 0.12)}, 0 2px 6px ${withAlpha(palette.light.primary.dark, 0.06)}`,
+        '[data-mui-color-scheme="dark"] &': {
+          borderColor: 'transparent',
+          boxShadow: `0 24px 60px ${withAlpha(common.black, 0.5)}`,
+        },
         colorScheme: 'light',
         maxWidth: 720,
       }}
@@ -151,14 +159,18 @@ export default function HeroSearch({ categories, regions }: HeroSearchProps) {
           font: 'inherit',
           fontSize: 19,
           fontWeight: 600,
-          // Deep-teal label on gold is 4.9:1 (AA); white on this gold is only
-          // 2.6:1. Hover keeps the gold (teal on the darker gold drops below AA)
-          // and adds a soft glow instead.
-          color: palette.light.primary.dark,
-          bgcolor: palette.light.secondary.main,
+          // White on the deep gold fill (4.7:1, AA) — see GOLD_FILL. Dark
+          // mode keeps the earlier brand gold with a deep-teal label (4.9:1).
+          // Hover keeps the fill and adds a soft glow.
+          color: common.white,
+          bgcolor: GOLD_FILL,
           transition: 'box-shadow .2s ease, transform .2s ease',
           '&:hover': {
-            boxShadow: `0 8px 22px ${withAlpha(palette.light.secondary.dark, 0.35)}`,
+            boxShadow: `0 8px 22px ${withAlpha(GOLD_FILL, 0.35)}`,
+          },
+          '[data-mui-color-scheme="dark"] &': {
+            color: palette.light.primary.dark,
+            bgcolor: palette.light.secondary.main,
           },
           '&:active': { transform: 'scale(0.98)' },
           '&:focus-visible': {

@@ -93,6 +93,63 @@ html[data-motion] [data-reveal]:not([data-revealed]) .cat-art .cat-stroke {
   }
 }
 
+/* ── Home hero (src/containers/home/organisms/heroSection) ────────────────── */
+/* Entrance: fade and rise, for secondary hero content. */
+@keyframes sinnapi-hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Entrance for LCP candidates (headline, mosaic): movement only, never
+   opacity, so Largest Contentful Paint isn't held back by a fade. */
+@keyframes sinnapi-hero-rise {
+  from {
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* Mosaic column loop: the column holds its photos twice. */
+@keyframes sinnapi-drift-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+@keyframes sinnapi-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes sinnapi-glow-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8%, 10%, 0) scale(1.12);
+  }
+}
+@keyframes sinnapi-glow-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-10%, -6%, 0) scale(0.95);
+  }
+}
+
 /* Room at the end of the document for the phone bottom nav (BottomNav,
    64px + the home-indicator inset), so the footer's last row isn't hidden
    behind it. The sticky-CTA rule below is more specific and wins while a
