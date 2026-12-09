@@ -34,6 +34,26 @@ export const modalOverrides: ThemeOptions['components'] = {
   },
 };
 
+/**
+ * Numerals, the same in all four apps. Cormorant Garamond's default digits
+ * are old-style (they rise and drop: "ı,5oo,ooo"); the brand uses its lining
+ * figures instead, so prices, dates and counts sit evenly on the line.
+ * Table cells also get tabular (fixed-width) digits so columns align.
+ *
+ * `font-variant-numeric` is not additive: a local `tabular-nums` would drop
+ * the inherited `lining-nums`. Anywhere that needs fixed-width digits, write
+ * `fontVariantNumeric: 'lining-nums tabular-nums'` — never `'tabular-nums'`
+ * alone. Spread into every `components` block, like `modalOverrides`.
+ */
+export const numeralOverrides: ThemeOptions['components'] = {
+  MuiCssBaseline: {
+    styleOverrides: { body: { fontVariantNumeric: 'lining-nums' } },
+  },
+  MuiTableCell: {
+    styleOverrides: { root: { fontVariantNumeric: 'lining-nums tabular-nums' } },
+  },
+};
+
 // Shared, palette-independent options. Component defaults live here so every
 // app gets identical Button/Card/TextField behaviour without per-app overrides.
 const shared: ThemeOptions = {
@@ -99,6 +119,7 @@ const shared: ThemeOptions = {
       },
     },
     ...modalOverrides,
+    ...numeralOverrides,
     MuiCard: { styleOverrides: { root: { borderRadius: radius.md } } },
     MuiPaper: { styleOverrides: { rounded: { borderRadius: radius.md } } },
     MuiChip: { styleOverrides: { root: { borderRadius: radius.pill } } },

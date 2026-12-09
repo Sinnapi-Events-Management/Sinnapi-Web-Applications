@@ -32,7 +32,7 @@ export default function CompareValue({ children, isBest }: Props) {
         sx={{
           fontWeight: isBest ? 700 : 400,
           color: isBest ? 'success.main' : 'text.primary',
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           minWidth: 0,
         }}
       >

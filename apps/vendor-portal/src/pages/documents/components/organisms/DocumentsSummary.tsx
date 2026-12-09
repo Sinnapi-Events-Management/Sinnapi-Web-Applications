@@ -35,7 +35,11 @@ export default function DocumentsSummary({ vendorId }: { vendorId: string }) {
               <Typography variant="body2" color="text.secondary">
                 Still owed · {row.open_count} {row.open_count === 1 ? 'invoice' : 'invoices'}
               </Typography>
-              <Typography variant="h6" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+              <Typography
+                variant="h6"
+                fontWeight={700}
+                sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+              >
                 {formatDocumentMoney(row.outstanding, row.currency)}
               </Typography>
             </Stack>
@@ -47,7 +51,7 @@ export default function DocumentsSummary({ vendorId }: { vendorId: string }) {
                 variant="h6"
                 fontWeight={700}
                 color={row.overdue_count ? 'warning.main' : 'text.primary'}
-                sx={{ fontVariantNumeric: 'tabular-nums' }}
+                sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
               >
                 {row.overdue_count}
               </Typography>

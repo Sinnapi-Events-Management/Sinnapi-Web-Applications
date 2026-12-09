@@ -1,19 +1,13 @@
+import { FEATURES } from '@sinnapi/utils/constants';
+
+/**
+ * Hero trust row. Each line must be true today: "Direct messaging" follows the
+ * shared feature switch (client–vendor messaging is off as of 2026-12-02), so
+ * it reappears by itself when messaging is switched back on.
+ */
 export const TRUST_SIGNALS = [
   'Verified vendors',
   'Escrow-protected',
   'Quote & compare',
-  'Direct messaging',
-];
-
-import type { SvgIconComponent } from '@mui/icons-material';
-import { Category, Place, Star, VerifiedUser } from '@mui/icons-material';
-
-export type Stat = { label: string; value: string; icon: SvgIconComponent };
-
-// Pre-launch placeholder metrics — swap for live figures once data is available.
-export const STATS: Stat[] = [
-  { label: 'Verified vendors', value: '500+', icon: VerifiedUser },
-  { label: 'Service categories', value: '55', icon: Category },
-  { label: 'Regions covered', value: '8', icon: Place },
-  { label: 'Avg. vendor rating', value: '4.9', icon: Star },
+  ...(FEATURES.clientVendorMessaging ? ['Direct messaging'] : []),
 ];

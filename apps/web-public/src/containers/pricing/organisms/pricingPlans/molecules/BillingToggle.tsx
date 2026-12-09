@@ -1,6 +1,7 @@
 'use client';
 import { Box, Chip, Stack, ToggleButton, ToggleButtonGroup } from '@sinnapi/ui/atoms';
 import type { BillingCycle } from '@/lib/types';
+import { goldFillLabel } from '@/lib/sx';
 
 type BillingToggleProps = {
   value: BillingCycle;
@@ -23,7 +24,16 @@ type BillingToggleProps = {
  */
 export default function BillingToggle({ value, onChange, savingPercent }: BillingToggleProps) {
   return (
-    <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center">
+    // Wraps on the narrowest phones (320px) so the savings chip drops under
+    // the toggle instead of pushing the row past the screen edge.
+    <Stack
+      direction="row"
+      spacing={1.5}
+      useFlexGap
+      flexWrap="wrap"
+      alignItems="center"
+      justifyContent="center"
+    >
       <ToggleButtonGroup
         exclusive
         value={value}
@@ -63,6 +73,7 @@ export default function BillingToggle({ value, onChange, savingPercent }: Billin
             color="secondary"
             label={`Save ${savingPercent}%`}
             sx={{
+              ...goldFillLabel,
               fontWeight: 700,
               opacity: value === 'annual' ? 1 : 0.55,
               transition: 'opacity .2s',

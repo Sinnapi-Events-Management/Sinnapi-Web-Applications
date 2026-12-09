@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Box, Container, Grid, Typography, Link, Stack, Divider } from '@sinnapi/ui/atoms';
 import { WhatsApp, EmailOutlined, PhoneOutlined, LocationOnOutlined } from '@mui/icons-material';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
+import { goldFillLabel } from '@/lib/sx';
 import { CONTACT } from '@sinnapi/utils/constants';
 import SocialLinks from '@/components/molecules/socialLinks';
 import { FOOTER_NAV, SITE } from '@/lib/config/site';
@@ -99,9 +100,7 @@ export default function PublicFooter() {
                 border: `1px solid ${withAlpha(common.white, 0.18)}`,
                 transition: 'all .2s ease',
                 '&:hover': {
-                  color: 'primary.dark',
-                  bgcolor: 'secondary.main',
-                  borderColor: 'secondary.main',
+                  ...goldFillLabel,
                   transform: 'translateY(-2px)',
                 },
               }}
@@ -164,7 +163,7 @@ export default function PublicFooter() {
                 );
                 return href ? (
                   <Link
-                    key={label}
+                    key={href ?? label}
                     href={href}
                     underline="none"
                     {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -177,7 +176,7 @@ export default function PublicFooter() {
                     {content}
                   </Link>
                 ) : (
-                  <Box key={label}>{content}</Box>
+                  <Box key={href ?? label}>{content}</Box>
                 );
               })}
             </Stack>

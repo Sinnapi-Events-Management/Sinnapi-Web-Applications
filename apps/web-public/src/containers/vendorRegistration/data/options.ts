@@ -1,4 +1,4 @@
-import type { ApplicantType, TermKey } from './schema';
+import type { ApplicantType } from './schema';
 
 // Human labels for the values the vendor application collects. Values map 1:1
 // to the `vendor_application_intake` check constraints.
@@ -10,32 +10,22 @@ export const APPLICANT_TYPES: Option<ApplicantType>[] = [
   { value: 'registered_business', label: 'Registered business' },
 ];
 
-// Term acceptances — keys match the form state / intake columns; each must be
-// checked before the application can be submitted.
-export const TERMS: { key: TermKey; label: string; href?: string }[] = [
-  {
-    key: 'acceptedInfoAccuracy',
-    label: 'I confirm that all information provided is accurate and truthful.',
-  },
-  {
-    key: 'acceptedVendorTerms',
-    label: "I agree to Sinnapi's Vendor Terms of Service.",
-    href: '/vendor-terms',
-  },
-  {
-    key: 'acceptedEscrowPolicy',
-    label: "I agree to Sinnapi's Payment & Escrow Policy.",
-    href: '/escrow-policy',
-  },
-  {
-    key: 'acceptedFalseInfoRemoval',
-    label:
-      'I understand that false information will result in immediate removal from the platform.',
-  },
-];
+/**
+ * The one required acceptance. The sentence names everything the intake
+ * records as accepted — accuracy, the Vendor Terms, the Escrow Policy and
+ * removal for false information — so ticking it gives all four (see
+ * `toApplicationPayload`). Edit the wording here and `TermsAcceptance` follows.
+ */
+export const TERMS_ACCEPTANCE = {
+  before: 'I confirm my details are true and I agree to the',
+  vendorTerms: { label: 'Vendor Terms', href: '/vendor-terms' },
+  and: 'and',
+  escrowPolicy: { label: 'Escrow Policy', href: '/escrow-policy' },
+  after: '. I understand false information means removal from Sinnapi.',
+} as const;
 
 /**
- * The newsletter opt-in, kept apart from `TERMS` on purpose.
+ * The newsletter opt-in, kept apart from `TERMS_ACCEPTANCE` on purpose.
  *
  * GDPR Art.7(2) requires consent to be "clearly distinguishable from the other
  * matters" it is presented alongside — an opt-in bundled into a block of

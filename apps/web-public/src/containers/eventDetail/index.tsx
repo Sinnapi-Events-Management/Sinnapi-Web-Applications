@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
 import { Container, Grid } from '@sinnapi/ui/atoms';
 import { SITE } from '@/lib/config/site';
+import { absoluteUrl } from '@/lib/seo/config';
+import JsonLd from '@/lib/seo/JsonLd';
+import { toDescription } from '@/lib/seo/metadata';
+import { eventSchema, webPageGraph } from '@/lib/seo/schema';
 import EventDetailHero from './organisms/eventDetailHero';
 import EventDetailHighlights from './organisms/eventDetailHighlights';
 import EventDetailOverview from './organisms/eventDetailOverview';
@@ -21,23 +25,24 @@ export default async function EventDetailContainer({ params }: { params: { id: s
   const { event, related } = await getEventDetailData(params.id);
   if (!event) notFound();
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Event',
+  const path = `/events/${event.id}`;
+  const jsonLd = webPageGraph({
+    type: 'WebPage',
+    path,
     name: event.title,
-    description: event.description ?? undefined,
-    startDate: event.event_date ?? undefined,
-    image: event.cover_image_url ?? undefined,
-    location: event.location ? { '@type': 'Place', name: event.location } : undefined,
-    url: `${SITE.url}/events/${event.id}`,
-  };
+    description: toDescription(event.description, `${event.title} on ${SITE.name}.`),
+    og: { kind: 'event', id: event.id },
+    crumbs: [
+      { name: 'Events', path: '/events' },
+      { name: event.title, path },
+    ],
+    mainEntityId: `${absoluteUrl(path)}#event`,
+    extra: [eventSchema(event)],
+  });
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <EventDetailHero event={event} />
 

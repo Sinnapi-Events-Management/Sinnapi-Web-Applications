@@ -67,7 +67,7 @@ export function LegalSectionNav({ sections }: LegalSectionNavProps) {
               >
                 <Box
                   component="span"
-                  sx={{ color: 'text.disabled', fontVariantNumeric: 'tabular-nums' }}
+                  sx={{ color: 'text.disabled', fontVariantNumeric: 'lining-nums tabular-nums' }}
                 >
                   {index + 1}.
                 </Box>

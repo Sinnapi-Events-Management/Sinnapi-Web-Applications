@@ -29,6 +29,137 @@ a {
   }
 }
 
+/* ── Reveal-on-scroll (see src/lib/motion/reveal.ts) ─────────────────────────
+   Content is visible by default. Only once the inline runtime has proven it
+   can reveal things does it set <html data-motion>, which arms the hidden
+   start state below. No JS / reduced motion → no data-motion → nothing hides.
+   Only opacity + transform animate (compositor-only, no layout or CLS). */
+:root {
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* ≤500ms: NN/g finds slower scroll fades feel sluggish. */
+  --reveal-duration: 480ms;
+}
+
+[data-reveal] {
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0ms),
+    transform calc(var(--reveal-duration) + 80ms) var(--reveal-ease) var(--reveal-delay, 0ms);
+}
+
+[data-reveal='image'] {
+  --reveal-duration: 900ms;
+}
+
+html[data-motion] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+html[data-motion] [data-reveal='up']:not([data-revealed]) {
+  transform: translate3d(0, var(--reveal-distance, 24px), 0);
+}
+html[data-motion] [data-reveal='left']:not([data-revealed]) {
+  transform: translate3d(calc(var(--reveal-distance, 24px) * -1), 0, 0);
+}
+html[data-motion] [data-reveal='right']:not([data-revealed]) {
+  transform: translate3d(var(--reveal-distance, 24px), 0, 0);
+}
+html[data-motion] [data-reveal='scale']:not([data-revealed]) {
+  transform: scale(0.94);
+}
+html[data-motion] [data-reveal='image']:not([data-revealed]) {
+  transform: scale(1.045);
+}
+
+/* Category line art draws itself in when its revealed ancestor enters view.
+   Strokes carry pathLength=1 (see CategoryIcon), so a dash of 1 is the whole
+   stroke regardless of its real length. Same arming rule: no data-motion,
+   nothing is hidden. */
+.cat-art .cat-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1000ms cubic-bezier(0.33, 1, 0.68, 1)
+    calc(var(--reveal-delay, 0ms) + 120ms);
+}
+html[data-motion] [data-reveal]:not([data-revealed]) .cat-art .cat-stroke {
+  stroke-dashoffset: 1;
+}
+
+/* ── Marquee ribbon (src/components/atoms/marquee) ─────────────────────────── */
+@keyframes sinnapi-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ── Home hero (src/containers/home/organisms/heroSection) ────────────────── */
+/* Entrance: fade and rise, for secondary hero content. */
+@keyframes sinnapi-hero-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Entrance for LCP candidates (headline, mosaic): movement only, never
+   opacity, so Largest Contentful Paint isn't held back by a fade. */
+@keyframes sinnapi-hero-rise {
+  from {
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* Mosaic column loop: the column holds its photos twice. */
+@keyframes sinnapi-drift-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+@keyframes sinnapi-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes sinnapi-glow-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8%, 10%, 0) scale(1.12);
+  }
+}
+@keyframes sinnapi-glow-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-10%, -6%, 0) scale(0.95);
+  }
+}
+
+/* Room at the end of the document for the phone bottom nav (BottomNav,
+   64px + the home-indicator inset), so the footer's last row isn't hidden
+   behind it. The sticky-CTA rule below is more specific and wins while a
+   page's own action bar replaces the nav. */
+@media (max-width: 899.95px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Room at the end of the document while a page's fixed mobile action bar is
    up, so the footer's last row can be scrolled clear of it. On <body> rather
    than inside the page, because the footer lives in the root layout and the

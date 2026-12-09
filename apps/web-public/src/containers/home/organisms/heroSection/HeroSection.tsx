@@ -1,341 +1,267 @@
 import NextLink from 'next/link';
-import Image from 'next/image';
-import { Box, Container, Grid, Typography, Button, Stack, Chip, Rating } from '@sinnapi/ui/atoms';
-import { SecondaryButton } from '@sinnapi/ui/molecules';
-import { Verified } from '@mui/icons-material';
-import { common, gradientStops, palette, withAlpha } from '@sinnapi/ui/tokens';
-import ScrollReveal from '@/components/atoms/scrollReveal';
+import { Box, Container, Stack, Typography } from '@sinnapi/ui/atoms';
+import Verified from '@mui/icons-material/Verified';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import { common, palette, withAlpha } from '@sinnapi/ui/tokens';
+import CategoryIcon from '@/components/atoms/categoryIcon';
 import { SITE } from '@/lib/config/site';
-import { IMAGES } from '@/lib/assets';
-import { STATS, TRUST_SIGNALS } from './data/heroContent';
+import type { CategoryOption, FilterOption } from '@/lib/types';
+import HeroSearch from './molecules/HeroSearch';
+import HeroMosaic from './molecules/HeroMosaic';
+import HeroPhotoStrip from './molecules/HeroPhotoStrip';
+import HeroAmbient from './atoms/HeroAmbient';
+import { TRUST_SIGNALS } from './data/heroContent';
+import { DARK, DARK_GOLD, GOLD_INK, TEAL, TEAL_INK, enter, rise } from '@/lib/heroStyle';
 
-export default function HeroSection() {
+type HeroSectionProps = {
+  /** Ranked categories — the first few become one-tap shortcuts. */
+  categories: CategoryOption[];
+  regions: FilterOption[];
+};
+
+const SHORTCUTS = 5;
+
+/**
+ * Home hero. Search-first: the headline, then a What · Where card, then
+ * one-tap category shortcuts — on a phone the search lands inside the first
+ * screen instead of two screens down. A quiet line routes vendors to /apply
+ * without competing with the client path.
+ *
+ * A light surface (since 2026-12-05) with an animated photo mosaic on large
+ * screens and a drifting photo strip on phones; soft drifting glows and a
+ * faint grain give the canvas depth. Motion is subtle and CSS-only: one
+ * staggered entrance on load (under a second), then slow ambient drift. The
+ * headline and mosaic only move on entrance (never fade), so LCP isn't
+ * delayed; reduced-motion visitors get a still page. Dark mode is the neutral
+ * charcoal canvas, keeping the charcoal scheme's no-hue-tilt rule.
+ */
+export default function HeroSection({ categories, regions }: HeroSectionProps) {
+  const shortcuts = categories.slice(0, SHORTCUTS);
+
   return (
     <Box
+      component="section"
+      aria-label="Find vendors for your event"
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        color: 'common.white',
-        // Deep teal base shows through while the photo decodes / if it ever fails.
-        backgroundColor: 'primary.dark',
-        // xs: the fixed mobile navbar (search row + toolbar row) renders ~110px
-        // tall, so padding-top must clear that or the chip/heading render underneath
-        // it. Padding (not margin) keeps the full-bleed background photo starting
-        // at this box's own top edge, behind the transparent navbar overlay.
-        pt: { xs: 16, md: 12 },
-        pb: { xs: 9, md: 14 },
+        color: TEAL_INK,
+        bgcolor: 'background.default',
+        pt: { xs: 4, md: 7 },
+        pb: { xs: 5, md: 8 },
+        [DARK]: { color: 'text.primary' },
       }}
     >
-      {/*
-        Full-bleed Ken Burns background photo. The animated wrapper is the only
-        element that moves — `transform` alone is GPU-composited (no layout/paint),
-        so the slow drift/zoom adds life cheaply. The image starts above 1× scale
-        so panning never exposes the edges. Decorative → empty alt + aria-hidden.
-      */}
-      <Box aria-hidden sx={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      <HeroAmbient />
+      <Container sx={{ position: 'relative' }}>
         <Box
           sx={{
-            position: 'absolute',
-            inset: 0,
-            willChange: 'transform',
-            transform: 'scale(1.08)',
-            '@keyframes heroKenBurns': {
-              '0%': { transform: 'scale(1.08) translate3d(0, 0, 0)' },
-              '50%': { transform: 'scale(1.18) translate3d(-1.5%, -1%, 0)' },
-              '100%': { transform: 'scale(1.08) translate3d(0, 0, 0)' },
-            },
-            animation: 'heroKenBurns 28s ease-in-out infinite',
-            '@media (prefers-reduced-motion: reduce)': {
-              animation: 'none',
-              transform: 'scale(1)',
-            },
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+            gap: { xs: 6, lg: 8 },
+            alignItems: 'center',
           }}
         >
-          <Image
-            src={IMAGES.receptionAutumn.src}
-            alt=""
-            fill
-            priority
-            placeholder="blur"
-            sizes="100vw"
-            style={{ objectFit: 'cover', objectPosition: 'center' }}
-          />
-        </Box>
-      </Box>
-
-      {/* Brand teal overlay — keeps the headline, search & CTAs legible over the
-          photo while letting its warm tones glow through toward the bottom-right. */}
-      <Box
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: `linear-gradient(135deg, ${withAlpha(gradientStops.tealDeep, 0.95)} 0%, ${withAlpha(palette.light.primary.dark, 0.86)} 45%, ${withAlpha(palette.light.primary.main, 0.6)} 100%)`,
-        }}
-      />
-
-      {/* Decorative soft glows — purely aesthetic depth, hidden from AT. */}
-      <Box
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          top: { xs: -120, md: -160 },
-          right: { xs: -120, md: -80 },
-          width: 460,
-          height: 460,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${withAlpha(palette.light.secondary.light, 0.35)} 0%, transparent 70%)`,
-          filter: 'blur(8px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <Box
-        aria-hidden
-        sx={{
-          position: 'absolute',
-          bottom: -160,
-          left: -140,
-          width: 420,
-          height: 420,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${withAlpha(palette.light.primary.light, 0.4)} 0%, transparent 70%)`,
-          filter: 'blur(8px)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      <Container sx={{ position: 'relative' }}>
-        <Grid container spacing={{ xs: 6, md: 6 }} alignItems="center">
-          {/* Left column — headline, search & CTAs */}
-          <Grid item xs={12} md={6}>
-            <Chip
-              icon={<Verified sx={{ color: 'inherit !important' }} fontSize="small" />}
-              label="Every vendor, vetted. Every event, effortless"
-              size="small"
+          <Box>
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
               sx={{
-                mb: 3,
-                color: 'common.white',
-                bgcolor: withAlpha(common.white, 0.14),
-                fontWeight: 600,
-                '& .MuiChip-icon': { color: palette.light.secondary.light },
+                display: 'inline-flex',
+                mb: { xs: 2, md: 3 },
+                px: 1.5,
+                py: 0.5,
+                borderRadius: 999,
+                bgcolor: common.white,
+                border: `1px solid ${withAlpha(TEAL, 0.16)}`,
+                boxShadow: `0 4px 14px ${withAlpha(TEAL, 0.06)}`,
+                [DARK]: { bgcolor: 'background.paper', borderColor: 'divider', boxShadow: 'none' },
+                ...enter(0),
               }}
-            />
+            >
+              <Verified sx={{ fontSize: 18, color: GOLD_INK, [DARK]: { color: DARK_GOLD } }} />
+              <Typography sx={{ fontSize: 15, fontWeight: 600, letterSpacing: '0.02em' }}>
+                Every vendor, vetted. Every event, effortless
+              </Typography>
+            </Stack>
+
             <Typography
               variant="h1"
               sx={{
-                color: 'common.white',
-                fontSize: { xs: '2.4rem', sm: '3rem', md: '3.6rem' },
-                lineHeight: 1.05,
+                color: 'inherit',
+                fontSize: { xs: '2.35rem', sm: '3.1rem', md: '4rem' },
+                lineHeight: 1.02,
+                letterSpacing: '-0.01em',
+                maxWidth: 720,
+                ...rise(60),
               }}
             >
               {SITE.tagline}
             </Typography>
             <Typography
-              variant="h6"
               sx={{
-                mt: 2.5,
-                fontWeight: 400,
-                fontSize: { xs: 20, sm: 25 },
-                color: withAlpha(common.white, 0.88),
-                maxWidth: 560,
+                mt: { xs: 1.5, md: 2.5 },
+                fontSize: { xs: 19, md: 23 },
+                lineHeight: 1.45,
+                color: palette.light.text.secondary,
+                maxWidth: 600,
+                [DARK]: { color: 'text.secondary' },
+                ...enter(160),
               }}
             >
-              {SITE.description}
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                {SITE.description}
+              </Box>
+              <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+                Compare verified vendors across Uganda and book with escrow-protected payments.
+              </Box>
             </Typography>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4 }}>
-              <SecondaryButton component={NextLink} href="/vendors" size="large">
-                Browse vendors
-              </SecondaryButton>
-              <Button
-                component={NextLink}
-                href="/apply"
-                variant="outlined"
-                size="large"
-                sx={{
-                  color: 'common.white',
-                  borderColor: withAlpha(common.white, 0.6),
-                  '&:hover': {
-                    borderColor: 'common.white',
-                    bgcolor: withAlpha(common.white, 0.08),
-                  },
-                }}
-              >
-                Become a vendor
-              </Button>
-            </Stack>
-
-            <Stack
-              direction="row"
-              flexWrap="wrap"
-              useFlexGap
-              spacing={2.5}
-              sx={{ mt: 4, color: withAlpha(common.white, 0.85) }}
-            >
-              {TRUST_SIGNALS.map((t) => (
-                <Stack key={t} direction="row" spacing={0.75} alignItems="center">
-                  <Verified fontSize="small" sx={{ color: 'secondary.light' }} />
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {t}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
-          </Grid>
-
-          {/* Right column — editorial photo showcase with a floating proof badge */}
-          <Grid item xs={12} md={6}>
-            <Box
-              sx={{
-                position: 'relative',
-                maxWidth: { xs: 420, md: 'none' },
-                mx: 'auto',
-                pl: { md: 4 },
-              }}
-            >
-              {/* Primary tall image */}
-              <ScrollReveal
-                sx={{
-                  position: 'relative',
-                  width: '100%',
-                  aspectRatio: '6 / 7',
-                  borderRadius: 4,
-                  overflow: 'hidden',
-                  boxShadow: `0 30px 60px ${withAlpha(common.black, 0.35)}`,
-                  border: `1px solid ${withAlpha(common.white, 0.18)}`,
-                  top: { xs: 0, md: 43 },
-                }}
-              >
-                <Image
-                  src={IMAGES.ceremonyAisle.src}
-                  alt={IMAGES.ceremonyAisle.alt}
-                  fill
-                  placeholder="blur"
-                  sizes="(max-width: 900px) 90vw, 40vw"
-                  style={{ objectFit: 'cover' }}
-                />
-              </ScrollReveal>
-
-              {/* Offset secondary image — hidden on the smallest screens to avoid clutter */}
-              <ScrollReveal
-                delay={150}
-                sx={{
-                  display: { xs: 'none', sm: 'block' },
-                  position: 'absolute',
-                  bottom: { sm: -58 },
-                  left: { sm: -16, md: 8 },
-                  width: { sm: 168, md: 196 },
-                  aspectRatio: '1 / 1',
-                  borderRadius: 3,
-                  overflow: 'hidden',
-                  boxShadow: `0 18px 36px ${withAlpha(common.black, 0.4)}`,
-                  border: `3px solid ${withAlpha(common.white, 0.9)}`,
-                }}
-              >
-                <Image
-                  src={IMAGES.weddingCar.src}
-                  alt={IMAGES.weddingCar.alt}
-                  fill
-                  placeholder="blur"
-                  sizes="200px"
-                  style={{ objectFit: 'cover' }}
-                />
-              </ScrollReveal>
-
-              {/* Floating glass proof badge */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: { xs: 12, md: 51 },
-                  right: { xs: 12, md: -12 },
-                  px: 2,
-                  py: 1.25,
-                  borderRadius: 3,
-                  color: 'common.white',
-                  bgcolor: withAlpha(common.black, 0.32),
-                  backdropFilter: 'blur(12px)',
-                  WebkitBackdropFilter: 'blur(12px)',
-                  border: `1px solid ${withAlpha(common.white, 0.25)}`,
-                  boxShadow: `0 10px 30px ${withAlpha(common.black, 0.3)}`,
-                }}
-              >
-                <Stack direction="row" spacing={0.75} alignItems="center">
-                  <Rating value={5} readOnly size="small" sx={{ color: 'secondary.light' }} />
-                  <Typography sx={{ fontWeight: 700 }}>4.9</Typography>
-                </Stack>
-                <Typography
-                  variant="body2"
-                  sx={{ color: withAlpha(common.white, 0.85), fontWeight: 700 }}
-                >
-                  Avg. rating from verified vendors
-                </Typography>
-              </Box>
+            <Box sx={{ mt: { xs: 3, md: 4.5 }, ...enter(260) }}>
+              <HeroSearch categories={categories} regions={regions} />
             </Box>
-          </Grid>
-        </Grid>
 
-        {/* Glass stat bar — quantified credibility directly under the hero */}
-        <Grid container spacing={{ xs: 2, md: 3 }} sx={{ mt: { xs: 6, md: 8 } }}>
-          {STATS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <Grid item xs={6} md={3} key={s.label}>
-                <Box
+            {shortcuts.length > 0 && (
+              <Box sx={{ mt: { xs: 2.5, md: 3 } }}>
+                <Typography
                   sx={{
-                    height: '100%',
-                    p: { xs: 2.5, md: 3 },
-                    textAlign: 'center',
-                    borderRadius: 3,
-                    color: 'common.white',
-                    bgcolor: withAlpha(common.white, 0.1),
-                    backdropFilter: 'blur(14px)',
-                    WebkitBackdropFilter: 'blur(14px)',
-                    border: `1px solid ${withAlpha(common.white, 0.22)}`,
-                    transition: 'transform .2s, background-color .2s',
-                    '&:hover': {
-                      transform: 'translateY(-4px)',
-                      bgcolor: withAlpha(common.white, 0.16),
-                    },
+                    fontSize: 14,
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    fontWeight: 600,
+                    color: TEAL,
+                    mb: 1.25,
+                    [DARK]: { color: 'text.secondary' },
+                    ...enter(360),
                   }}
                 >
-                  {/* Icon + figure on one row — the icon gives each metric an
-                      instant visual anchor; secondary.light keeps it on-brand. */}
-                  <Stack direction="row" spacing={1} alignItems="center" justifyContent="center">
-                    <Icon
-                      aria-hidden
-                      sx={{
-                        color: 'secondary.light',
-                        fontSize: { xs: '1.5rem', md: '1.9rem' },
-                      }}
-                    />
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        lineHeight: 1.1,
-                        fontSize: { xs: '1.75rem', md: '2.25rem' },
-                      }}
-                    >
-                      {s.value}
-                    </Typography>
-                  </Stack>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      mt: 0.75,
-                      display: 'block',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px',
-                      color: withAlpha(common.white, 0.82),
-                      fontWeight: 900,
-                    }}
-                  >
-                    {s.label}
-                  </Typography>
+                  Popular right now
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{
+                    listStyle: 'none',
+                    m: 0,
+                    p: 0,
+                    display: 'flex',
+                    gap: 1,
+                    overflowX: { xs: 'auto', md: 'visible' },
+                    flexWrap: { xs: 'nowrap', md: 'wrap' },
+                    mx: { xs: -2, sm: 0 },
+                    px: { xs: 2, sm: 0 },
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': { display: 'none' },
+                  }}
+                >
+                  {shortcuts.map((c, i) => (
+                    <Box component="li" key={c.key} sx={enter(400 + i * 60)}>
+                      <Box
+                        component={NextLink}
+                        href={`/vendors?category=${encodeURIComponent(c.key)}`}
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          whiteSpace: 'nowrap',
+                          minHeight: 44,
+                          pl: 1,
+                          pr: 2,
+                          borderRadius: 999,
+                          textDecoration: 'none',
+                          color: TEAL_INK,
+                          fontSize: 16,
+                          fontWeight: 600,
+                          border: `1px solid ${withAlpha(TEAL, 0.18)}`,
+                          bgcolor: common.white,
+                          transition:
+                            'background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease',
+                          '& .chip-icon': { color: GOLD_INK },
+                          '&:hover': {
+                            borderColor: GOLD_INK,
+                            boxShadow: `0 6px 16px ${withAlpha(TEAL, 0.1)}`,
+                            transform: 'translateY(-2px)',
+                          },
+                          '&:hover .chip-icon': { transform: 'rotate(-6deg) scale(1.08)' },
+                          '& .chip-icon svg, & .chip-icon': { transition: 'transform .3s ease' },
+                          '&:focus-visible': { outline: `2px solid ${TEAL}`, outlineOffset: 2 },
+                          [DARK]: {
+                            color: 'text.primary',
+                            bgcolor: 'background.paper',
+                            borderColor: 'divider',
+                            '& .chip-icon': { color: DARK_GOLD },
+                            '&:hover': { borderColor: DARK_GOLD, boxShadow: 'none' },
+                            '&:focus-visible': { outlineColor: DARK_GOLD },
+                          },
+                        }}
+                      >
+                        <Box
+                          className="chip-icon"
+                          sx={{ display: 'grid', placeItems: 'center', width: 30, height: 30 }}
+                        >
+                          <CategoryIcon categoryKey={c.key} size={26} />
+                        </Box>
+                        {c.name}
+                      </Box>
+                    </Box>
+                  ))}
                 </Box>
-              </Grid>
-            );
-          })}
-        </Grid>
+              </Box>
+            )}
+
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={{ xs: 1.5, sm: 3 }}
+              alignItems={{ sm: 'center' }}
+              sx={{
+                mt: { xs: 3, md: 4 },
+                color: palette.light.text.secondary,
+                [DARK]: { color: 'text.secondary' },
+                ...enter(700),
+              }}
+            >
+              <Stack direction="row" flexWrap="wrap" useFlexGap spacing={2}>
+                {TRUST_SIGNALS.map((t) => (
+                  <Stack key={t} direction="row" spacing={0.75} alignItems="center">
+                    <Verified
+                      sx={{ fontSize: 18, color: GOLD_INK, [DARK]: { color: DARK_GOLD } }}
+                    />
+                    <Typography sx={{ fontSize: 16, fontWeight: 600 }}>{t}</Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            </Stack>
+
+            <HeroPhotoStrip />
+
+            <Box
+              component={NextLink}
+              href="/apply"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                mt: { xs: 2.5, md: 3 },
+                // Teal text with a gold underline: gold text on the light
+                // canvas falls below AA.
+                color: TEAL,
+                fontSize: 17,
+                fontWeight: 600,
+                textDecoration: 'none',
+                borderBottom: `1px solid ${withAlpha(GOLD_INK, 0.6)}`,
+                '& svg': { transition: 'transform .25s ease' },
+                '&:hover svg': { transform: 'translateX(4px)' },
+                [DARK]: { color: DARK_GOLD, borderBottomColor: withAlpha(DARK_GOLD, 0.45) },
+                ...enter(780),
+              }}
+            >
+              Are you a vendor? List your business on Sinnapi
+              <ArrowForwardRounded sx={{ fontSize: 18 }} />
+            </Box>
+          </Box>
+
+          <HeroMosaic />
+        </Box>
       </Container>
     </Box>
   );

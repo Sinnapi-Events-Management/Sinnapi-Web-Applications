@@ -238,7 +238,11 @@ export default function NewReceiptSteps({ clients, contacts, onDone, onCancel }:
             changed.
           </Typography>
           <Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="h5" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography
+              variant="h5"
+              fontWeight={700}
+              sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+            >
               {formatDocumentMoney(amount, f.currency)}
             </Typography>
             {amount > 0 && (

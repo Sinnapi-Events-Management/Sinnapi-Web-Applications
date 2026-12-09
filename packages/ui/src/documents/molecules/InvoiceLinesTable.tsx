@@ -20,7 +20,7 @@ const CELL_SX = {
   textAlign: 'right' as const,
   verticalAlign: 'top',
   whiteSpace: 'nowrap' as const,
-  fontVariantNumeric: 'tabular-nums',
+  fontVariantNumeric: 'lining-nums tabular-nums',
 };
 
 /**
@@ -74,7 +74,7 @@ export function InvoiceLinesTable({
                 justifyContent: 'space-between',
                 gap: 1,
                 mt: 0.25,
-                fontVariantNumeric: 'tabular-nums',
+                fontVariantNumeric: 'lining-nums tabular-nums',
               }}
             >
               <Box component="span" sx={{ color: PAPER.muted }}>

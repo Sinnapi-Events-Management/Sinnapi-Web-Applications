@@ -16,11 +16,18 @@ type ToolbarFacetsProps = {
   facetCounts?: VendorFacetCounts;
   onFacetChange: (key: FacetKey, value: string) => void;
   onSortChange: (value: string) => void;
+  /**
+   * One full-width control per row, for the phone filter sheet: big targets,
+   * read top to bottom, nothing squeezed into half a screen.
+   */
+  stacked?: boolean;
 };
 
 /**
  * The control row: three narrowing facets plus the sort order. Category is not
- * here — it lives in the icon row above the toolbar (`VendorsCategoryRail`).
+ * here — it lives in the icon row at the top of the toolbar
+ * (`VendorsCategoryRail`). Inline on desktop; inside the filter sheet, stacked,
+ * on phones.
  *
  * Only region carries counts — it maps to a discrete reference table the RPC
  * can group by. Price and rating are continuous bands, where counting
@@ -35,10 +42,14 @@ export default function ToolbarFacets({
   facetCounts,
   onFacetChange,
   onSortChange,
+  stacked = false,
 }: ToolbarFacetsProps) {
+  // Stacked: every control a full row. Inline (desktop): one row of four.
+  const span = (md: number) => (stacked ? { xs: 12 } : { xs: 6, md });
+
   return (
-    <Grid container spacing={2} alignItems="center">
-      <Grid item xs={6} md={3}>
+    <Grid container spacing={stacked ? 2.5 : 2} alignItems="center">
+      <Grid item {...span(3)}>
         <FacetSelect
           label="Region"
           allLabel="All regions"
@@ -48,7 +59,7 @@ export default function ToolbarFacets({
           onChange={(value) => onFacetChange('region', value)}
         />
       </Grid>
-      <Grid item xs={6} md={2.5}>
+      <Grid item {...span(2.5)}>
         <FacetSelect
           label="Price"
           allLabel="Any price"
@@ -57,7 +68,7 @@ export default function ToolbarFacets({
           onChange={(value) => onFacetChange('price', value)}
         />
       </Grid>
-      <Grid item xs={6} md={2.5}>
+      <Grid item {...span(2.5)}>
         <FacetSelect
           label="Rating"
           allLabel="Any rating"
@@ -66,7 +77,7 @@ export default function ToolbarFacets({
           onChange={(value) => onFacetChange('rating', value)}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      <Grid item {...(stacked ? { xs: 12 } : { xs: 12, md: 4 })}>
         <TextField
           label="Sort by"
           select

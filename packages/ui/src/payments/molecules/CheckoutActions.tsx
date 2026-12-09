@@ -51,7 +51,7 @@ export function CheckoutActions({
         onClick={onPrimary}
         disabled={primaryDisabled || isBusy}
         startIcon={isBusy ? <CircularProgress size={18} color="inherit" /> : primaryIcon}
-        sx={{ minWidth: { sm: 200 }, fontVariantNumeric: 'tabular-nums' }}
+        sx={{ minWidth: { sm: 200 }, fontVariantNumeric: 'lining-nums tabular-nums' }}
       >
         {primaryLabel}
       </Button>

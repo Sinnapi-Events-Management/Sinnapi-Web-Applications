@@ -2,6 +2,7 @@ import { PACKAGE_PUBLIC_COLUMNS } from '@sinnapi/ui/molecules';
 import type { PackageOfferRow } from '@sinnapi/ui/offers';
 import { createAnonClient as createPublicClient } from './supabase/anon';
 import { EVENT_LOCATIONS } from './config/site';
+import { isLiveFeature, withLiveBullets } from './featureClaims';
 import type {
   VendorCardModel,
   VendorDetailModel,
@@ -23,6 +24,7 @@ import type {
   PublicOfferModel,
   CategoryOption,
   SuggestionRow,
+  RecentActivity,
 } from './types';
 
 // Public columns only — vendor email/phone are intentionally excluded everywhere.
@@ -589,7 +591,7 @@ export async function listPricingPlans(limit = 12): Promise<PricingPlanModel[]> 
   if (!supa) return [];
   const { data, error } = await supa.rpc('list_pricing_plans_public', { p_limit: limit });
   if (error) throw error;
-  return (data ?? []) as PricingPlanModel[];
+  return ((data ?? []) as PricingPlanModel[]).map(withLiveBullets);
 }
 
 /**
@@ -602,7 +604,7 @@ export async function listPlanFeatures(): Promise<PlanFeatureModel[]> {
   if (!supa) return [];
   const { data, error } = await supa.rpc('list_plan_features_public');
   if (error) throw error;
-  return (data ?? []) as PlanFeatureModel[];
+  return ((data ?? []) as PlanFeatureModel[]).filter(isLiveFeature);
 }
 
 /**
@@ -651,4 +653,102 @@ export async function getSearchSuggestions(
   });
   if (error) return [];
   return (data ?? []) as SuggestionRow[];
+}
+
+/**
+ * Recent real activity for the site-wide toast (`list_recent_activity_public`,
+ * migration 20261202000001): anonymised bookings and 4★+ reviews only.
+ * Returns `[]` on failure — the toast is decoration, and no rows simply means
+ * it never appears. Never pad this with invented entries.
+ */
+export async function listRecentActivity(limit = 8): Promise<RecentActivity[]> {
+  const supa = createPublicClient();
+  if (!supa) return [];
+  const { data, error } = await supa.rpc('list_recent_activity_public', { p_limit: limit });
+  if (error) return [];
+  return (data ?? []) as RecentActivity[];
+}
+
+// =====================================================================
+// Sitemap reads — URL plus the row's real last-modified time, so `<lastmod>`
+// tells crawlers the truth (Google ignores lastmod on sites where it is always
+// "now", which is what every entry used to say).
+// =====================================================================
+
+export type SitemapRow = { key: string; updated_at: string | null };
+
+export async function getVendorSitemapRows(): Promise<SitemapRow[]> {
+  const supa = createPublicClient();
+  if (!supa) return [];
+  const { data } = await supa
+    .from('vendors')
+    .select('slug,updated_at')
+    .eq('status', 'active')
+    .eq('visibility', 'public')
+    .is('deleted_at', null);
+  return ((data ?? []) as { slug: string; updated_at: string | null }[]).map((v) => ({
+    key: v.slug,
+    updated_at: v.updated_at,
+  }));
+}
+
+export async function getEventSitemapRows(limit = 1000): Promise<SitemapRow[]> {
+  const supa = createPublicClient();
+  if (!supa) return [];
+  const { data } = await supa
+    .from('events')
+    .select('id,updated_at')
+    .eq('status', 'published')
+    .eq('is_public', true)
+    .is('deleted_at', null)
+    .order('updated_at', { ascending: false })
+    .limit(limit);
+  return ((data ?? []) as { id: string; updated_at: string | null }[]).map((e) => ({
+    key: e.id,
+    updated_at: e.updated_at,
+  }));
+}
+
+export type VendorImageRow = {
+  slug: string;
+  business_name: string;
+  images: { url: string; caption: string | null }[];
+};
+
+/**
+ * Every public portfolio image, grouped by vendor page — the image sitemap.
+ * Inner-joined on the vendor so a hidden or removed vendor's photos never leak.
+ */
+export async function getVendorImageSitemapRows(): Promise<VendorImageRow[]> {
+  const supa = createPublicClient();
+  if (!supa) return [];
+  const { data } = await supa
+    .from('vendor_media')
+    .select('url,caption,vendor:vendors!inner(slug,business_name,status,visibility,deleted_at)')
+    .eq('media_type', 'image')
+    .is('deleted_at', null)
+    .eq('vendor.status', 'active')
+    .eq('vendor.visibility', 'public')
+    .is('vendor.deleted_at', null)
+    .order('sort_order', { ascending: true })
+    .limit(20000);
+
+  type Row = {
+    url: string | null;
+    caption: string | null;
+    vendor: { slug: string; business_name: string } | null;
+  };
+  const bySlug = new Map<string, VendorImageRow>();
+  for (const row of (data ?? []) as unknown as Row[]) {
+    if (!row.url || !row.vendor) continue;
+    const entry = bySlug.get(row.vendor.slug) ?? {
+      slug: row.vendor.slug,
+      business_name: row.vendor.business_name,
+      images: [],
+    };
+    // Google reads at most 1,000 images per page entry.
+    if (entry.images.length < 1000) entry.images.push({ url: row.url, caption: row.caption });
+    bySlug.set(row.vendor.slug, entry);
+  }
+  return [...bySlug.values()];
 }

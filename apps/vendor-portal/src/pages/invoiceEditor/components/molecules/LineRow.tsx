@@ -89,7 +89,7 @@ export default function LineRow({
           gridArea: 'total',
           textAlign: { xs: 'left', sm: 'right' },
           pt: { sm: 1 },
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           fontWeight: 600,
         }}
         aria-label="Line amount"

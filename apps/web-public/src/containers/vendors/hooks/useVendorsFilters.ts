@@ -24,7 +24,7 @@ import { DEFAULT_SORT } from '../utils/options';
  * navigation. The URL still updates, so views stay shareable and the back
  * button still works.
  *
- * Because the state lives in the URL, the hero's search box and the toolbar's
+ * Because the state lives in the URL, the header's search box and the toolbar's
  * facets — which sit in different subtrees and never meet — stay in sync with
  * no context, no store and no prop drilling between them.
  *
@@ -113,6 +113,19 @@ export function useVendorsFilters() {
     commit({ sort: current.sort }, 'push');
   }, [commit, readParams]);
 
+  /**
+   * Clears several facets as one decision — one history entry, so Back
+   * restores them together (the phone filter sheet's "Clear all").
+   */
+  const clearFacets = useCallback(
+    (keys: FacetKey[]) => {
+      const next = { ...readParams() };
+      for (const key of keys) next[key] = undefined;
+      commit(next, 'push');
+    },
+    [commit, readParams],
+  );
+
   const clearFacet = useCallback(
     (key: FacetKey | 'q') => {
       commit({ ...readParams(), [key]: undefined }, 'push');
@@ -133,6 +146,7 @@ export function useVendorsFilters() {
     setSort,
     setQuery,
     clearFacet,
+    clearFacets,
     clearAll,
   };
 }

@@ -27,10 +27,12 @@ export function toApplicationPayload(
     // sent as null rather than omitted so the two sides stay in step.
     nationalIdPath: documentPaths['national-id'] ?? null,
     businessRegistrationDocumentPath: documentPaths['business-registration'] ?? null,
-    acceptedInfoAccuracy: values.acceptedInfoAccuracy,
-    acceptedVendorTerms: values.acceptedVendorTerms,
-    acceptedEscrowPolicy: values.acceptedEscrowPolicy,
-    acceptedFalseInfoRemoval: values.acceptedFalseInfoRemoval,
+    // One box on screen, four acceptances on record: its sentence names all
+    // four (`TERMS_ACCEPTANCE`), and the endpoint still requires each one.
+    acceptedInfoAccuracy: values.acceptedTerms,
+    acceptedVendorTerms: values.acceptedTerms,
+    acceptedEscrowPolicy: values.acceptedTerms,
+    acceptedFalseInfoRemoval: values.acceptedTerms,
     marketingConsent: values.marketingConsent,
     // The wording is sent with the answer, not looked up server-side: the
     // record has to say what THIS applicant was shown, and this page's copy

@@ -42,7 +42,7 @@ export default function ReceiptListItem({ item, busy, ...actions }: Props) {
             variant="body2"
             fontWeight={700}
             sx={{
-              fontVariantNumeric: 'tabular-nums',
+              fontVariantNumeric: 'lining-nums tabular-nums',
               textDecoration: item.isVoid ? 'line-through' : 'none',
             }}
           >
@@ -57,7 +57,7 @@ export default function ReceiptListItem({ item, busy, ...actions }: Props) {
           <Typography
             variant="caption"
             color={item.afterOverpaid ? 'warning.main' : 'text.secondary'}
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
+            sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
           >
             {item.after}
           </Typography>

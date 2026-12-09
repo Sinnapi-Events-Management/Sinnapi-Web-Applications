@@ -114,7 +114,7 @@ function Workspace({ receiptId }: { receiptId: string }) {
               <Typography
                 variant="h4"
                 fontWeight={700}
-                sx={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}
+                sx={{ fontVariantNumeric: 'lining-nums tabular-nums', overflowWrap: 'anywhere' }}
               >
                 {formatDocumentMoney(row.amount, row.currency)}
               </Typography>

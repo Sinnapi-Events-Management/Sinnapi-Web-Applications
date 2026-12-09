@@ -1,8 +1,7 @@
 import type { LegalDocument } from '@sinnapi/content';
-import { Box, Chip, Container, Typography } from '@sinnapi/ui/atoms';
-import { common, palette, withAlpha } from '@sinnapi/ui/tokens';
-import HeroBackdrop from '@/components/molecules/heroBackdrop';
-import LegalHeroMeta from '@/components/molecules/legalHeroMeta';
+import EventAvailable from '@mui/icons-material/EventAvailable';
+import PublicOutlined from '@mui/icons-material/PublicOutlined';
+import PageHero, { type PageHeroTick } from '@/components/organisms/pageHero';
 import type { LegalHeroChrome } from './types';
 
 export interface LegalHeroProps extends LegalHeroChrome {
@@ -15,75 +14,26 @@ export interface LegalHeroProps extends LegalHeroChrome {
 }
 
 /**
- * Editorial hero for the public legal pages (Vendor Terms, Client Terms, Escrow
- * Policy, Privacy). Reuses the About hero's photo-over-teal treatment for brand
- * continuity, but is purpose-built for documents: eyebrow, title, tagline and a
- * metadata row — no CTAs. Each page varies only through its `LegalHeroChrome`.
+ * Header for the public legal pages (Terms, Vendor Terms, Client Terms, Escrow
+ * Policy, Privacy): the shared `PageHero`, with when the document takes effect
+ * and where it applies as its first two ticks, then one plain-language point.
+ * No action buttons: a legal page's job is to be read.
  */
-export default function LegalHero({
-  document,
-  eyebrow,
-  Icon,
-  tagline,
-  image,
-  accentColor,
-}: LegalHeroProps) {
+export default function LegalHero({ document, tick, image, imagePosition }: LegalHeroProps) {
   const { title, effectiveDate, jurisdiction } = document;
+  const ticks: PageHeroTick[] = [
+    { label: `Effective ${effectiveDate}`, Icon: EventAvailable },
+    ...(jurisdiction
+      ? [
+          {
+            // "Global" is the stored value; "Global jurisdiction" reads as jargon.
+            label: jurisdiction === 'Global' ? 'Applies worldwide' : `${jurisdiction} jurisdiction`,
+            Icon: PublicOutlined,
+          },
+        ]
+      : []),
+    tick,
+  ];
 
-  return (
-    <Box
-      component="section"
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        color: 'common.white',
-        backgroundColor: 'primary.dark',
-        pt: { xs: 8, md: 12 },
-        pb: { xs: 8, md: 12 },
-      }}
-    >
-      <HeroBackdrop image={image} accentColor={accentColor} />
-
-      <Container
-        sx={{ position: 'relative', maxWidth: 'md', textAlign: { xs: 'left', md: 'center' } }}
-      >
-        <Chip
-          icon={<Icon sx={{ color: 'inherit !important' }} fontSize="small" />}
-          label={eyebrow}
-          size="small"
-          sx={{
-            mb: 3,
-            color: 'common.white',
-            bgcolor: withAlpha(common.white, 0.14),
-            fontWeight: 600,
-            '& .MuiChip-icon': { color: palette.light.secondary.light },
-          }}
-        />
-        <Typography
-          variant="h1"
-          sx={{
-            color: 'common.white',
-            fontSize: { xs: '2.2rem', sm: '2.7rem', md: '3.3rem' },
-            lineHeight: 1.1,
-          }}
-        >
-          {title}
-        </Typography>
-        <Typography
-          variant="h6"
-          sx={{
-            mt: 2.5,
-            fontWeight: 400,
-            color: withAlpha(common.white, 0.9),
-            maxWidth: 680,
-            mx: { md: 'auto' },
-          }}
-        >
-          {tagline}
-        </Typography>
-
-        <LegalHeroMeta effectiveDate={effectiveDate} jurisdiction={jurisdiction} />
-      </Container>
-    </Box>
-  );
+  return <PageHero title={title} ticks={ticks} image={image} imagePosition={imagePosition} />;
 }

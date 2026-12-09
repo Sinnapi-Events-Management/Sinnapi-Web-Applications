@@ -13,6 +13,8 @@ type ShareButtonProps = {
   label?: string;
   /** Styling for the button — lets callers adapt it to dark/light surfaces. */
   sx?: SxProps<Theme>;
+  /** Hover hint; also the accessible name when the label is empty (icon-only). */
+  tooltip?: string;
 };
 
 /**
@@ -21,7 +23,12 @@ type ShareButtonProps = {
  * feedback. Client-only by necessity (reads `window.location`, `navigator`),
  * but kept tiny so it can sit inside otherwise server-rendered headers.
  */
-export default function ShareButton({ title, label = 'Share', sx }: ShareButtonProps) {
+export default function ShareButton({
+  title,
+  label = 'Share',
+  sx,
+  tooltip = 'Share this event',
+}: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleShare() {
@@ -45,15 +52,16 @@ export default function ShareButton({ title, label = 'Share', sx }: ShareButtonP
   }
 
   return (
-    <Tooltip title={copied ? 'Link copied' : 'Share this event'}>
+    <Tooltip title={copied ? 'Link copied' : tooltip}>
       <Button
         onClick={handleShare}
+        aria-label={label ? undefined : tooltip}
         startIcon={copied ? <Check /> : <Share />}
         variant="outlined"
         size="small"
         sx={sx}
       >
-        {copied ? 'Copied' : label}
+        {label ? (copied ? 'Copied' : label) : null}
       </Button>
     </Tooltip>
   );

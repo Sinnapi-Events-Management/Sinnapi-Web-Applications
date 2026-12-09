@@ -3,21 +3,9 @@ import { Box, Typography, Chip, Stack } from '@sinnapi/ui/atoms';
 import { Card, CardActionArea, CardContent, CardMedia } from '@sinnapi/ui/molecules';
 import { Event as EventIcon, Place as PlaceIcon, Payments } from '@mui/icons-material';
 import { common, withAlpha } from '@sinnapi/ui/tokens';
-import { titleize, formatMoney } from '@/lib/config/site';
+import { titleize } from '@/lib/config/site';
+import { budgetLabel } from '@/lib/eventBudget';
 import type { EventCardModel } from '@/lib/types';
-
-/** Compact budget label from the event's [min, max] range; null when unpriced. */
-function budgetLabel(event: EventCardModel): string | null {
-  const { currency } = event;
-  const min = event.budget_min;
-  const max = event.budget_max;
-  if (min != null && max != null) {
-    return `${formatMoney(min, currency)} – ${formatMoney(max, currency)}`;
-  }
-  if (min != null) return `From ${formatMoney(min, currency)}`;
-  if (max != null) return `Up to ${formatMoney(max, currency)}`;
-  return null;
-}
 
 /** Clamp a Typography block to `lines` rows with an ellipsis. */
 const clampLines = (lines: number) => ({

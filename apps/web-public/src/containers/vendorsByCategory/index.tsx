@@ -1,45 +1,52 @@
-import { Container, Grid } from '@sinnapi/ui/atoms';
-import { PageHeader } from '@/components/molecules/sectionHeading';
-import VendorCard from '@/components/molecules/vendorCard';
-import VendorFilterBar from '@/components/organisms/vendorFilterBar';
-import EmptyState from '@/components/molecules/emptyState';
-import ScrollReveal from '@/components/atoms/scrollReveal';
+import VendorLanding from '@/components/organisms/vendorLanding';
+import { CategoryLinkRail } from '@/components/molecules/categoryTile';
+import { getRankedCategories } from '@/lib/categories';
 import { titleize } from '@/lib/config/site';
+import JsonLd from '@/lib/seo/JsonLd';
+import { vendorItemListSchema, webPageGraph } from '@/lib/seo/schema';
 import { getVendorsByCategoryData } from './hooks/getVendorsByCategoryData';
 
+/**
+ * Indexable landing page for one service category. Uses the admin's display
+ * name (production calls `decorator` "Decor"), the category's own line art,
+ * and a rail of sibling categories so the page is never a dead end.
+ */
 export default async function VendorsByCategoryContainer({
   params,
 }: {
   params: { category: string };
 }) {
-  const vendors = await getVendorsByCategoryData(params.category);
-  const name = titleize(params.category);
+  const [vendors, categories] = await Promise.all([
+    getVendorsByCategoryData(params.category),
+    getRankedCategories(),
+  ]);
+  const name = categories.find((c) => c.key === params.category)?.name ?? titleize(params.category);
+
+  const path = `/vendors/category/${params.category}`;
+  const jsonLd = webPageGraph({
+    type: 'CollectionPage',
+    path,
+    name: `${name} vendors in Uganda`,
+    description: `Verified ${name.toLowerCase()} vendors on Sinnapi.`,
+    og: { kind: 'category', id: params.category },
+    crumbs: [
+      { name: 'Vendors', path: '/vendors' },
+      { name, path },
+    ],
+    extra: vendors.length > 0 ? [vendorItemListSchema(vendors, `${name} vendors`)] : [],
+  });
+
   return (
     <>
-      <PageHeader
-        title={`${name} vendors`}
-        subtitle={`Verified ${name.toLowerCase()} providers for your event.`}
+      <JsonLd data={jsonLd} />
+      <VendorLanding
+        title={name}
+        subtitle={`Compare verified ${name.toLowerCase()} providers and request free quotes.`}
+        vendors={vendors}
+        refineHref={`/vendors?category=${encodeURIComponent(params.category)}`}
+        rail={<CategoryLinkRail categories={categories} activeKey={params.category} />}
+        emptyTitle={`No ${name.toLowerCase()} vendors yet`}
       />
-      <Container sx={{ py: 4 }}>
-        <VendorFilterBar defaults={{ category: params.category }} />
-        {vendors.length === 0 ? (
-          <EmptyState
-            title={`No ${name.toLowerCase()} vendors yet`}
-            ctaLabel="Browse all vendors"
-            ctaHref="/vendors"
-          />
-        ) : (
-          <Grid container spacing={3}>
-            {vendors.map((v, i) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={v.id}>
-                <ScrollReveal delay={(i % 12) * 60} sx={{ height: '100%' }}>
-                  <VendorCard vendor={v} />
-                </ScrollReveal>
-              </Grid>
-            ))}
-          </Grid>
-        )}
-      </Container>
     </>
   );
 }

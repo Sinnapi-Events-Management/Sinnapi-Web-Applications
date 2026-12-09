@@ -1,11 +1,17 @@
 'use client';
 import { Box, Container, Typography } from '@sinnapi/ui/atoms';
+import { FEATURES } from '@sinnapi/utils/constants';
 import { scrollAnchor } from '@/lib/sx';
 import SectionHeading from '@/components/molecules/sectionHeading';
 import { usePricingPlans } from './hooks/usePricingPlans';
 import BillingToggle from './molecules/BillingToggle';
 import PlansResults from './molecules/PlansResults';
 import GuaranteeNote from './molecules/GuaranteeNote';
+
+/** "Direct messaging" follows the shared switch (off as of 2026-12-02). */
+const PLANS_SUBTITLE = FEATURES.clientVendorMessaging
+  ? 'Every plan includes a verified badge, direct messaging and the quote system. Pay monthly, or save by paying yearly.'
+  : 'Every plan includes a verified badge and the quote system. Pay monthly, or save by paying yearly.';
 
 /**
  * Plans section — the heart of the pricing page. Lays out the heading, the
@@ -45,7 +51,7 @@ export default function PricingPlans() {
           align="center"
           overline="Plans & pricing"
           title="Choose the plan that fits your business"
-          subtitle="Every plan includes a verified badge, direct messaging and the quote system. Pay monthly, or save by paying yearly."
+          subtitle={PLANS_SUBTITLE}
         />
 
         {hasPlans && canBillAnnually && (

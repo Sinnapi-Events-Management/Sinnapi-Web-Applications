@@ -9,7 +9,7 @@ const DEBOUNCE_MS = 350;
 export const RESULTS_ANCHOR_ID = 'vendor-results';
 
 /**
- * Search-as-you-type for the vendors hero.
+ * Search-as-you-type for the vendors page header.
  *
  * The input is uncontrolled by the URL while the visitor is typing — local
  * state keeps every keystroke instant — and commits to the URL once they pause,

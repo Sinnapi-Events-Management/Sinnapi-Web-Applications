@@ -43,7 +43,7 @@ export function OfferSavingBadge({ offer, size = 'small', tone = 'soft' }: Offer
         fontWeight: 700,
         // Tabular figures: a column of these in a grid should have its digits
         // line up rather than drift by the width of a "1".
-        fontVariantNumeric: 'tabular-nums',
+        fontVariantNumeric: 'lining-nums tabular-nums',
         ...(tone === 'solid'
           ? {
               bgcolor: 'success.main',

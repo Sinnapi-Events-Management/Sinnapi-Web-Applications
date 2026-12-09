@@ -39,6 +39,7 @@ import {
   PUBLIC_SITE_URL,
   brandColors,
   contact,
+  emailFontHead,
   emailFonts,
   emailHeadStyles,
   escapeHtml,
@@ -229,7 +230,7 @@ export function newsletterButton(href: string, label: string): string {
         <!--[if mso]>
         <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:50px;v-text-anchor:middle;width:${vmlWidth}px" arcsize="18%" stroke="f" fillcolor="${c.secondaryMain}">
           <w:anchorlock/>
-          <center style="color:${c.white};font-family:Arial,sans-serif;font-size:16px;font-weight:bold">${text}</center>
+          <center style="color:${c.white};font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold">${text}</center>
         </v:roundrect>
         <![endif]-->
         <!--[if !mso]><!-- -->
@@ -455,6 +456,7 @@ export function newsletterLayout(opts: {
   <meta name="color-scheme" content="light dark" />
   <meta name="supported-color-schemes" content="light dark" />
   <title>${title}</title>
+  ${emailFontHead()}
   <!--[if mso]>
   <noscript><xml><o:OfficeDocumentSettings>
     <o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch>

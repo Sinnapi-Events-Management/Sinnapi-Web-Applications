@@ -1,27 +1,17 @@
-import NextLink from 'next/link';
-import { Link } from '@sinnapi/ui/atoms';
-import SharedFaqSection, { FAQS } from '@/components/organisms/faqSection';
+import SharedFaqSection from '@/components/organisms/faqSection';
 
 /**
- * Pricing FAQs — uses the shared FaqSection for visual consistency, re-using the
- * single shared FAQ list (which now includes the pricing/billing questions) so
- * the answers never drift between the home, contact and pricing pages.
+ * Pricing FAQs — the shared FaqSection opening on the vendor tab, where the
+ * billing questions live. The "talk to our team" route is the section's help
+ * card, so the intro doesn't repeat it.
  */
 export default function PricingFaq() {
   return (
     <SharedFaqSection
       overline="Pricing questions"
       title="Everything you need to know"
-      subtitle={
-        <>
-          Still weighing it up? Read the details below, or{' '}
-          <Link component={NextLink} href="/contact" underline="hover">
-            talk to our team
-          </Link>{' '}
-          before you commit.
-        </>
-      }
-      faqs={FAQS}
+      subtitle="Still weighing it up? Read the details below before you commit."
+      defaultAudience="vendors"
     />
   );
 }

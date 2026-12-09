@@ -42,7 +42,7 @@ export default function MoneyFigure({ label, value, swatch, muted }: Props) {
         sx={{
           fontWeight: 700,
           fontSize: { xs: '0.95rem', sm: '1.125rem' },
-          fontVariantNumeric: 'tabular-nums',
+          fontVariantNumeric: 'lining-nums tabular-nums',
           whiteSpace: 'nowrap',
           pl: { sm: 2.25 },
         }}

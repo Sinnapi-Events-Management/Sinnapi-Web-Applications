@@ -43,10 +43,14 @@ export function useFeaturedVendorsCarousel() {
 
   useEffect(() => {
     if (!emblaApi) return;
-    sync(emblaApi);
-    emblaApi.on('select', sync).on('reInit', sync);
+    // Our own `emblaApi`, not the listener's argument: embla passes `undefined`
+    // to listeners of a carousel that started inactive. See the vendors-page
+    // rail hook (useVendorsFeaturedCarousel).
+    const onChange = () => sync(emblaApi);
+    onChange();
+    emblaApi.on('select', onChange).on('reInit', onChange);
     return () => {
-      emblaApi.off('select', sync).off('reInit', sync);
+      emblaApi.off('select', onChange).off('reInit', onChange);
     };
   }, [emblaApi, sync]);
 

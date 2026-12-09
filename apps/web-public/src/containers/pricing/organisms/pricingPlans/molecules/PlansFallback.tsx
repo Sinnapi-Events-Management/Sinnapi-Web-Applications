@@ -2,6 +2,7 @@
 import { Box, Button, Typography } from '@sinnapi/ui/atoms';
 import { ErrorOutline, Refresh } from '@mui/icons-material';
 import EmptyState from '@/components/molecules/emptyState';
+import { VENDOR_APPLY_HREF } from '@/lib/vendorApplyDraft';
 
 /**
  * The catalogue failed to load. Deliberately distinct from "no plans": telling
@@ -42,8 +43,8 @@ export function PlansEmpty() {
     <EmptyState
       title="Plans are being updated"
       description="Our subscription pricing is being refreshed right now. Start your application and we’ll confirm the current rates with you during onboarding."
-      ctaLabel="Become a vendor"
-      ctaHref="/apply"
+      ctaLabel="Start your application"
+      ctaHref={VENDOR_APPLY_HREF}
     />
   );
 }

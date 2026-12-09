@@ -1,9 +1,13 @@
 import NextLink from 'next/link';
-import { Box, Typography, Chip, Rating, Stack } from '@sinnapi/ui/atoms';
-import { Card, CardActionArea, CardContent, CardMedia } from '@sinnapi/ui/molecules';
-import { Verified as VerifiedIcon, Place as PlaceIcon, Star } from '@mui/icons-material';
+import { Box, Typography, Chip, Stack } from '@sinnapi/ui/atoms';
+import { Card, CardActionArea, CardContent } from '@sinnapi/ui/molecules';
+import { Place as PlaceIcon, Star } from '@mui/icons-material';
 import { common, palette, withAlpha } from '@sinnapi/ui/tokens';
 import { useVendorCard } from '@/components/molecules/vendorCard/hooks/useVendorCard';
+import VendorCardMedia from '@/components/molecules/vendorCard/atoms/VendorCardMedia';
+import RatingLine from '@/components/molecules/vendorCard/atoms/RatingLine';
+import VendorCardName from '@/components/molecules/vendorCard/atoms/VendorCardName';
+import { GOLD_FILL, goldFillLabel } from '@/lib/sx';
 import type { VendorListingModel } from '@/lib/types';
 
 const GOLD = palette.light.secondary;
@@ -16,7 +20,7 @@ const GOLD = palette.light.secondary;
  * with the listing card.
  */
 export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingModel }) {
-  const { price, image } = useVendorCard(vendor);
+  const { price, image, isLogo } = useVendorCard(vendor);
   // The RPC returns categories already alphabetised; the card has room for one,
   // and the overline is a scanning cue rather than a full inventory.
   const [category] = vendor.categories;
@@ -44,20 +48,16 @@ export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingMo
         sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
         <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-          <CardMedia
-            component="img"
-            height="200"
-            image={image}
-            alt={vendor.business_name}
-            className="featured-card-media"
-            sx={{ bgcolor: 'action.hover', transition: 'transform .45s ease' }}
-          />
+          <Box className="featured-card-media" sx={{ transition: 'transform .45s ease' }}>
+            <VendorCardMedia src={image} name={vendor.business_name} isLogo={isLogo} height={200} />
+          </Box>
           {/* Bottom scrim keeps the ribbon + any bright photo legible. */}
           <Box
             aria-hidden
             sx={{
               position: 'absolute',
               inset: 0,
+              pointerEvents: 'none',
               background: `linear-gradient(to top, ${withAlpha(common.black, 0.3)} 0%, transparent 45%)`,
             }}
           />
@@ -72,10 +72,11 @@ export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingMo
               left: 12,
               fontWeight: 700,
               letterSpacing: 0.3,
-              color: GOLD.contrastText,
-              background: `linear-gradient(135deg, ${GOLD.light} 0%, ${GOLD.main} 100%)`,
-              boxShadow: `0 6px 16px -8px ${withAlpha(GOLD.dark, 0.8)}`,
-              '& .MuiChip-icon': { color: GOLD.contrastText },
+              // White on the deep gold fill (light) / dark ink on the bright
+              // gold (dark) — the site-wide gold-fill rule in lib/sx.
+              ...goldFillLabel,
+              boxShadow: `0 6px 16px -8px ${withAlpha(GOLD_FILL, 0.8)}`,
+              '& .MuiChip-icon': { color: 'inherit' },
             }}
           />
         </Box>
@@ -87,12 +88,7 @@ export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingMo
             </Typography>
           )}
 
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="h6" noWrap>
-              {vendor.business_name}
-            </Typography>
-            <VerifiedIcon fontSize="small" color="primary" titleAccess="Verified vendor" />
-          </Stack>
+          <VendorCardName name={vendor.business_name} />
 
           {vendor.base_city && (
             <Stack
@@ -106,12 +102,7 @@ export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingMo
             </Stack>
           )}
 
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
-            <Rating value={vendor.avg_rating} precision={0.5} size="small" readOnly />
-            <Typography variant="caption" color="text.secondary">
-              {vendor.avg_rating.toFixed(1)} ({vendor.review_count})
-            </Typography>
-          </Stack>
+          <RatingLine avg={vendor.avg_rating} count={vendor.review_count} />
 
           {price && (
             <Typography variant="body2" sx={{ mt: 'auto', pt: 1.5 }}>

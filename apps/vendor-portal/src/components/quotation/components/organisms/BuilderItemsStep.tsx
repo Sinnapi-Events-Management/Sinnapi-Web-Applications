@@ -132,7 +132,11 @@ export default function BuilderItemsStep({ form: f, currency, clientRequest }: P
         sx={{ pt: 1, borderTop: 1, borderColor: 'divider' }}
       >
         <Typography fontWeight={700}>The client pays</Typography>
-        <Typography variant="h6" fontWeight={700} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography
+          variant="h6"
+          fontWeight={700}
+          sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
+        >
           {formatMoney(f.pricing.total, currency)}
         </Typography>
       </Stack>

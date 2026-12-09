@@ -38,10 +38,14 @@ export function useClientsCarousel() {
 
   useEffect(() => {
     if (!emblaApi) return;
-    onSelect(emblaApi);
-    emblaApi.on('select', onSelect).on('reInit', onSelect);
+    // Our own `emblaApi`, not the listener's argument: embla passes `undefined`
+    // to listeners of a carousel that started inactive. See the vendors-page
+    // rail hook (useVendorsFeaturedCarousel).
+    const onChange = () => onSelect(emblaApi);
+    onChange();
+    emblaApi.on('select', onChange).on('reInit', onChange);
     return () => {
-      emblaApi.off('select', onSelect).off('reInit', onSelect);
+      emblaApi.off('select', onChange).off('reInit', onChange);
     };
   }, [emblaApi, onSelect]);
 

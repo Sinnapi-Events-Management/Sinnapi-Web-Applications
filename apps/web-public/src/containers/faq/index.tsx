@@ -1,48 +1,28 @@
-import { Container, Typography } from '@sinnapi/ui/atoms';
-import { Accordion, AccordionSummary, AccordionDetails } from '@sinnapi/ui/molecules';
-import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
-import { PageHeader } from '@/components/molecules/sectionHeading';
+import FaqSection from '@/components/organisms/faqSection';
+import PageHero, { PageHeroActions } from '@/components/organisms/pageHero';
+import { IMAGES } from '@/lib/assets';
 
-const FAQS = [
-  [
-    'Is it free to browse vendors?',
-    "Yes. Anyone can browse and search verified vendors. You'll need to sign in to chat, request quotes, or book.",
-  ],
-  [
-    'How does Sinnapi Escrow work?',
-    'You can pay a vendor directly or use Sinnapi Escrow. With escrow, you pay Sinnapi, funds are held safely, and released to the vendor after you confirm and our team approves.',
-  ],
-  [
-    'How are vendors verified?',
-    'Every vendor completes an application, due diligence, and signs an MOU before being approved and listed publicly.',
-  ],
-  [
-    "Why can't I see a vendor's phone or email?",
-    'To keep transactions safe and on-platform, vendor contacts are hidden. Sign in to message vendors directly.',
-  ],
-  [
-    'What does it cost to become a vendor?',
-    'Approved vendors get a 30-day free trial, then choose a Starter, Professional, or Elite subscription.',
-  ],
-];
-
-// FAQ page: renders frequently asked questions as an accordion list.
+/**
+ * /faq — the shared `PageHero` (the page's h1), then the shared FAQ section, so
+ * this page and the FAQ bands on home, how-it-works, contact and pricing can
+ * never disagree.
+ */
 export default function FaqContainer() {
   return (
     <>
-      <PageHeader title="Frequently asked questions" />
-      <Container sx={{ py: 4, maxWidth: 820 }}>
-        {FAQS.map(([q, a]) => (
-          <Accordion key={q} disableGutters>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography fontWeight={600}>{q}</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography color="text.secondary">{a}</Typography>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Container>
+      <PageHero
+        title="Frequently asked questions"
+        ticks={['For clients and vendors', 'Plain answers', 'Still stuck? We reply within a day']}
+        image={IMAGES.brideGownLace}
+        imagePosition="50% 25%"
+      >
+        <PageHeroActions primary={{ label: 'Contact us', href: '/contact' }} />
+      </PageHero>
+      <FaqSection
+        overline="Browse by topic"
+        title="Questions and answers"
+        subtitle="Everything you need to know about booking and selling on Sinnapi."
+      />
     </>
   );
 }

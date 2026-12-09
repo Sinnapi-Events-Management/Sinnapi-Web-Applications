@@ -2,11 +2,14 @@ import { Box, Container, Typography } from '@sinnapi/ui/atoms';
 import { mutedSurface } from '@/lib/sx';
 
 export default function SectionHeading({
+  id,
   overline,
   title,
   subtitle,
   align = 'left',
 }: {
+  /** Id on the title, for a section's `aria-labelledby`. */
+  id?: string;
   overline?: string;
   title: string;
   subtitle?: string;
@@ -26,7 +29,7 @@ export default function SectionHeading({
           {overline}
         </Typography>
       )}
-      <Typography variant="h2" sx={{ mt: 0.5 }}>
+      <Typography id={id} variant="h2" sx={{ mt: 0.5 }}>
         {title}
       </Typography>
       {subtitle && (

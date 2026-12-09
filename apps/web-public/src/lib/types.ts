@@ -365,3 +365,17 @@ export type VendorSuggestion = SuggestionRow & { kind: 'vendor'; slug: string };
 
 /** A suggestion narrowed to an event, routed by id. */
 export type EventSuggestion = SuggestionRow & { kind: 'event' };
+
+/**
+ * One anonymised row of `list_recent_activity_public` — a real booking that
+ * reached `confirmed`, or a published 4★+ review. Carries no names, amounts
+ * or client locations; `city` is the vendor's public base city.
+ */
+export type RecentActivity = {
+  kind: 'booking' | 'review';
+  category_key: string;
+  category: string;
+  city: string | null;
+  rating: number | null;
+  occurred_at: string;
+};

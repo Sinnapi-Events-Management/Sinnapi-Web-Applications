@@ -4,7 +4,7 @@ import { Event as EventIcon, Place as PlaceIcon, Payments, LocalOffer } from '@m
 import { titleize } from '@/lib/config/site';
 import type { EventCardModel } from '@/lib/types';
 import DetailRow from '../eventDetailSidebar/molecules/DetailRow';
-import { compactBudgetLabel } from '../../utils/budgetLabel';
+import { compactBudgetLabel } from '@/lib/eventBudget';
 
 type Highlight = { icon: ReactNode; label: string; value: string };
 

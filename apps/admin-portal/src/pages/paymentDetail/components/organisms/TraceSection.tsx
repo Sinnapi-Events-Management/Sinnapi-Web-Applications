@@ -210,7 +210,7 @@ function TraceRow({
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ minWidth: 150, fontVariantNumeric: 'tabular-nums', pt: 0.25 }}
+          sx={{ minWidth: 150, fontVariantNumeric: 'lining-nums tabular-nums', pt: 0.25 }}
         >
           {row.occurred_at ? formatDateTime(row.occurred_at) : '—'}
         </Typography>

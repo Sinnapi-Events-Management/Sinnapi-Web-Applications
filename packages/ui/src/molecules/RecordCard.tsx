@@ -34,7 +34,7 @@ export function RecordCard({ title, amount, meta, chip, footer, onClick }: Recor
           <Typography
             variant="subtitle1"
             fontWeight={700}
-            sx={{ fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}
+            sx={{ fontVariantNumeric: 'lining-nums tabular-nums', flexShrink: 0 }}
           >
             {amount}
           </Typography>

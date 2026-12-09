@@ -150,7 +150,7 @@ export default function BookingHero({ booking: b, vendor, vendorContact, timeWin
               variant="h6"
               fontWeight={700}
               sx={{
-                fontVariantNumeric: 'tabular-nums',
+                fontVariantNumeric: 'lining-nums tabular-nums',
                 lineHeight: 1.2,
                 whiteSpace: 'nowrap',
                 fontSize: { xs: '1.05rem', sm: '1.25rem' },

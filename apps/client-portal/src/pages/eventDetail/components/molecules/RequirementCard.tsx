@@ -130,7 +130,7 @@ export default function RequirementCard({ row, onEdit, onCancel, onRestore, onDe
                 variant="body2"
                 sx={{
                   fontWeight: 700,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontVariantNumeric: 'lining-nums tabular-nums',
                   color: row.allocation_state === 'exceeded' ? 'error.main' : 'text.secondary',
                   flexShrink: 0,
                 }}

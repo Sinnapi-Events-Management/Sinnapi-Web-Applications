@@ -1,3 +1,4 @@
+import { FEATURES } from '@sinnapi/utils/constants';
 import type { PlanModel } from '@/lib/types';
 
 /**
@@ -19,6 +20,9 @@ const FEATURE_LABELS: Record<string, string> = {
 /** One feature line, or null when the plan does not include it. */
 export function featureLine(key: string, value: unknown): string | null {
   if (value === false || value === 'false') return null;
+  // Client–vendor messaging is switched off (2026-12-02): don't sell it. The
+  // DB flag stays, so the line returns by itself when the switch is back on.
+  if (key === 'direct_messaging' && !FEATURES.clientVendorMessaging) return null;
   if (key === 'max_portfolio_images') {
     const n = Number(value);
     if (n < 0) return 'Unlimited photos & videos';

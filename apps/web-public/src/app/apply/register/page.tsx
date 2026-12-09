@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description:
     'Apply to become a verified Sinnapi vendor in about two minutes. Tell us your business name, contact details and the services you offer — no account or documents needed to start.',
   alternates: { canonical: '/apply/register' },
+  // The form itself stays out of the index; /apply is the page that ranks.
+  robots: { index: false, follow: true },
 };
 
 export default async function VendorRegisterPage() {

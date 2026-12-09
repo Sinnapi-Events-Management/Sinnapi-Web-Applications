@@ -107,7 +107,7 @@ export default function QuotationHero({ quotation: q, client, event, pricing, pd
             <Typography
               variant="h5"
               fontWeight={700}
-              sx={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}
+              sx={{ fontVariantNumeric: 'lining-nums tabular-nums', overflowWrap: 'anywhere' }}
             >
               {pricing.isPriced ? formatMoney(pricing.total, pricing.currency) : 'Not priced yet'}
             </Typography>

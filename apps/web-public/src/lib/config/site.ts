@@ -15,7 +15,10 @@ export const SITE = {
    * that variable to `:3000`, which is this app's own port, and the two values
    * happened to coincide. Set `NEXT_PUBLIC_SITE_URL` per environment.
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  url: (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === 'production' ? 'https://sinnapi.com' : 'http://localhost:3000')
+  ).replace(/\/+$/, ''),
   // The authenticated portal lives in a separate app; public CTAs deep-link to it.
   vendorPortalUrl: process.env.NEXT_VENDORS_PORTAL_URL ?? '/sign-in',
   clientPortalUrl: process.env.NEXT_CLIENT_PORTAL_URL ?? '/sign-in',
@@ -98,6 +101,18 @@ export const NEW_TAB_LINK_PROPS = { target: '_blank', rel: 'noopener noreferrer'
 export function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
+
+/**
+ * Whether the vendor and event detail pages may fall back to the mock datasets
+ * when the database has no matching row.
+ *
+ * Development only. In production a lookup that comes back empty — a removed
+ * vendor, or a database hiccup — must be a real 404, never a page about a
+ * business that does not exist: an invented vendor that reaches the index is a
+ * false listing with Sinnapi's name on it, and the sitemap must never advertise
+ * one either.
+ */
+export const ALLOW_MOCK_DATA = process.env.NODE_ENV !== 'production';
 
 export const PRIMARY_NAV = [
   { label: 'Vendors', href: '/vendors' },

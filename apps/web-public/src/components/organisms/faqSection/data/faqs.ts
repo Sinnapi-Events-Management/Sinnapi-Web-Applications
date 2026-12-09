@@ -1,14 +1,18 @@
-import type { Faq } from '../FaqSection';
+import { FEATURES } from '@sinnapi/utils/constants';
+import type { Faq, FaqAudience, FaqGroup } from '../types';
 
-// How-it-works-specific questions, grounded in the product spec (free browsing,
-// vendor vetting, escrow, direct vs escrow payment, multi-event planners, and the
-// vendor trial + subscriptions). Surfaced on the How It Works page directly, and
-// spread into the shared FAQS below so the answers never drift between pages.
-export const HOW_IT_WORKS_FAQS: Faq[] = [
+// Shared FAQ content, surfaced on home, how-it-works, contact and pricing via
+// the shared FaqSection. Split by who is asking, so a client never has to read
+// past billing questions and a vendor lands straight on them. Single source of
+// truth so the answers never drift between pages.
+
+const CLIENT_FAQS: Faq[] = [
   {
     question: 'Does it cost anything to browse and search vendors?',
-    answer:
-      'No. Browsing vendors, viewing portfolios, and searching by category or region is completely free. You only need an account when you want to chat, request a quotation, or make a booking.',
+    // "Chat" follows the shared messaging switch (off as of 2026-12-02).
+    answer: FEATURES.clientVendorMessaging
+      ? 'No. Browsing vendors, viewing portfolios, and searching by category or region is completely free. You only need an account when you want to chat, request a quotation, or make a booking.'
+      : 'No. Browsing vendors, viewing portfolios, and searching by category or region is completely free. You only need an account when you want to request a quotation or make a booking.',
   },
   {
     question: 'How does Sinnapi make sure vendors are genuine?',
@@ -26,27 +30,31 @@ export const HOW_IT_WORKS_FAQS: Faq[] = [
       'Yes. You can always choose to pay a vendor directly. Escrow is simply there for extra peace of mind, especially with vendors you are working with for the first time.',
   },
   {
-    question: 'I am a vendor — how long does approval take and what does it cost?',
+    // Moved from the old standalone /faq list. Phone only — email is never
+    // disclosed — and only once the engagement is live (accepted quote, or a
+    // booking the vendor has taken on).
+    question: "Why can't I see a vendor's phone number?",
     answer:
-      'After you apply, we review your details and complete due diligence before you sign the vendor MOU. Once approved, you get a 30-day free trial, after which you choose a Starter, Professional, or Elite subscription.',
+      'To keep bookings safe, contact details are never shown on public listings. Once you accept a vendor’s quotation, or they confirm your booking, you can both see each other’s phone number in your dashboard.',
   },
   {
     question: 'Can I manage more than one event at a time?',
-    answer:
-      'Absolutely. Clients and professional event planners can run multiple events at once, tracking bookings, messages, and payments for each from a single dashboard.',
+    answer: FEATURES.clientVendorMessaging
+      ? 'Absolutely. Clients and professional event planners can run multiple events at once, tracking bookings, messages, and payments for each from a single dashboard.'
+      : 'Absolutely. Clients and professional event planners can run multiple events at once, tracking bookings and payments for each from a single dashboard.',
   },
-];
-
-// Shared FAQ content, surfaced across the site (home, contact, pricing) via the
-// shared FaqSection. Leads with the how-it-works questions, then the coverage and
-// pricing/billing answers. Single source of truth so the answers never drift
-// between pages.
-export const FAQS: Faq[] = [
-  ...HOW_IT_WORKS_FAQS,
   {
     question: 'Which areas does Sinnapi cover?',
     answer:
       'We serve Kampala and all regions of Uganda, with growing coverage across East Africa and beyond.',
+  },
+];
+
+const VENDOR_FAQS: Faq[] = [
+  {
+    question: 'I am a vendor — how long does approval take and what does it cost?',
+    answer:
+      'After you apply, we review your details and complete due diligence before you sign the vendor MOU. Once approved, you get a 30-day free trial, after which you choose a Starter, Professional, or Elite subscription.',
   },
   {
     question: 'How does the 30-day free trial work?',
@@ -69,8 +77,18 @@ export const FAQS: Faq[] = [
       'If a subscription lapses, your public listing is hidden so clients only see active, available vendors. Your profile and data are kept safe — renew any time to go live again.',
   },
   {
-    question: 'Are the prices shown final?',
+    // Worded for any page: this list also shows on home and contact, where
+    // "the prices on this page" pointed at nothing.
+    question: 'Are the subscription prices final?',
     answer:
-      'The prices on this page are indicative list prices. Your exact rate is confirmed during onboarding and may vary by billing cycle or any promotion you qualify for.',
+      'The prices on our Pricing page are indicative list prices. Your exact rate is confirmed during onboarding and may vary by billing cycle or any promotion you qualify for.',
+    link: { href: '/pricing', label: 'See pricing' },
   },
 ];
+
+export const FAQ_GROUPS: FaqGroup[] = [
+  { audience: 'clients', label: 'For clients', faqs: CLIENT_FAQS },
+  { audience: 'vendors', label: 'For vendors', faqs: VENDOR_FAQS },
+];
+
+export const DEFAULT_FAQ_AUDIENCE: FaqAudience = 'clients';

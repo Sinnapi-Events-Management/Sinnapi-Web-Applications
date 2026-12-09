@@ -125,7 +125,7 @@ export function CheckoutDialogFrame({
                 variant="h6"
                 component="p"
                 fontWeight={800}
-                sx={{ fontVariantNumeric: 'tabular-nums' }}
+                sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
               >
                 {footerTotal.amount ?? '—'}
               </Typography>

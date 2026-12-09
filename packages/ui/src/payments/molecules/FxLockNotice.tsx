@@ -48,7 +48,7 @@ export function FxLockNotice({ remaining }: FxLockNoticeProps) {
       <TimerOutlinedIcon sx={{ color: low ? 'warning.main' : 'info.main' }} />
       <Typography variant="caption" sx={{ flex: 1 }}>
         This amount is held for{' '}
-        <Box component="strong" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Box component="strong" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
           {formatRemaining(remaining)}
         </Box>
         . You will be charged exactly this, whatever the rate does next.

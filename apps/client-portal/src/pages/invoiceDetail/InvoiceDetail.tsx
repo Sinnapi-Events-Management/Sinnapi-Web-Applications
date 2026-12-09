@@ -89,7 +89,7 @@ export default function InvoiceDetail() {
                 <Typography
                   variant="body2"
                   color="text.secondary"
-                  sx={{ fontVariantNumeric: 'tabular-nums' }}
+                  sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
                 >
                   {row.document_no} · due {formatDocumentDate(row.due_date)}
                 </Typography>
@@ -101,7 +101,7 @@ export default function InvoiceDetail() {
                     <Typography
                       variant="h6"
                       fontWeight={700}
-                      sx={{ fontVariantNumeric: 'tabular-nums' }}
+                      sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}
                     >
                       {owed.value}
                     </Typography>

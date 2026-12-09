@@ -1,13 +1,15 @@
-import { Box, Container, Typography } from '@sinnapi/ui/atoms';
-import { Accordion, AccordionSummary, AccordionDetails } from '@sinnapi/ui/molecules';
-import { ExpandMore } from '@mui/icons-material';
+import { Container, Stack } from '@sinnapi/ui/atoms';
 import SectionHeading from '@/components/molecules/sectionHeading';
+import ScrollReveal from '@/components/atoms/scrollReveal';
+import { FaqItem } from '@/components/organisms/faqSection';
+import { staggerDelay } from '@/lib/motion';
 import { VENDOR_FAQS } from './data/faqs';
 
 /**
  * Vendor FAQ — progressive disclosure of the questions that would otherwise stall
- * an application. Built on the shared Accordion molecule; each panel is
- * uncontrolled so this stays a lightweight, mostly-static section.
+ * an application. Uses the site's shared question card (`FaqItem`) in a single
+ * centred column; its own questions, no tabs or help card, because the
+ * application form is the next step on this page.
  */
 export default function VendorFaq() {
   return (
@@ -17,34 +19,13 @@ export default function VendorFaq() {
         overline="Questions & answers"
         title="Everything you need to know before applying"
       />
-      <Box sx={{ maxWidth: 760, mx: 'auto' }}>
-        {VENDOR_FAQS.map(({ question, answer }) => (
-          <Accordion
-            key={question}
-            disableGutters
-            elevation={0}
-            square
-            sx={{
-              bgcolor: 'transparent',
-              borderBottom: 1,
-              borderColor: 'divider',
-              '&:before': { display: 'none' },
-            }}
-          >
-            <AccordionSummary
-              expandIcon={<ExpandMore />}
-              sx={{ px: 0, py: 1, '& .MuiAccordionSummary-content': { my: 1.5 } }}
-            >
-              <Typography variant="h6">{question}</Typography>
-            </AccordionSummary>
-            <AccordionDetails sx={{ px: 0, pb: 2.5, pt: 0 }}>
-              <Typography variant="body1" color="text.secondary">
-                {answer}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
+      <Stack spacing={1.5} sx={{ maxWidth: 760, mx: 'auto' }}>
+        {VENDOR_FAQS.map((faq, i) => (
+          <ScrollReveal key={faq.question} delay={staggerDelay(i)}>
+            <FaqItem {...faq} />
+          </ScrollReveal>
         ))}
-      </Box>
+      </Stack>
     </Container>
   );
 }

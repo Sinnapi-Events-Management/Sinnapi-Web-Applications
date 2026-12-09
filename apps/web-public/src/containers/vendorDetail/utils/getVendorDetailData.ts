@@ -11,17 +11,21 @@ import {
 } from '@/lib/queries';
 import { MOCK_VENDORS } from '@/containers/vendors/data/mockVendors';
 import { findMockVendorDetail, mockVendorMedia, mockVendorReviews } from '../data/mockVendorDetail';
+import { ALLOW_MOCK_DATA } from '@/lib/config/site';
 import { pickRelatedVendors } from './pickRelatedVendors';
 
-/** Single vendor for SEO/metadata — live first, then mock fallback. */
+/** Single vendor for SEO/metadata — live first, then (development only) the mock fallback. */
 export async function getVendorBySlugData(slug: string) {
-  return (await getVendorBySlug(slug)) ?? findMockVendorDetail(slug);
+  const live = await getVendorBySlug(slug);
+  if (live || !ALLOW_MOCK_DATA) return live;
+  return findMockVendorDetail(slug);
 }
 
 /** Slugs for static generation — live first, then the mock slugs in development. */
 export async function getAllVendorSlugsData() {
   const live = await getAllVendorSlugs();
-  return live.length > 0 ? live : MOCK_VENDORS.map((vendor) => vendor.slug);
+  if (live.length > 0 || !ALLOW_MOCK_DATA) return live;
+  return MOCK_VENDORS.map((vendor) => vendor.slug);
 }
 
 /**
@@ -57,7 +61,8 @@ export async function getVendorDetailData(slug: string) {
     };
   }
 
-  const mockVendor = findMockVendorDetail(slug);
+  // Production never invents a vendor: see `ALLOW_MOCK_DATA`.
+  const mockVendor = ALLOW_MOCK_DATA ? findMockVendorDetail(slug) : null;
   if (!mockVendor) notFound();
 
   // No mock packages and no mock offers, deliberately. A price is the one thing

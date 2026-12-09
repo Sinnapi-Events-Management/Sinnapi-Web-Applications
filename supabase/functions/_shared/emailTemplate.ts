@@ -75,9 +75,18 @@ export const brandColors = {
 // Email-safe font stacks. tokens.ts `fonts` reference `var(--font-*)` webfonts
 // that mail clients can't load, so we fall back to the same families' web-safe
 // equivalents (Fraunces→serif for headings, Inter→sans for body).
+/**
+ * Brand typeface everywhere it can render: Cormorant Garamond is loaded by
+ * `emailFontHead()` and shows in Apple Mail / iOS Mail and other clients that
+ * honour web fonts. Gmail and most webmail ignore it and fall to Georgia —
+ * the closest universally installed serif — so nothing breaks. Classic
+ * Outlook is pinned to Georgia by `emailFontHead()` (it otherwise jumps to
+ * Times New Roman when a stack starts with a font it doesn't have).
+ * `mono` stays monospace: references and codes must be unambiguous.
+ */
 export const emailFonts = {
-  heading: "Georgia, 'Times New Roman', Times, serif",
-  body: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
+  heading: "'Cormorant Garamond', Georgia, 'Times New Roman', Times, serif",
+  body: "'Cormorant Garamond', Georgia, 'Times New Roman', Times, serif",
   mono: "'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace",
 } as const;
 
@@ -274,7 +283,7 @@ export function emailButton(
         <!--[if mso]>
         <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${url}" style="height:48px;v-text-anchor:middle;width:${vmlWidth}px" arcsize="18%" ${secondary ? `strokecolor="${c.primaryMain}" fillcolor="${c.white}"` : `stroke="f" fillcolor="${c.primaryMain}"`}>
           <w:anchorlock/>
-          <center style="color:${fg};font-family:Arial,sans-serif;font-size:16px;font-weight:bold">${text}</center>
+          <center style="color:${fg};font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold">${text}</center>
         </v:roundrect>
         <![endif]-->
         <!--[if !mso]><!-- -->
@@ -311,9 +320,22 @@ export function emailFallbackLink(href: string): string {
  * rather than transactional) and must inherit exactly these resets. A forked
  * copy would drift, and the drift would only ever show up in somebody's Outlook.
  */
+/**
+ * `<head>` markup that loads the brand web font, shared by both email shells
+ * (transactional here, marketing in `./newsletterTemplate.ts`) so they can't
+ * drift. Lining figures match the apps' numerals ("1,500,000", not "ı,5oo,ooo").
+ */
+export function emailFontHead(): string {
+  return `<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;display=swap" rel="stylesheet" type="text/css" />
+  <!--[if mso]>
+  <style type="text/css">body, table, td, p, a, li, h1, h2, h3, span, center { font-family: Georgia, 'Times New Roman', serif !important; }</style>
+  <![endif]-->`;
+}
+
 export function emailHeadStyles(): string {
   return `
     /* Client resets */
+    body, td, p { font-variant-numeric: lining-nums; }
     body { margin:0 !important; padding:0 !important; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
     table { border-collapse:collapse !important; mso-table-lspace:0pt; mso-table-rspace:0pt; }
     img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
@@ -432,6 +454,7 @@ export function emailLayout(opts: {
   <meta name="color-scheme" content="light dark" />
   <meta name="supported-color-schemes" content="light dark" />
   <title>${title}</title>
+  ${emailFontHead()}
   <!--[if mso]>
   <noscript><xml><o:OfficeDocumentSettings>
     <o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch>

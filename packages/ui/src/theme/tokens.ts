@@ -16,8 +16,9 @@ export const palette = {
       dark: '#053837',
       contrastText: '#FFFFFF',
     },
-    // Gold deepened from #B9890F so white label text clears WCAG AA (4.7:1);
-    // contained primary/secondary buttons therefore render white via contrastText.
+    // White on main (#c8973a) is only 2.6:1, below WCAG AA for button text.
+    // Gold-filled buttons on the public site label it in primary.dark instead
+    // (4.9:1); `contrastText` stays white for the MUI defaults the portals use.
     secondary: {
       lightest: '#FDFCF5D6',
       lighter: '#FAE3A2',
@@ -158,6 +159,24 @@ export const gradientStops = {
   gold: '#B9890F', // vendor CTA gradient (brand gold before AA-deepening)
   goldDark: '#946D0B', // vendor CTA gradient
   neutralDeep: '#232323', // dark-mode photo overlay neutral
+} as const;
+
+/**
+ * Light-scheme section backgrounds for marketing pages, ordered by emphasis:
+ * the page canvas (`background.default`) → `soft` → `stone` → the one "strong" brand band
+ * (teal hero). `soft` is a warm ivory with a faint gold cast, so a section on it
+ * stays distinct from the cool `#FAF9FB` canvas beside it without adding
+ * another dark band. Dark mode uses `charcoalSurface` steps instead.
+ */
+export const sectionSurface = {
+  soft: '#F7F3EA',
+  softBorder: '#E9E1CF', // hairline on/around the soft surface
+  // Restrained neutral stone for a thin divider band (e.g. the text marquee
+  // under the hero). Deliberately *not* another warm beige: a hue step away
+  // from the ivory `soft` section beside it, so the two read as separate
+  // without going darker or brighter. Deep teal ink 10.4:1, deep gold 3.8:1.
+  stone: '#E7E7E4',
+  stoneBorder: '#D3D3CE', // hairline edges of the stone band
 } as const;
 
 /**

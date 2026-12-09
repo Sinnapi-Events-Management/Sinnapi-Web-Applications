@@ -1,6 +1,7 @@
 'use client';
+import type { ReactNode } from 'react';
 import { Box, Stack, Typography, Button, Skeleton } from '@sinnapi/ui/atoms';
-import { Tune, Close } from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
 
 type ToolbarSummaryProps = {
   loaded: number;
@@ -8,11 +9,13 @@ type ToolbarSummaryProps = {
   activeFilters: number;
   isLoading: boolean;
   onClear: () => void;
+  /** Trailing control on the same row, e.g. the phone "Filters" button. */
+  action?: ReactNode;
 };
 
 /**
- * The toolbar's heading row: what the visitor is looking at, and the escape
- * hatch out of it.
+ * The toolbar's count row: what the visitor is looking at, the way out of it,
+ * and (on phones) the button that opens the filters.
  *
  * The two readings are deliberately different. Unfiltered, there's nothing to
  * compare against, so it states the size of the marketplace. Filtered, it
@@ -29,24 +32,12 @@ export default function ToolbarSummary({
   activeFilters,
   isLoading,
   onClear,
+  action,
 }: ToolbarSummaryProps) {
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      justifyContent="space-between"
-      alignItems={{ xs: 'flex-start', sm: 'center' }}
-      spacing={1}
-      sx={{ mb: 2 }}
-    >
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Tune fontSize="small" color="primary" />
-        <Typography variant="subtitle1" fontWeight={700}>
-          Filter vendors
-        </Typography>
-      </Stack>
-
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        <Typography variant="body2" color="text.secondary" aria-live="polite">
+    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+        <Typography variant="body1" color="text.secondary" aria-live="polite">
           {isLoading ? (
             <Skeleton variant="text" width={110} />
           ) : activeFilters > 0 ? (
@@ -72,12 +63,14 @@ export default function ToolbarSummary({
             size="small"
             startIcon={<Close sx={{ fontSize: 16 }} />}
             onClick={onClear}
-            sx={{ fontWeight: 600 }}
+            sx={{ fontWeight: 600, flexShrink: 0 }}
           >
-            Clear
+            Clear all
           </Button>
         )}
       </Stack>
+
+      {action}
     </Stack>
   );
 }

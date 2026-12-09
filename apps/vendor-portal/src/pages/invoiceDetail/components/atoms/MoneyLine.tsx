@@ -24,7 +24,11 @@ export default function MoneyLine({ label, value, strong, tone = 'default' }: Pr
         variant={strong ? 'h6' : 'body1'}
         fontWeight={strong ? 700 : 400}
         color={TONE[tone]}
-        sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'right', overflowWrap: 'anywhere' }}
+        sx={{
+          fontVariantNumeric: 'lining-nums tabular-nums',
+          textAlign: 'right',
+          overflowWrap: 'anywhere',
+        }}
       >
         {value}
       </Typography>

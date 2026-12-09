@@ -1,6 +1,5 @@
 'use client';
-import { Paper, TextField, Button, IconButton } from '@sinnapi/ui/atoms';
-import { Search, Close } from '@mui/icons-material';
+import PageHeroSearch from '@/components/organisms/pageHero/PageHeroSearch';
 import type { FilterOption } from '@/lib/types';
 import { useEventsSearchInput } from '../../../hooks/useEventsSearchInput';
 
@@ -27,58 +26,14 @@ export default function HeroSearchForm({ typeOptions }: { typeOptions: FilterOpt
   const { value, setValue, submit, clear, clearsFilters } = useEventsSearchInput(typeOptions);
 
   return (
-    <Paper
-      component="form"
-      role="search"
-      elevation={0}
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        p: 0.75,
-        pl: { xs: 1.5, sm: 2 },
-        mx: { xs: 0, md: 'auto' },
-        maxWidth: 560,
-        borderRadius: 999,
-        boxShadow: '0 18px 40px -18px rgba(4, 46, 44, 0.55)',
-      }}
-    >
-      <Search sx={{ color: 'text.disabled' }} />
-      <TextField
-        name="q"
-        variant="standard"
-        fullWidth
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="Search events, occasions, or towns…"
-        InputProps={{ disableUnderline: true }}
-        inputProps={{ 'aria-label': 'Search events', enterKeyHint: 'search' }}
-        sx={{ '& .MuiInputBase-input': { py: 1, fontSize: '1rem' } }}
-      />
-      {value && (
-        <IconButton
-          // Emptying the box drops the facets too, so the accessible name has
-          // to say so when there are any — "Clear search" would understate it.
-          aria-label={clearsFilters ? 'Clear search and filters' : 'Clear search'}
-          title={clearsFilters ? 'Clear search and filters' : 'Clear search'}
-          size="small"
-          onClick={clear}
-        >
-          <Close fontSize="small" />
-        </IconButton>
-      )}
-      <Button
-        type="submit"
-        variant="contained"
-        size="large"
-        sx={{ borderRadius: 999, flexShrink: 0, px: { xs: 2.5, sm: 3.5 } }}
-      >
-        Search
-      </Button>
-    </Paper>
+    <PageHeroSearch
+      value={value}
+      onChange={setValue}
+      onSubmit={submit}
+      onClear={clear}
+      clearsFilters={clearsFilters}
+      placeholder="Search e.g. wedding, birthday, Kampala"
+      label="Search events"
+    />
   );
 }

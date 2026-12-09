@@ -41,7 +41,9 @@ export function DocumentHeading({ title, documentNo, stamp }: Props) {
       >
         {title}
       </Box>
-      <Box sx={{ fontSize: 13, color: PAPER.muted, fontVariantNumeric: 'tabular-nums' }}>
+      <Box
+        sx={{ fontSize: 13, color: PAPER.muted, fontVariantNumeric: 'lining-nums tabular-nums' }}
+      >
         {documentNo ?? 'Draft — numbered when issued'}
       </Box>
       {stamp && (
