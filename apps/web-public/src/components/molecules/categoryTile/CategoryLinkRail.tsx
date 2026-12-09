@@ -1,8 +1,7 @@
-import NextLink from 'next/link';
-import { Box, Typography } from '@sinnapi/ui/atoms';
-import CategoryIcon from '@/components/atoms/categoryIcon';
+import { Box } from '@sinnapi/ui/atoms';
 import type { CategoryOption } from '@/lib/types';
-import { categoryTileSx, tileRailSx } from './categoryTileSx';
+import CategoryLinkTile from './CategoryLinkTile';
+import { tileRailSx } from './categoryTileSx';
 
 type CategoryLinkRailProps = {
   categories: CategoryOption[];
@@ -36,25 +35,15 @@ export default function CategoryLinkRail({ categories, activeKey }: CategoryLink
         },
       ]}
     >
-      {ordered.map((c) => {
-        const active = c.key === activeKey;
-        return (
-          <Box
-            key={c.key}
-            component={NextLink}
-            href={`/vendors/category/${encodeURIComponent(c.key)}`}
-            aria-current={active ? 'page' : undefined}
-            sx={categoryTileSx(active)}
-          >
-            <Box className="tile-icon">
-              <CategoryIcon categoryKey={c.key} size={40} />
-            </Box>
-            <Typography component="span" className="tile-label">
-              {c.name}
-            </Typography>
-          </Box>
-        );
-      })}
+      {ordered.map((c) => (
+        <CategoryLinkTile
+          key={c.key}
+          href={`/vendors/category/${encodeURIComponent(c.key)}`}
+          label={c.name}
+          categoryKey={c.key}
+          active={c.key === activeKey}
+        />
+      ))}
     </Box>
   );
 }
