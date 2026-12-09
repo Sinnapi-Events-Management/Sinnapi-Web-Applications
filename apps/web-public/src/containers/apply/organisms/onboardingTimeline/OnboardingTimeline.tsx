@@ -1,3 +1,4 @@
+import { VENDOR_APPLY_HREF } from '@/lib/vendorApplyDraft';
 import NextLink from 'next/link';
 import { Box, Container, Grid, Stack, Button } from '@sinnapi/ui/atoms';
 import { ArrowForward } from '@mui/icons-material';
@@ -5,8 +6,6 @@ import SectionHeading from '@/components/molecules/sectionHeading';
 import { mutedSurface } from '@/lib/sx';
 import TimelineStep from './TimelineStep';
 import { ONBOARDING_STEPS } from './data/steps';
-
-const APPLY_HREF = '/apply/register';
 
 /**
  * How onboarding works — a narrative on the left, a vertical numbered rail of
@@ -26,7 +25,7 @@ export default function OnboardingTimeline() {
             />
             <Button
               component={NextLink}
-              href={APPLY_HREF}
+              href={VENDOR_APPLY_HREF}
               variant="contained"
               size="large"
               endIcon={<ArrowForward />}

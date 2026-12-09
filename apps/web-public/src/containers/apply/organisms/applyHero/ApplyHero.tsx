@@ -1,13 +1,13 @@
-import ArrowForward from '@mui/icons-material/ArrowForward';
-import PageHero, { PageHeroActions } from '@/components/organisms/pageHero';
+import PageHero from '@/components/organisms/pageHero';
 import { IMAGES } from '@/lib/assets';
 import { HERO_TRUST } from './data/heroHighlights';
+import QuickStartForm from './QuickStartForm';
 
-// The primary CTA sends a prospective vendor straight into the in-app
-// application form (kept on web-public — no portal redirect until login).
-const APPLY_HREF = '/apply/register';
-
-/** Become-a-vendor page header: the shared `PageHero`. */
+/**
+ * Become-a-vendor page header: the shared `PageHero`, with the application
+ * started right in it (business name + phone) instead of a button to another
+ * page — see `QuickStartForm`. Pricing stays one tap away in its caption.
+ */
 export default function ApplyHero() {
   return (
     <PageHero
@@ -16,10 +16,7 @@ export default function ApplyHero() {
       image={IMAGES.cakeLeopard}
       imagePosition="50% 40%"
     >
-      <PageHeroActions
-        primary={{ label: 'Start your application', href: APPLY_HREF, endIcon: <ArrowForward /> }}
-        secondary={{ label: 'View pricing', href: '/pricing' }}
-      />
+      <QuickStartForm />
     </PageHero>
   );
 }

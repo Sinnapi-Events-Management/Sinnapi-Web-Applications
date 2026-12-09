@@ -5,7 +5,7 @@ import { TURNSTILE_SITE_KEY } from '@/lib/captcha';
 import { MARKETING_CONSENT_DESCRIPTION, MARKETING_CONSENT_TEXT } from '../../data/options';
 import type { RegistrationFields } from '../../hooks/useRegistrationFields';
 import FormSectionHeading from '../../atoms/FormSectionHeading';
-import TermsChecklist from '../../molecules/TermsChecklist';
+import TermsAcceptance from '../../molecules/TermsAcceptance';
 
 type Props = { fields: RegistrationFields; captcha: Captcha; disabled: boolean };
 
@@ -14,12 +14,12 @@ export default function ConsentSection({ fields, captcha, disabled }: Props) {
   return (
     <Box component="section">
       <FormSectionHeading title="Terms & confirmation" />
-      <TermsChecklist fields={fields} disabled={disabled} />
+      <TermsAcceptance fields={fields} disabled={disabled} />
 
       <Divider sx={{ my: 3 }} />
 
-      {/* Below the divider, under its own heading, and optional — the four boxes
-          above are acceptances required to apply, this is a separate choice.
+      {/* Below the divider, under its own heading, and optional — the box
+          above is the acceptance required to apply, this is a separate choice.
           GDPR Art.7(2) requires exactly that separation, and Art.7(4) is why
           declining it does not block the application. */}
       <FormSectionHeading title="Stay in touch" />

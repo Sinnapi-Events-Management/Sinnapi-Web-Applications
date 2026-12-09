@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { takeVendorApplyDraft } from '@/lib/vendorApplyDraft';
 import {
   INITIAL_VALUES,
   registrationSchema,
@@ -12,6 +13,18 @@ import {
 export function useRegistrationFields() {
   const [values, setValues] = useState<RegistrationValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  // Pre-fill what the /apply header already asked for. In an effect, not the
+  // initial state, so the server render and the first client render match.
+  useEffect(() => {
+    const draft = takeVendorApplyDraft();
+    if (!draft) return;
+    setValues((v) => ({
+      ...v,
+      businessName: v.businessName || draft.businessName,
+      ownerPhone: v.ownerPhone || draft.ownerPhone,
+    }));
+  }, []);
 
   function set<K extends FieldKey>(key: K, value: RegistrationValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));

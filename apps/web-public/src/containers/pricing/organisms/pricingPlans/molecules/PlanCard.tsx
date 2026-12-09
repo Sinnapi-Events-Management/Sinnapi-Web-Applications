@@ -6,6 +6,7 @@ import { withAlpha, palette } from '@sinnapi/ui/tokens';
 import type { BillingCycle, PricingPlanModel } from '@/lib/types';
 import { priceFor } from '../../../utils/planSummary';
 import PlanPrice from './PlanPrice';
+import { VENDOR_APPLY_HREF } from '@/lib/vendorApplyDraft';
 
 type PlanCardProps = {
   plan: PricingPlanModel;
@@ -75,7 +76,7 @@ export default function PlanCard({ plan, cycle }: PlanCardProps) {
 
       <Button
         component={NextLink}
-        href="/apply"
+        href={VENDOR_APPLY_HREF}
         variant={highlight ? 'contained' : 'outlined'}
         fullWidth
         size="large"

@@ -1,5 +1,6 @@
 import PageHero, { PageHeroActions } from '@/components/organisms/pageHero';
 import { IMAGES } from '@/lib/assets';
+import { VENDOR_APPLY_HREF } from '@/lib/vendorApplyDraft';
 
 /** Pricing page header: the shared `PageHero`. */
 export default function PricingHero() {
@@ -11,7 +12,7 @@ export default function PricingHero() {
       imagePosition="50% 40%"
     >
       <PageHeroActions
-        primary={{ label: 'Start free trial', href: '/apply' }}
+        primary={{ label: 'Start free trial', href: VENDOR_APPLY_HREF }}
         secondary={{ label: 'Compare plans', href: '#plans' }}
       />
     </PageHero>
