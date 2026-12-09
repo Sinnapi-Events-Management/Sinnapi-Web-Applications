@@ -114,10 +114,16 @@ export function useVendorsFeaturedCarousel({ staticOnDesktop = false } = {}) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    sync(emblaApi);
-    emblaApi.on('select', sync).on('reInit', sync);
+    // Read our own `emblaApi`, never the listener's argument. Embla (8.6)
+    // registers its API with the event emitter only when the carousel is
+    // active, so a rail created switched off (`staticOnDesktop` on a wide
+    // screen) hands every later `reInit` listener `undefined`, and
+    // `api.selectedScrollSnap()` threw.
+    const onChange = () => sync(emblaApi);
+    onChange();
+    emblaApi.on('select', onChange).on('reInit', onChange);
     return () => {
-      emblaApi.off('select', sync).off('reInit', sync);
+      emblaApi.off('select', onChange).off('reInit', onChange);
     };
   }, [emblaApi, sync]);
 
