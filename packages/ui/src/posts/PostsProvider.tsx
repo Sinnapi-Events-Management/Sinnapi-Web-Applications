@@ -24,6 +24,8 @@ export type PostsClient = {
 
 /** Where the kit's links go. Each portal routes differently; null hides a link. */
 export type PostsLinks = {
+  /** The feed itself — where "Back" goes when there is no history to return to. */
+  feed: string;
   post: (postId: string) => string;
   author: (author: PostAuthor) => string | null;
   /** "Request quote" on a business post. Null hides the button. */

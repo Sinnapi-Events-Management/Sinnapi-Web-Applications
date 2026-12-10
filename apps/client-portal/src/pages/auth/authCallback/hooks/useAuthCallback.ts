@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
+import { HOME_PATH } from '@/lib/config';
 
 const LINK_DEAD =
   'This link has expired or has already been used. Request a new one from the sign-in page.';
@@ -66,7 +67,7 @@ export function useAuthCallback() {
         }
       }
 
-      navigate('/dashboard', { replace: true });
+      navigate(HOME_PATH, { replace: true });
     })();
   }, [params, navigate]);
 

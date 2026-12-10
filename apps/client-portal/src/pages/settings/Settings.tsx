@@ -1,6 +1,7 @@
 import { Box, Grid, PageTitle, QueryState, Stack } from '@sinnapi/ui';
 import { profileSideColumnSx, useUrlTab } from '@sinnapi/ui/profile';
 import { PrivacyDataSection, SecuritySection, SignedInDevicesSection } from '@sinnapi/ui/settings';
+import { BlockedAccountsSection } from '@sinnapi/ui/posts';
 import { PASSWORD_MIN_LENGTH } from '@/components/auth/schema';
 import { formatDate, formatDateTime } from '@/lib/config';
 import { useSettings } from './hooks/useSettings';
@@ -30,9 +31,7 @@ const TAB_ITEMS = SETTINGS_TABS.map((value) => ({ value, meta: SETTINGS_TAB_META
  * The tabbed rail is the vendor portal's, for the same reasons: one 760px column
  * in a full-width shell wasted most of a laptop screen, and stacking a privacy
  * control under an unrelated one made the page longer without making it clearer.
- * See that page for the full argument. Two sections here rather than three, which
- * is the minimum a tab rail earns — below that it would be a switch pretending to
- * be navigation.
+ * See that page for the full argument. Blocked accounts joined with Posts.
  */
 export default function Settings() {
   const {
@@ -102,6 +101,8 @@ export default function Settings() {
                   formatDate={formatDate}
                 />
               )}
+
+              {tab === 'blocked' && <BlockedAccountsSection />}
             </Box>
           </Grid>
         </Grid>

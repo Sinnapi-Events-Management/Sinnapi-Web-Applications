@@ -37,7 +37,7 @@ import { PostHeader } from '../molecules/PostHeader';
 import { PostMediaGrid } from '../molecules/PostMediaGrid';
 import { PostStatusNotice } from '../molecules/PostStatusNotice';
 import { QuotedPost } from '../molecules/QuotedPost';
-import { PostComposerDialog, type PostCategoryOption } from './PostComposerDialog';
+import { PostComposerDialog } from './PostComposerDialog';
 import { ReportDialog } from './ReportDialog';
 import { ShareDialog } from './ShareDialog';
 import { isUnavailable, type Post } from '../types';
@@ -48,14 +48,13 @@ export type PostCardProps = {
   posInSet?: number;
   /** Defaults to opening the post's own page. */
   onComment?: () => void;
-  categories?: PostCategoryOption[];
 };
 
 /**
  * One post as an `<article>`. A plain repost renders the original with a
  * "<name> reposted" line above it, so the actions act on the original.
  */
-export function PostCard({ post, posInSet, onComment, categories }: PostCardProps) {
+export function PostCard({ post, posInSet, onComment }: PostCardProps) {
   if (post.kind === 'repost') {
     if (!post.original || isUnavailable(post.original)) return null;
     return (
@@ -64,13 +63,10 @@ export function PostCard({ post, posInSet, onComment, categories }: PostCardProp
         repostedBy={post.viewer.is_mine ? 'You' : post.author.name}
         posInSet={posInSet}
         onComment={onComment}
-        categories={categories}
       />
     );
   }
-  return (
-    <PostArticle post={post} posInSet={posInSet} onComment={onComment} categories={categories} />
-  );
+  return <PostArticle post={post} posInSet={posInSet} onComment={onComment} />;
 }
 
 function PostArticle({
@@ -78,7 +74,6 @@ function PostArticle({
   repostedBy,
   posInSet,
   onComment,
-  categories,
 }: PostCardProps & { repostedBy?: string }) {
   const { links, notify, portal } = usePostsContext();
   const navigate = useNavigate();
@@ -100,7 +95,7 @@ function PostArticle({
     author.kind === 'vendor' && !mine ? (links.requestQuote?.(author) ?? null) : null;
   const authorHref = links.author(author);
   const onError = (e: unknown) => notify.error(rpcErrorMessage(e, POST_ERRORS));
-  const comment = onComment ?? (() => navigate(links.post(post.id)));
+  const comment = onComment ?? (() => navigate(`${links.post(post.id)}#comments`));
   const close = () => setDialog(null);
   const labelId = `post-${post.id}-author`;
 
@@ -315,12 +310,7 @@ function PostArticle({
         <PostComposerDialog open mode={{ kind: 'quote', post }} onClose={close} />
       )}
       {dialog === 'edit' && (
-        <PostComposerDialog
-          open
-          mode={{ kind: 'edit', post }}
-          categories={categories}
-          onClose={close}
-        />
+        <PostComposerDialog open mode={{ kind: 'edit', post }} onClose={close} />
       )}
       <ConfirmDialog
         open={dialog === 'delete'}

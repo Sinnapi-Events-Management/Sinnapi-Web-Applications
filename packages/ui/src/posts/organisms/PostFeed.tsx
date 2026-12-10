@@ -4,7 +4,6 @@ import { Alert, Box, Button, CircularProgress, Paper, Skeleton, Typography } fro
 import { rpcErrorMessage } from '../../molecules/rpcError';
 import { POST_ERRORS } from '../schema/copy';
 import { PostCard } from './PostCard';
-import type { PostCategoryOption } from './PostComposerDialog';
 import type { Post } from '../types';
 
 /**
@@ -22,7 +21,6 @@ export function PostFeed({
   onLoadMore,
   empty,
   label = 'Posts',
-  categories,
 }: {
   posts: Post[];
   isLoading: boolean;
@@ -32,7 +30,6 @@ export function PostFeed({
   onLoadMore: () => void;
   empty?: ReactNode;
   label?: string;
-  categories?: PostCategoryOption[];
 }) {
   if (isLoading) {
     return (
@@ -79,7 +76,7 @@ export function PostFeed({
         sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
       >
         {visible.map((post, i) => (
-          <PostCard key={post.id} post={post} posInSet={i + 1} categories={categories} />
+          <PostCard key={post.id} post={post} posInSet={i + 1} />
         ))}
       </Box>
       {hasMore ? (

@@ -17,8 +17,10 @@ import type {
   Post,
   PostComment,
   PostIdentity,
+  PostCategory,
   PostingStatus,
   ReportReason,
+  SuggestedBusiness,
 } from '../types';
 
 /**
@@ -46,6 +48,8 @@ export const postsKeys = {
   followers: (kind: string, id: string) => ['posts', 'followers', kind, id] as const,
   following: (profileId: string) => ['posts', 'following', profileId] as const,
   blocks: () => ['posts', 'blocks'] as const,
+  suggestions: () => ['posts', 'suggestions'] as const,
+  categories: () => ['posts', 'categories'] as const,
   signed: (paths: string[]) => ['posts', 'signed', ...paths] as const,
 };
 
@@ -249,6 +253,31 @@ export function useMyBlocks() {
       callRpc<
         { profile_id: string; name: string; avatar_url: string | null; blocked_at: string }[]
       >(client, 'list_my_blocks'),
+  });
+}
+
+/**
+ * The "Businesses to follow" card. Not refetched after a follow: the row
+ * stays put and its button turns to Following, so the card doesn't jump
+ * under the person's thumb (`useFollow` patches the row instead).
+ */
+export function useSuggestedBusinesses(limit = 5) {
+  const { client } = usePostsContext();
+  return useQuery({
+    queryKey: postsKeys.suggestions(),
+    staleTime: 5 * 60_000,
+    queryFn: () =>
+      callRpc<SuggestedBusiness[]>(client, 'suggest_businesses_to_follow', { p_limit: limit }),
+  });
+}
+
+/** Categories a post may be tagged with; they change rarely. */
+export function usePostCategories() {
+  const { client } = usePostsContext();
+  return useQuery({
+    queryKey: postsKeys.categories(),
+    staleTime: Infinity,
+    queryFn: () => callRpc<PostCategory[]>(client, 'list_post_categories'),
   });
 }
 
@@ -550,6 +579,13 @@ export function useFollow() {
           ),
         });
       }
+      qc.setQueryData<SuggestedBusiness[]>(postsKeys.suggestions(), (old) =>
+        old?.map((s) =>
+          s.author.kind === input.kind && s.author.id === input.id
+            ? { ...s, following: res.following, follower_count: res.follower_count }
+            : s,
+        ),
+      );
       void qc.invalidateQueries({ queryKey: postsKeys.feed('following') });
       void qc.invalidateQueries({ queryKey: ['posts', 'followers'] });
       void qc.invalidateQueries({ queryKey: ['posts', 'following'] });

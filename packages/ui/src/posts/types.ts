@@ -107,6 +107,14 @@ export type AuthorProfile = {
   viewer: { is_me: boolean; following: boolean; blocked: boolean };
 };
 
+/** A row of the "Businesses to follow" card. `following` is set client-side after a follow. */
+export type SuggestedBusiness = {
+  author: PostAuthor;
+  follower_count: number;
+  last_post_at: string | null;
+  following?: boolean;
+};
+
 export type FollowRow = {
   author: PostAuthor;
   followed_at: string;

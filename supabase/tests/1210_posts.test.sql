@@ -193,8 +193,22 @@ begin
   -- 8. Follows: business and person are separate; Following tab.
   -- ================================================================
   perform set_config('request.jwt.claim.sub', v_amina::text, true);
+  -- The business has just posted, so it leads the "Businesses to follow" card.
+  select count(*) into v_n from public.suggest_businesses_to_follow(20) s
+   where (s -> 'author' ->> 'id')::uuid = v_vendor;
+  assert v_n = 1, '8: suggested before following';
   v_res := public.follow_author('vendor', v_vendor);
   assert (v_res ->> 'follower_count')::int = 1, '8: follow vendor';
+  select count(*) into v_n from public.suggest_businesses_to_follow(20) s
+   where (s -> 'author' ->> 'id')::uuid = v_vendor;
+  assert v_n = 0, '8: not suggested once followed';
+  perform set_config('request.jwt.claim.sub', v_brian::text, true);
+  select count(*) into v_n from public.suggest_businesses_to_follow(20) s
+   where (s -> 'author' ->> 'id')::uuid = v_vendor;
+  assert v_n = 0, '8: own business is never suggested';
+  perform set_config('request.jwt.claim.sub', v_amina::text, true);
+  select count(*) into v_n from public.list_post_categories();
+  assert v_n = (select count(*) from public.service_categories where is_active), '8: categories';
   select count(*) into v_n from public.list_feed('following') f where (f ->> 'id')::uuid = v_vpost;
   assert v_n = 1, '8: following tab has the business post';
   select count(*) into v_n from public.list_feed('following') f where (f ->> 'id')::uuid = v_ppost;
@@ -326,6 +340,8 @@ begin
   assert not v_ok, '13: anon cannot execute list_feed';
   select has_function_privilege('authenticated', 'public._post_card(uuid, uuid, integer)', 'execute') into v_ok;
   assert not v_ok, '13: internal helper closed';
+  select has_function_privilege('anon', 'public.suggest_businesses_to_follow(integer)', 'execute') into v_ok;
+  assert not v_ok, '13: anon cannot see suggestions';
 
   raise notice 'ALL ASSERTIONS PASSED';
 end $$;

@@ -6,14 +6,12 @@ import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
 import { PostAvatar } from '../atoms/PostAvatar';
 import { usePostingStatus } from '../hooks/postsApi';
 import { usePostsContext } from '../PostsProvider';
-import { PostComposerDialog, type PostCategoryOption } from './PostComposerDialog';
+import { PostComposerDialog } from './PostComposerDialog';
 
 /** The "Share an idea…" box at the top of the feed. Opens the composer. */
 export function PostComposerLauncher({
-  categories,
   placeholder = 'Share an idea, a photo or a video from your event…',
 }: {
-  categories?: PostCategoryOption[];
   placeholder?: string;
 }) {
   const { defaultIdentity } = usePostsContext();
@@ -65,7 +63,7 @@ export function PostComposerLauncher({
           </IconButton>
         </Box>
       </Paper>
-      {open && <PostComposerDialog open categories={categories} onClose={() => setOpen(false)} />}
+      {open && <PostComposerDialog open onClose={() => setOpen(false)} />}
     </>
   );
 }

@@ -19,6 +19,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import { QuotedPost } from '../molecules/QuotedPost';
 import { usePostComposer, type ComposerMode } from '../hooks/usePostComposer';
+import { usePostCategories } from '../hooks/postsApi';
 import { fullTime } from '../schema/copy';
 import { POST_MAX_BODY, POST_MAX_MEDIA, POST_MEDIA_ACCEPT, formatDuration } from '../schema/media';
 import type { Post } from '../types';
@@ -32,12 +33,13 @@ export type PostCategoryOption = { id: string; name: string };
 export function PostComposerDialog({
   open,
   mode = { kind: 'new' },
-  categories = [],
+  categories: categoriesProp,
   onClose,
   onPosted,
 }: {
   open: boolean;
   mode?: ComposerMode;
+  /** Defaults to the active service categories. */
   categories?: PostCategoryOption[];
   onClose: () => void;
   onPosted?: (post: Post) => void;
@@ -45,6 +47,8 @@ export function PostComposerDialog({
   const theme = useTheme();
   const phone = useMediaQuery(theme.breakpoints.down('sm'));
   const fileInput = useRef<HTMLInputElement>(null);
+  const fetched = usePostCategories();
+  const categories = categoriesProp ?? fetched.data ?? [];
   const c = usePostComposer({
     open,
     mode,
