@@ -1,4 +1,5 @@
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import EventNoteIcon from '@mui/icons-material/EventNote';
 import RequestQuoteIcon from '@mui/icons-material/RequestQuote';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
@@ -24,6 +25,12 @@ export const APP = {
   name: 'Sinnapi',
   tagline: 'Vendor',
   publicUrl: import.meta.env.VITE_PUBLIC_URL ?? 'http://localhost:3000',
+  /**
+   * The client portal's origin, when known. A shared post links there, since
+   * the people a vendor shares with are mostly clients. Unset means the link
+   * points at this portal.
+   */
+  clientPortalUrl: (import.meta.env.VITE_CLIENT_PORTAL_URL as string | undefined) ?? null,
 };
 
 // Nav shape is owned by the shared `PortalShell`, so admin, client and vendor
@@ -94,6 +101,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', to: '/dashboard', icon: DashboardIcon },
+      { label: 'Posts', to: '/posts', icon: DynamicFeedIcon },
       { label: 'Calendar', to: '/calendar', icon: CalendarMonthIcon },
     ],
   },
@@ -152,12 +160,14 @@ export const NAV_SECTIONS: NavSection[] = [
  * The phone bottom bar: four everyday pages in thumb reach, one short word
  * each, plus the shell's own "More" tab for the full menu. Bookings is not
  * here by choice — it sits first in Quick Links, one tap behind "More".
+ * Posts took Photos' place (posts phase 5): five tabs plus More is too tight
+ * on a small phone, and Photos is first-tier in Quick Links.
  */
 export const BOTTOM_NAV: PortalBottomNavItem[] = [
   { label: 'Home', to: '/dashboard', icon: DashboardIcon },
   { label: 'Quotes', to: '/quotations', icon: RequestQuoteIcon },
+  { label: 'Posts', to: '/posts', icon: DynamicFeedIcon },
   { label: 'Invoices', to: '/invoices', icon: ReceiptLongIcon, matches: ['/receipts'] },
-  { label: 'Photos', to: MEDIA_PATH, icon: PhotoLibraryIcon },
 ];
 
 export function formatMoney(

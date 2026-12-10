@@ -1,6 +1,7 @@
 import { Box, Grid, PageTitle, QueryState, Stack } from '@sinnapi/ui';
 import { profileSideColumnSx, useUrlTab } from '@sinnapi/ui/profile';
 import { PrivacyDataSection, SecuritySection, SignedInDevicesSection } from '@sinnapi/ui/settings';
+import { BlockedAccountsSection } from '@sinnapi/ui/posts';
 import { PASSWORD_MIN_LENGTH } from '@/components/auth/schema';
 import { formatDate, formatDateTime } from '@/lib/config';
 import { useSettings } from './hooks/useSettings';
@@ -107,6 +108,8 @@ export default function Settings() {
                   />
                 </Stack>
               )}
+
+              {tab === 'blocked' && <BlockedAccountsSection />}
 
               {tab === 'privacy' && (
                 <PrivacyDataSection
