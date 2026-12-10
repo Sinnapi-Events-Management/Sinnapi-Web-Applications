@@ -5,6 +5,7 @@ export * from './types';
 export * from './PostsProvider';
 export * from './schema/copy';
 export * from './schema/media';
+export * from './schema/notificationTarget';
 export * from './hooks/postsApi';
 export * from './hooks/usePostComposer';
 export * from './atoms/PostAvatar';

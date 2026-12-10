@@ -39,6 +39,8 @@ const COMMENTS_PAGE_SIZE = 20;
 export const postsKeys = {
   all: ['posts'] as const,
   feed: (tab: FeedTab) => ['posts', 'feed', tab] as const,
+  // Not under 'feed': the cache patchers treat every 'feed' entry as pages.
+  feedHead: (tab: FeedTab) => ['posts', 'feedHead', tab] as const,
   author: (kind: string, id: string | null) => ['posts', 'author', kind, id] as const,
   post: (id: string) => ['posts', 'post', id] as const,
   comments: (postId: string, parentId: string | null) =>
@@ -142,6 +144,24 @@ export function useFeed(tab: FeedTab) {
         p_limit: FEED_PAGE_SIZE,
       }),
     getNextPageParam: (page) => nextCursor(page ?? [], 'published_at'),
+  });
+}
+
+/**
+ * The newest post in a tab, checked once a minute while the page is in view.
+ * Cheaper than a realtime channel on `posts` (whose rows RLS would filter per
+ * viewer), and a minute's delay is fine for a "New posts" pill.
+ */
+export function useFeedHead(tab: FeedTab, enabled = true) {
+  const { client } = usePostsContext();
+  return useQuery({
+    queryKey: postsKeys.feedHead(tab),
+    enabled,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    staleTime: 0,
+    queryFn: async () =>
+      (await callRpc<Post[]>(client, 'list_feed', { p_tab: tab, p_limit: 1 }))[0] ?? null,
   });
 }
 

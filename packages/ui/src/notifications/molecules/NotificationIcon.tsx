@@ -14,6 +14,7 @@ import ForumIcon from '@mui/icons-material/Forum';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { IconBadge } from '../../molecules/IconBadge';
@@ -39,6 +40,7 @@ const ICONS: Record<string, ReactNode> = {
   vendors: <StorefrontIcon />,
   applications: <AssignmentIndIcon />,
   promotions: <LocalOfferIcon />,
+  posts: <DynamicFeedIcon />,
   system: <NotificationsIcon />,
 };
 

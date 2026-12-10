@@ -1,5 +1,7 @@
 import { recordId, referencePath } from '@sinnapi/ui/notifications';
 import type { NotificationTarget, NotificationView } from '@sinnapi/ui/notifications';
+import { postNotificationTarget } from '@sinnapi/ui/posts';
+import { POSTS_LINKS } from '@/lib/postsLinks';
 
 /**
  * Where a notification leads inside the *vendor* portal.
@@ -16,6 +18,7 @@ import type { NotificationTarget, NotificationView } from '@sinnapi/ui/notificat
 
 /** Route prefixes this portal actually serves — the guard on the `url` fallback. */
 const KNOWN_PREFIXES = [
+  '/posts',
   '/bookings',
   '/quotations',
   '/messages',
@@ -88,6 +91,10 @@ export function resolveTarget(notification: NotificationView): NotificationTarge
 
     case 'events':
       return { path: '/public-events', label: 'View events' };
+
+    // Likes, comments, follows and what Sinnapi decided about a post.
+    case 'posts':
+      return postNotificationTarget(notification.data, POSTS_LINKS);
 
     // The vendor's own application and account changes — their profile is the
     // only place they can see or act on either.

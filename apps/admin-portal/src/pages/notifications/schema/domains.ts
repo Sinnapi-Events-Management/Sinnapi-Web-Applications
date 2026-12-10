@@ -176,6 +176,17 @@ const DOMAIN_PREFIXES: { prefix: string; domain: NotificationDomain }[] = [
     },
   },
   {
+    // Reported and auto-hidden posts. Mirrors the shared kit's entry.
+    prefix: 'post.',
+    domain: {
+      key: 'posts',
+      label: 'Posts',
+      accent: 'secondary',
+      route: '/posts',
+      perm: 'posts.moderate',
+    },
+  },
+  {
     // Sign-in alerts (`account.new_sign_in`). Mirrors the shared kit's entry.
     prefix: 'account',
     domain: { key: 'account', label: 'Account', accent: 'warning', route: '/profile' },

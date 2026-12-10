@@ -98,7 +98,7 @@ Mark each one done here as it lands.
   - [ ] when the CEO's real account is ready: run `submit` again with the real
         account's values (templates are approved per account)
 - [x] **5. Webhook**: edge function `whatsapp-webhook` (public, `verify_jwt =
-    false` in `config.toml`) plus migration `20261103000004`
+  false` in `config.toml`) plus migration `20261103000004`
   - [x] GET handshake (`hub.verify_token` = `WHATSAPP_WEBHOOK_VERIFY_TOKEN`)
   - [x] POST signature check (`X-Hub-Signature-256` with `WHATSAPP_APP_SECRET`);
         a missing secret rejects every request
@@ -149,7 +149,30 @@ Mark each one done here as it lands.
 - [ ] **7. Test and roll out**: end to end on the Meta test number, then
       production secrets, deploy order and a smoke test
 
-## Secrets (edge functions)
+## Posts (feed) templates — added 2026-12-10
+
+Six more templates for the feed, decided with the product owner: comments,
+replies, and what Sinnapi decided about a post. Likes, reposts and new
+followers are in-app only, and posts never send email.
+
+| Trigger                | When                                        |
+| ---------------------- | ------------------------------------------- |
+| `post.commented`       | First comment of a burst on your post       |
+| `post.comment_replied` | First reply of a burst to your comment      |
+| `post.held`            | Your post waits for review                  |
+| `post.approved`        | A held or hidden post of yours is live      |
+| `post.hidden`          | Reports hid your post                       |
+| `post.removed`         | Sinnapi removed your post (with the reason) |
+
+- One template each serves clients and vendors (bare trigger); the audience
+  only picks which portal `{{link}}` opens.
+- "One per burst": while the in-app row is unread, further comments update it
+  instead of inserting, so no second WhatsApp goes out until it is read.
+- Seeded **switched off** by `20261210000006_posts_whatsapp_templates.sql`
+  (generated with `templates.ts sql post.`).
+- To do: `templates.ts submit` against **both** Meta accounts (test and the
+  real Sinnapi account), then switch them on **in develop only** until the
+  feature ships to production.
 
 | Name                            | What it is                                                                                                           |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

@@ -1,8 +1,10 @@
 'use client';
 import { useSearchParams } from 'react-router-dom';
-import { Box, Tab, Tabs, Typography } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
+import { Box, Button, Tab, Tabs, Typography } from '@mui/material';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import { usePostsContext } from '../PostsProvider';
-import { useFeed } from '../hooks/postsApi';
+import { postsKeys, useFeed, useFeedHead } from '../hooks/postsApi';
 import { FeedSafetyTip } from '../molecules/FeedSafetyTip';
 import { PostComposerLauncher } from '../organisms/PostComposerLauncher';
 import { PostFeed, flattenPosts } from '../organisms/PostFeed';
@@ -27,6 +29,20 @@ export function FeedPage({ composerPlaceholder }: { composerPlaceholder?: string
   const [params, setParams] = useSearchParams();
   const tab: FeedTab = params.get('tab') === 'following' ? 'following' : 'for_you';
   const feed = useFeed(tab);
+  const head = useFeedHead(tab, !feed.isLoading);
+  const qc = useQueryClient();
+  const posts = flattenPosts(feed.data?.pages);
+
+  // Something newer than the top of the list arrived since it was loaded.
+  const at = (p: { published_at: string | null; created_at: string }) =>
+    p.published_at ?? p.created_at;
+  const newer =
+    !!head.data && !!posts[0] && head.data.id !== posts[0].id && at(head.data) > at(posts[0]);
+
+  const showNewer = () => {
+    void qc.resetQueries({ queryKey: postsKeys.feed(tab) });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const setTab = (next: FeedTab) =>
     setParams(
@@ -78,13 +94,37 @@ export function FeedPage({ composerPlaceholder }: { composerPlaceholder?: string
             />
           ))}
         </Tabs>
+        {newer && (
+          <Box
+            sx={{
+              position: 'sticky',
+              top: 76,
+              zIndex: 2,
+              display: 'flex',
+              justifyContent: 'center',
+              height: 0,
+              overflow: 'visible',
+            }}
+          >
+            <Button
+              onClick={showNewer}
+              variant="contained"
+              color="secondary"
+              disableElevation
+              startIcon={<ArrowUpwardIcon />}
+              sx={{ borderRadius: 999, minHeight: 44, px: 2.5, fontWeight: 700, boxShadow: 3 }}
+            >
+              New posts
+            </Button>
+          </Box>
+        )}
         {tab === 'following' && (feed.data?.pages[0]?.length ?? 0) > 0 && (
           <Typography variant="body2" color="text.secondary">
             Posts from people and businesses you follow, plus Sinnapi updates.
           </Typography>
         )}
         <PostFeed
-          posts={flattenPosts(feed.data?.pages)}
+          posts={posts}
           isLoading={feed.isLoading}
           error={feed.error}
           hasMore={!!feed.hasNextPage}
