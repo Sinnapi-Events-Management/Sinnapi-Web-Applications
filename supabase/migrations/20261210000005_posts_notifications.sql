@@ -279,7 +279,10 @@ begin
   if not (new.status = 'published' and (v_old is null or v_old = 'held')) then return new; end if;
 
   select * into p from public.posts where id = new.post_id;
-  if not found or p.deleted_at is not null then return new; end if;
+  -- A comment approved after its post was hidden or removed tells nobody:
+  -- the post's words would otherwise reach people who can no longer see it.
+  if not found or p.deleted_at is not null or p.status <> 'published' then return new; end if;
+  v_owner := public._posts_recipient(p.author_kind, p.author_id, p.vendor_id);
 
   v_actor := coalesce(public._posts_author_json(new.author_kind, new.author_id, new.vendor_id) ->> 'name', 'Someone');
   v_payload := jsonb_build_object('post_id', p.id, 'comment_id', new.id,
@@ -289,13 +292,15 @@ begin
   if new.parent_id is not null then
     select author_id into v_parent from public.post_comments
      where id = new.parent_id and deleted_at is null;
+    -- The post's words travel in the payload: not to someone blocked by,
+    -- or blocking, the post's owner.
+    if public.posts_blocked_between(v_parent, v_owner) then v_parent := null; end if;
     perform public._posts_notify_grouped(
       'post.comment_replied', v_parent, public._posts_audience(v_parent, false),
       'post_comment', new.parent_id, new.author_id, v_actor, v_payload);
   end if;
 
   if p.author_kind <> 'sinnapi' then
-    v_owner := public._posts_recipient(p.author_kind, p.author_id, p.vendor_id);
     -- Someone replying to the post owner's own comment already told them.
     if v_owner is distinct from v_parent then
       perform public._posts_notify_grouped(

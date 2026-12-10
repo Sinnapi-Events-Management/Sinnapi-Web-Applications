@@ -24,8 +24,21 @@
 -- ---------------------------------------------------------------------
 -- REPORTING
 -- ---------------------------------------------------------------------
+
+/** Does this reporter count toward auto-hide? Active and past the new-account window. */
+create or replace function public._posts_report_counts(p_reporter uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = p_reporter and status = 'active')
+     and not public._posts_is_new_account(p_reporter);
+$$;
+
+/**
+ * `p_open` is every open report (admins hear at the first, from anyone);
+ * `p_counted` only those from established, active accounts, and only those
+ * hide a post. Five fresh signups cannot silence a business.
+ */
 create or replace function public._posts_after_report(
-  p_target text, p_id uuid, p_open integer)
+  p_target text, p_id uuid, p_open integer, p_counted integer)
 returns void language plpgsql volatile security definer set search_path = public as $$
 declare
   v_threshold integer := public._posts_setting_int('posts_report_hide_threshold', 5);
@@ -46,7 +59,7 @@ begin
     perform public.notify_admins('post.reported', 'posts.moderate', 'post', v_post_id, v_payload);
   end if;
 
-  if p_open >= v_threshold then
+  if p_counted >= v_threshold then
     if p_target = 'post' then
       update public.posts set status = 'hidden', status_reason = 'Hidden after reports — under review'
        where id = p_id and status = 'published';
@@ -65,9 +78,11 @@ returns void language plpgsql volatile security definer set search_path = public
 declare
   v_uid  uuid := auth.uid();
   v_post public.posts%rowtype;
-  v_open integer;
+  v_open    integer;
+  v_counted integer;
 begin
   if v_uid is null then raise exception 'unauthorized' using errcode = '42501'; end if;
+  perform public._posts_require_active(v_uid);
   v_post := public._posts_require_live(p_post_id);
   if v_post.author_id = v_uid then raise exception 'cannot_report_own' using errcode = '22023'; end if;
 
@@ -76,9 +91,11 @@ begin
   on conflict do nothing;
   if not found then return; end if;   -- already reported by this person: nothing new
 
-  select count(*) into v_open from public.post_reports where post_id = p_post_id and status = 'open';
+  select count(*), count(*) filter (where public._posts_report_counts(reporter_id))
+    into v_open, v_counted
+    from public.post_reports where post_id = p_post_id and status = 'open';
   update public.posts set report_count = v_open where id = p_post_id;
-  perform public._posts_after_report('post', p_post_id, v_open);
+  perform public._posts_after_report('post', p_post_id, v_open, v_counted);
 end;$$;
 
 create or replace function public.report_post_comment(p_comment_id uuid, p_reason text, p_details text default null)
@@ -86,9 +103,11 @@ returns void language plpgsql volatile security definer set search_path = public
 declare
   v_uid  uuid := auth.uid();
   v_c    public.post_comments%rowtype;
-  v_open integer;
+  v_open    integer;
+  v_counted integer;
 begin
   if v_uid is null then raise exception 'unauthorized' using errcode = '42501'; end if;
+  perform public._posts_require_active(v_uid);
   select * into v_c from public.post_comments where id = p_comment_id;
   if not found or v_c.deleted_at is not null or v_c.status <> 'published'
      or not public.post_is_visible(v_c.post_id)
@@ -102,9 +121,11 @@ begin
   on conflict do nothing;
   if not found then return; end if;
 
-  select count(*) into v_open from public.post_reports where comment_id = p_comment_id and status = 'open';
+  select count(*), count(*) filter (where public._posts_report_counts(reporter_id))
+    into v_open, v_counted
+    from public.post_reports where comment_id = p_comment_id and status = 'open';
   update public.post_comments set report_count = v_open where id = p_comment_id;
-  perform public._posts_after_report('comment', p_comment_id, v_open);
+  perform public._posts_after_report('comment', p_comment_id, v_open, v_counted);
 end;$$;
 
 -- ---------------------------------------------------------------------
@@ -488,7 +509,8 @@ on conflict (trigger_key, channel, locale) do nothing;
 -- GRANTS
 -- ---------------------------------------------------------------------
 revoke execute on function
-  public._posts_after_report(text, uuid, integer),
+  public._posts_after_report(text, uuid, integer, integer),
+  public._posts_report_counts(uuid),
   public._posts_require_moderator(),
   public._posts_account_json(uuid),
   public._posts_reports_json(uuid, uuid)

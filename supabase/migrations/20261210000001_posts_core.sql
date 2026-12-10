@@ -364,6 +364,35 @@ returns boolean language sql stable security definer set search_path = public as
         or (b.blocker_id = p_b and b.blocked_id = p_a));
 $$;
 
+/**
+ * The block check RLS policies run as the signed-in person. Always measured
+ * from `auth.uid()`, so it cannot be used to ask whether two OTHER accounts
+ * blocked each other (the two-argument helper stays internal).
+ */
+create or replace function public.posts_blocked_with(p_other uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.posts_blocked_between(auth.uid(), p_other);
+$$;
+
+/**
+ * Is this storage object attached to a post that still exists? Owners may
+ * not delete it then: deleting and re-uploading under the same name would
+ * swap an approved photo or video for anything, unchecked. Only answers for
+ * the caller's own folder.
+ */
+create or replace function public._posts_media_in_use(p_name text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select split_part(p_name, '/', 1) = auth.uid()::text
+     and exists (select 1 from public.post_media pm
+                   join public.posts p on p.id = pm.post_id
+                  where pm.storage_path = p_name and p.deleted_at is null);
+$$;
+
+revoke execute on function public.posts_blocked_with(uuid), public._posts_media_in_use(text)
+  from public, anon;
+grant execute on function public.posts_blocked_with(uuid), public._posts_media_in_use(text)
+  to authenticated;
+
 -- Can the author's posts be shown at all? A blocked, deactivated or
 -- suspended account, or a business that is no longer active, goes quiet.
 create or replace function public.posts_author_in_good_standing(
@@ -417,7 +446,7 @@ create policy post_media_read on public.post_media for select to authenticated
 
 drop policy if exists post_likes_read on public.post_likes;
 create policy post_likes_read on public.post_likes for select to authenticated
-  using (public.post_is_visible(post_id));
+  using (public.post_is_visible(post_id) and not public.posts_blocked_with(profile_id));
 
 drop policy if exists post_comments_read on public.post_comments;
 create policy post_comments_read on public.post_comments for select to authenticated
@@ -426,11 +455,14 @@ create policy post_comments_read on public.post_comments for select to authentic
     or public.has_permission('posts.moderate')
     or (status = 'published' and deleted_at is null
         and public.post_is_visible(post_id)
-        and not public.posts_blocked_between(auth.uid(), author_id)));
+        and not public.posts_blocked_with(author_id)));
 
--- Follower counts and lists are visible to every logged-in user (decided 2026-12-10).
+-- Follower counts and lists are visible to every logged-in user (decided
+-- 2026-12-10), except across a block.
 drop policy if exists follows_read on public.follows;
-create policy follows_read on public.follows for select to authenticated using (true);
+create policy follows_read on public.follows for select to authenticated
+  using (not public.posts_blocked_with(follower_id)
+         and not (target_kind = 'person' and public.posts_blocked_with(target_id)));
 
 drop policy if exists user_blocks_read on public.user_blocks;
 create policy user_blocks_read on public.user_blocks for select to authenticated
@@ -454,6 +486,19 @@ revoke all on public.posts, public.post_media, public.post_likes, public.post_co
               public.follows, public.user_blocks, public.post_reports,
               public.posting_restrictions, public.moderation_terms
   from anon;
+
+-- Moderation detail (why a post was held, live report counts, who moderated
+-- it) never reaches members through a direct table read. The portals read
+-- through the RPCs; these grants only matter to someone calling PostgREST by
+-- hand.
+revoke select on public.posts, public.post_comments from authenticated;
+grant select (id, author_id, author_kind, vendor_id, kind, repost_of, body, embed_url, category_id,
+              status, comments_enabled, like_count, comment_count, repost_count, published_at,
+              edited_at, created_at, updated_at, deleted_at)
+  on public.posts to authenticated;
+grant select (id, post_id, parent_id, author_id, author_kind, vendor_id, body, status,
+              reply_count, created_at, updated_at, deleted_at)
+  on public.post_comments to authenticated;
 
 -- ---------------------------------------------------------------------
 -- SOFT DELETE — same convention as every other table with deleted_at
@@ -489,7 +534,8 @@ create policy postmedia_write on storage.objects for insert to authenticated
 drop policy if exists postmedia_delete on storage.objects;
 create policy postmedia_delete on storage.objects for delete to authenticated
   using (bucket_id = 'post-media'
-         and (coalesce(owner::text, owner_id) = (select auth.uid()::text)
+         and ((coalesce(owner::text, owner_id) = (select auth.uid()::text)
+               and not public._posts_media_in_use(name))
               or public.has_permission('posts.moderate')));
 
 -- Read: the uploader (so a draft can preview before posting), moderators, and

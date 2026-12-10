@@ -24,6 +24,18 @@ returns integer language sql stable security definer set search_path = public as
   select coalesce((public.get_setting(p_key) #>> '{}')::integer, p_default);
 $$;
 
+/**
+ * Likes, follows and reports need a live account: a suspended or deactivated
+ * profile (or a bot signup an admin has switched off) cannot act.
+ */
+create or replace function public._posts_require_active(p_uid uuid)
+returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if p_uid is null or not exists (select 1 from public.profiles where id = p_uid and status = 'active') then
+    raise exception 'unauthorized' using errcode = '42501';
+  end if;
+end;$$;
+
 create or replace function public._posts_is_new_account(p_profile_id uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(
@@ -277,9 +289,12 @@ begin
 end;$$;
 
 create or replace function public._posts_check_post_limit(p_uid uuid)
-returns void language plpgsql stable security definer set search_path = public as $$
+returns void language plpgsql volatile security definer set search_path = public as $$
 declare v_limit integer; v_count integer;
 begin
+  -- Serialise one person's posts, so parallel requests cannot all count
+  -- under the limit before any of them has inserted.
+  perform pg_advisory_xact_lock(hashtext('posts:post-limit:' || p_uid::text));
   v_limit := case when public._posts_is_new_account(p_uid)
                   then public._posts_setting_int('posts_daily_limit_new', 3)
                   else public._posts_setting_int('posts_daily_limit', 20) end;
@@ -456,7 +471,8 @@ begin
       when v_path ~* '\.jpe?g$' then 'image/jpeg' when v_path ~* '\.png$' then 'image/png'
       when v_path ~* '\.webp$' then 'image/webp' when v_path ~* '\.mp4$' then 'video/mp4'
       when v_path ~* '\.webm$' then 'video/webm' end);
-    v_size := coalesce(v_size, nullif(m ->> 'size', '')::bigint, 1);
+    -- The size the storage service recorded, never the browser's claim.
+    if v_size is null then raise exception 'media_still_processing' using errcode = '55000'; end if;
 
     if v_mime in ('image/jpeg', 'image/png', 'image/webp') then
       v_type := 'image';
@@ -489,7 +505,10 @@ begin
   if v_kind = 'sinnapi' then
     v_reasons := '{}';
   else
-    v_reasons := public.post_content_scan(v_body);
+    -- Photo descriptions are read too: a phone number in alt text is still a
+    -- phone number.
+    v_reasons := public.post_content_scan(concat_ws(' ', v_body,
+      (select string_agg(alt_text, ' ') from public.post_media where post_id = v_post_id)));
     if v_has_video then v_reasons := array_append(v_reasons, 'video'); end if;
     if v_embed is not null and not ('link' = any(v_reasons)) then v_reasons := array_append(v_reasons, 'link'); end if;
     if public._posts_is_new_account(v_uid) then v_reasons := array_append(v_reasons, 'new_account'); end if;
@@ -656,6 +675,7 @@ begin
   if found then
     v_liked := false;
   else
+    perform public._posts_require_active(v_uid);
     perform public._posts_require_live(p_post_id);
     insert into public.post_likes (post_id, profile_id) values (p_post_id, v_uid)
     on conflict do nothing;
@@ -712,6 +732,7 @@ begin
     v_limit := case when public._posts_is_new_account(v_uid)
                     then public._posts_setting_int('post_comments_daily_limit_new', 20)
                     else public._posts_setting_int('post_comments_daily_limit', 200) end;
+    perform pg_advisory_xact_lock(hashtext('posts:comment-limit:' || v_uid::text));
     select count(*) into v_count from public.post_comments
      where author_id = v_uid and created_at > now() - interval '24 hours';
     if v_count >= v_limit then raise exception 'comment_limit_reached' using errcode = '53400'; end if;
@@ -901,6 +922,7 @@ declare
   v_owner uuid;
 begin
   if v_uid is null then raise exception 'unauthorized' using errcode = '42501'; end if;
+  perform public._posts_require_active(v_uid);
   v_owner := public._posts_target_owner(p_kind, p_id);
   if p_kind = 'person' and v_owner = v_uid then
     raise exception 'cannot_follow_self' using errcode = '22023';
@@ -1014,6 +1036,9 @@ returns setof jsonb language plpgsql stable security definer set search_path = p
 declare v_uid uuid := auth.uid();
 begin
   if v_uid is null then raise exception 'unauthorized' using errcode = '42501'; end if;
+  if public.posts_blocked_between(v_uid, p_profile_id) then
+    raise exception 'author_not_found' using errcode = 'P0002';
+  end if;
   return query
   select jsonb_build_object(
            'author', case f.target_kind
@@ -1026,6 +1051,7 @@ begin
     from public.follows f
    where f.follower_id = p_profile_id
      and (p_before_at is null or f.created_at < p_before_at)
+     and not (f.target_kind = 'person' and public.posts_blocked_between(v_uid, f.target_id))
      and case f.target_kind
            when 'person' then exists (select 1 from public.profiles pr where pr.id = f.target_id and pr.status = 'active')
            else exists (select 1 from public.vendors v where v.id = f.target_id and v.deleted_at is null and v.status = 'active') end
@@ -1161,6 +1187,9 @@ revoke execute on function
   public._post_comment_json(uuid, uuid),
   public._posts_require_live(uuid),
   public._posts_check_post_limit(uuid),
+  public._posts_require_active(uuid),
+  public.posts_blocked_between(uuid, uuid),
+  public.posts_author_in_good_standing(uuid, post_author_kind, uuid),
   public._posts_target_owner(text, uuid),
   public.post_content_scan(text),
   public.tg_post_likes_count(),
@@ -1169,8 +1198,6 @@ revoke execute on function
 from public, anon, authenticated;
 
 revoke execute on function
-  public.posts_blocked_between(uuid, uuid),
-  public.posts_author_in_good_standing(uuid, post_author_kind, uuid),
   public.post_is_visible(uuid),
   public.create_post(text, text, jsonb, text, uuid, uuid),
   public.toggle_repost(uuid, text),
@@ -1197,8 +1224,6 @@ revoke execute on function
 from public, anon;
 
 grant execute on function
-  public.posts_blocked_between(uuid, uuid),
-  public.posts_author_in_good_standing(uuid, post_author_kind, uuid),
   public.post_is_visible(uuid),
   public.create_post(text, text, jsonb, text, uuid, uuid),
   public.toggle_repost(uuid, text),

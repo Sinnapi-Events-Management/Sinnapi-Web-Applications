@@ -25,6 +25,7 @@ export const POST_ERRORS: Record<string, string> = {
   video_too_long: 'The video is too long. Videos can be up to 90 seconds.',
   media_type_not_allowed: 'Only JPG, PNG and WebP photos and MP4 or WebM videos can be posted.',
   media_not_uploaded: 'A photo or video did not finish uploading. Remove it and add it again.',
+  media_still_processing: 'A photo or video is still being saved. Wait a moment, then post again.',
   media_path_not_yours: 'A photo or video did not finish uploading. Remove it and add it again.',
   embed_not_allowed: 'Only YouTube and Vimeo videos can be added as a link.',
   post_not_found: 'This post is no longer available.',
