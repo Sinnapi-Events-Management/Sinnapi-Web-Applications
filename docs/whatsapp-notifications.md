@@ -98,7 +98,7 @@ Mark each one done here as it lands.
   - [ ] when the CEO's real account is ready: run `submit` again with the real
         account's values (templates are approved per account)
 - [x] **5. Webhook**: edge function `whatsapp-webhook` (public, `verify_jwt =
-  false` in `config.toml`) plus migration `20261103000004`
+false` in `config.toml`) plus migration `20261103000004`
   - [x] GET handshake (`hub.verify_token` = `WHATSAPP_WEBHOOK_VERIFY_TOKEN`)
   - [x] POST signature check (`X-Hub-Signature-256` with `WHATSAPP_APP_SECRET`);
         a missing secret rejects every request
@@ -170,9 +170,10 @@ followers are in-app only, and posts never send email.
   instead of inserting, so no second WhatsApp goes out until it is read.
 - Seeded **switched off** by `20261210000006_posts_whatsapp_templates.sql`
   (generated with `templates.ts sql post.`).
-- To do: `templates.ts submit` against **both** Meta accounts (test and the
-  real Sinnapi account), then switch them on **in develop only** until the
-  feature ships to production.
+- Submitted 2026-12-10 with `templates.ts submit post.` to **both** Meta
+  accounts (test and the real Sinnapi account); all PENDING at the time.
+- To do: once `status` shows APPROVED, switch them on **in develop only**
+  until the feature ships to production.
 
 | Name                            | What it is                                                                                                           |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
