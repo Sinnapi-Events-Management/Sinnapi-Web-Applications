@@ -33,6 +33,7 @@ import ChatIcon from '@mui/icons-material/Chat';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import ContactMailIcon from '@mui/icons-material/ContactMail';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import type { PortalNavItem, PortalNavSection } from '@sinnapi/ui/router';
 
 export const APP = { name: 'Sinnapi', tagline: 'Admin' };
@@ -131,6 +132,14 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Content & Moderation',
     items: [
+      // The badge counts what is waiting: held and hidden posts and comments.
+      {
+        label: 'Posts',
+        to: '/posts',
+        icon: DynamicFeedIcon,
+        perm: 'posts.moderate',
+        badgeKey: 'posts',
+      },
       { label: 'Reviews', to: '/reviews-moderation', icon: StarIcon, perm: 'moderation.manage' },
       // { label: 'Messaging', to: '/messaging', icon: ForumIcon, perm: 'moderation.manage' },
       // {

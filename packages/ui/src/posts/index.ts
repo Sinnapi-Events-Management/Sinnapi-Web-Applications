@@ -15,6 +15,7 @@ export * from './molecules/PostMediaGrid';
 export * from './molecules/PostActionBar';
 export * from './molecules/QuotedPost';
 export * from './molecules/FeedSafetyTip';
+export * from './molecules/PostPreview';
 export * from './organisms/PostCard';
 export * from './organisms/PostFeed';
 export * from './organisms/PostComposerDialog';
