@@ -226,7 +226,9 @@ begin
     assert false, '9: blocked cannot like';
   exception when others then assert sqlerrm = 'post_not_found', '9: got ' || sqlerrm; end;
   perform set_config('request.jwt.claim.sub', v_amina::text, true);
-  perform public.unblock_profile(v_brian);
+  perform public.unblock_author('vendor', v_vendor);   -- by the business id, lands on brian
+  select count(*) into v_n from public.user_blocks where blocker_id = v_amina;
+  assert v_n = 0, '9: unblock by business id';
 
   -- ================================================================
   -- 10. Posting restriction and daily limit.

@@ -21,6 +21,7 @@
     "./media": "./src/media/index.ts",
     "./offers": "./src/offers/index.ts",
     "./reviews": "./src/reviews/index.ts",
+    "./posts": "./src/posts/index.ts",
     "./profile": "./src/profile/index.ts",
     "./router": "./src/router/index.ts",
     "./analytics": "./src/analytics/index.ts",
@@ -48,6 +49,7 @@
     "@marsidev/react-turnstile": "^1.5.4",
     "@mui/icons-material": "^5.16.7",
     "@mui/material": "^5.16.7",
+    "@tanstack/react-query": "^5.56.2",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
     "react": "^18.3.1",
@@ -91,6 +93,7 @@
   "devDependencies": {
     "@hookform/resolvers": "^3.9.0",
     "@marsidev/react-turnstile": "^1.5.4",
+    "@tanstack/react-query": "^5.56.2",
     "@types/react": "^18.3.8",
     "@types/react-dom": "^18.3.0",
     "jspdf": "^4.2.1",

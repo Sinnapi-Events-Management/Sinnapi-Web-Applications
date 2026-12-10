@@ -1064,6 +1064,24 @@ returns void language sql volatile security definer set search_path = public as 
   delete from public.user_blocks where blocker_id = auth.uid() and blocked_id = p_profile_id;
 $$;
 
+-- Unblock from an author page, where only the person/business id is known.
+-- Resolves the owner without the "active" check, so a suspended business can
+-- still be unblocked.
+create or replace function public.unblock_author(p_kind text, p_id uuid)
+returns void language plpgsql volatile security definer set search_path = public as $$
+declare v_owner uuid;
+begin
+  if auth.uid() is null then raise exception 'unauthorized' using errcode = '42501'; end if;
+  if p_kind = 'person' then
+    v_owner := p_id;
+  elsif p_kind = 'vendor' then
+    select owner_id into v_owner from public.vendors where id = p_id;
+  else
+    raise exception 'invalid_identity' using errcode = '22023';
+  end if;
+  delete from public.user_blocks where blocker_id = auth.uid() and blocked_id = v_owner;
+end;$$;
+
 create or replace function public.list_my_blocks()
 returns setof jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('profile_id', pr.id, 'name', pr.full_name, 'avatar_url', pr.avatar_url,
@@ -1173,6 +1191,7 @@ revoke execute on function
   public.list_following(uuid, timestamptz, integer),
   public.block_author(text, uuid),
   public.unblock_profile(uuid),
+  public.unblock_author(text, uuid),
   public.list_my_blocks(),
   public.my_posting_status()
 from public, anon;
@@ -1200,6 +1219,7 @@ grant execute on function
   public.list_following(uuid, timestamptz, integer),
   public.block_author(text, uuid),
   public.unblock_profile(uuid),
+  public.unblock_author(text, uuid),
   public.list_my_blocks(),
   public.my_posting_status()
 to authenticated;
