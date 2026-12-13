@@ -23,6 +23,23 @@ export type VendorCardModel = {
   avg_rating: number;
   review_count: number;
   is_featured: boolean;
+  /**
+   * The paid plan's key (`'professional'`, `'elite'`, …) while the vendor holds
+   * an active, unexpired paid subscription; null/absent otherwise. Only the
+   * search and featured RPCs fill it, so plain table reads leave it undefined.
+   */
+  partner_plan?: string | null;
+  /** The plan's `sort_order`: higher plans rank first. Null when not a partner. */
+  partner_tier?: number | null;
+};
+
+/** A paid partner's seal + trust-strip facts, from `get_vendor_partner_public`. */
+export type VendorPartnerModel = {
+  plan_key: string;
+  plan_name: string;
+  tier: number;
+  /** When Sinnapi approved the vendor (`vendors.created_at`). */
+  member_since: string;
 };
 
 /**

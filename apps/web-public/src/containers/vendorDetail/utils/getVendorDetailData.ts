@@ -8,6 +8,7 @@ import {
   getVendorPackages,
   getVendorPackageOffers,
   getVendorOffers,
+  getVendorPartner,
 } from '@/lib/queries';
 import { MOCK_VENDORS } from '@/containers/vendors/data/mockVendors';
 import { findMockVendorDetail, mockVendorMedia, mockVendorReviews } from '../data/mockVendorDetail';
@@ -39,16 +40,17 @@ export async function getAllVendorSlugsData() {
 export async function getVendorDetailData(slug: string) {
   const liveVendor = await getVendorBySlug(slug);
   if (liveVendor) {
-    // All six in parallel. They are independent reads and this runs inside the
+    // All seven in parallel. They are independent reads and this runs inside the
     // visitor's time-to-first-byte — the two offer reads were added here rather
     // than inside the packages section for exactly that reason.
-    const [media, reviews, pool, packages, packageOffers, offers] = await Promise.all([
+    const [media, reviews, pool, packages, packageOffers, offers, partner] = await Promise.all([
       getVendorMedia(liveVendor.id),
       getVendorReviews(liveVendor.id),
       getVendors(),
       getVendorPackages(liveVendor.id),
       getVendorPackageOffers(liveVendor.id),
       getVendorOffers(liveVendor.id),
+      getVendorPartner(liveVendor.id),
     ]);
     return {
       vendor: liveVendor,
@@ -57,6 +59,7 @@ export async function getVendorDetailData(slug: string) {
       packages,
       packageOffers,
       offers,
+      partner,
       related: pickRelatedVendors(pool, liveVendor),
     };
   }
@@ -76,6 +79,7 @@ export async function getVendorDetailData(slug: string) {
     packages: [],
     packageOffers: [],
     offers: [],
+    partner: null,
     related: pickRelatedVendors(MOCK_VENDORS, mockVendor),
   };
 }

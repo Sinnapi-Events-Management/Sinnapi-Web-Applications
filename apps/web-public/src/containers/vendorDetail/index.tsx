@@ -15,6 +15,7 @@ import VendorDetailReviews from './organisms/vendorDetailReviews';
 import VendorDetailSidebar from './organisms/vendorDetailSidebar';
 import VendorDetailCtaBar from './organisms/vendorDetailCtaBar';
 import RelatedVendors from './organisms/relatedVendors';
+import PartnerTrustStrip from './organisms/partnerTrustStrip';
 import MarketplaceCta from '@/components/organisms/marketplaceCta';
 import { getVendorDetailData } from './utils/getVendorDetailData';
 
@@ -54,7 +55,7 @@ import { getVendorDetailData } from './utils/getVendorDetailData';
  * on screen twice.
  */
 export default async function VendorDetailContainer({ params }: { params: { slug: string } }) {
-  const { vendor, media, reviews, packages, packageOffers, offers, related } =
+  const { vendor, media, reviews, packages, packageOffers, offers, partner, related } =
     await getVendorDetailData(params.slug);
 
   /**
@@ -117,6 +118,12 @@ export default async function VendorDetailContainer({ params }: { params: { slug
       </Container>
 
       <Container sx={{ pb: { xs: 4, md: 6 } }}>
+        {/* Paid partners only: the seal plus the checkable facts behind it,
+            first thing under the name. */}
+        {partner && (
+          <PartnerTrustStrip partner={partner} yearsInOperation={vendor.years_in_operation} />
+        )}
+
         {/* Above the tabs, not inside one. An offer is not a section of a
             profile — it is a fact about every price on it — and a visitor who
             never opens a tab would read the list prices as the prices.

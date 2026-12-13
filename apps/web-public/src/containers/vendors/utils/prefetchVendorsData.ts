@@ -58,8 +58,8 @@ export async function prefetchVendorsData(params: VendorsSearchParams) {
 
   return {
     queryClient,
-    // Shuffled per rotation window so every paying vendor rotates through the
-    // prominent leading positions instead of the same best-rated few.
+    // Paid partners lead (highest plan first); each tier, and the hand-picked
+    // vendors after them, rotate per 15-minute window.
     featured: shuffleFeatured(featured),
   };
 }
