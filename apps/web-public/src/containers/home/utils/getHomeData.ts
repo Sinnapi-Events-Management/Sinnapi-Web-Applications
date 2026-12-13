@@ -1,5 +1,9 @@
-import { getEventTypes, listFeaturedVendors, listPublicEvents } from '@/lib/queries';
-import { getRankedCategories } from '@/lib/categories';
+import {
+  getEventTypes,
+  getServiceCategoryOptions,
+  listFeaturedVendors,
+  listPublicEvents,
+} from '@/lib/queries';
 import { shuffleFeatured } from '@/containers/vendors/utils/shuffleFeatured';
 
 /**
@@ -31,7 +35,8 @@ export async function getHomeData() {
   const [featured, events, categories, eventTypes] = await Promise.all([
     listFeaturedVendors(FEATURED_LIMIT),
     listPublicEvents(EVENTS_LIMIT),
-    getRankedCategories(),
+    // A–Z by name (2026-12-13), like every other category list.
+    getServiceCategoryOptions(),
     // Ribbon copy only; an outage just hides the ribbon.
     getEventTypes().catch(() => []),
   ]);

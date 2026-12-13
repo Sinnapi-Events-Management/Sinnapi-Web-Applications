@@ -1822,7 +1822,7 @@ export function useServiceCategoriesAdmin(params: PageParams) {
       if (f.is_active) q = q.eq('is_active', f.is_active);
       if (f.parent_id) q = q.eq('parent_id', f.parent_id);
       if (f.search) q = q.or(refSearchClause(f.search));
-      return paginate<ServiceCategoryModel>(q, params, { field: 'sort_order', ascending: true });
+      return paginate<ServiceCategoryModel>(q, params, { field: 'name', ascending: true });
     }),
   );
 }
@@ -2741,7 +2741,13 @@ export function useAdminVendorPackageOffers(vendorId?: string) {
 
 /** The tab an operator is filtering the offers console by. */
 export type OfferStatusFilter =
-  'all' | 'live' | 'scheduled' | 'paused' | 'suspended' | 'ended' | 'exhausted';
+  | 'all'
+  | 'live'
+  | 'scheduled'
+  | 'paused'
+  | 'suspended'
+  | 'ended'
+  | 'exhausted';
 
 export type AdminOfferParams = PageParams & {
   search?: string;

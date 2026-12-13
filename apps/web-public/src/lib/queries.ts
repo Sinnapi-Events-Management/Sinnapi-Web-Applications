@@ -320,9 +320,10 @@ export async function getServiceCategoryOptions(): Promise<CategoryOption[]> {
   const { data } = await supa
     .from('service_categories')
     .select('id,key,name')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true });
-  return (data ?? []) as CategoryOption[];
+    .eq('is_active', true);
+  // A–Z by name everywhere (2026-12-13), with the same collator as
+  // `getServiceCategories` so the order doesn't depend on DB collation.
+  return ((data ?? []) as CategoryOption[]).sort((a, b) => byName.compare(a.name, b.name));
 }
 
 /**

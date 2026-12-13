@@ -763,7 +763,7 @@ export function useServiceCategories() {
         .from('service_categories')
         .select('id,name')
         .eq('is_active', true)
-        .order('sort_order', { ascending: true })
+        // A–Z by name everywhere (2026-12-13), not the admin's sort_order.
         .order('name', { ascending: true });
       if (error) throw error;
       return (data ?? []) as ServiceCategoryModel[];
