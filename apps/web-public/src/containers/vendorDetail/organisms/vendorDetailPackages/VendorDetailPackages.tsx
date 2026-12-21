@@ -125,7 +125,7 @@ export default function VendorDetailPackages({
             // Full width until `xl`: a package carries an itemised table, two
             // scope lists and a tier row, and this sits in a column that is
             // already only 7/12 of the page on desktop.
-            <Grid item xs={12} xl={6} key={pkg.id}>
+            <Grid item xs={12} xl={6} key={pkg.id} sx={{ display: 'flex' }}>
               <PackageShowcase
                 pkg={pkg}
                 // Package-level (tier null): this page has no tier state of its

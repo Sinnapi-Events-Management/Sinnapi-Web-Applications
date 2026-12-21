@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Alert, Box, DataTable, Pagination, SearchField, Stack } from '@sinnapi/ui';
+import { Alert, Box, CopyableCode, DataTable, Pagination, SearchField, Stack } from '@sinnapi/ui';
 import { EmptyState } from '@sinnapi/ui/router';
 import {
   DocumentListCard,
@@ -59,6 +59,7 @@ export default function ReceiptsPanel({ vendorId }: { vendorId: string }) {
               meta={[r.description, formatDocumentDate(r.payment_date)].filter(Boolean).join(' · ')}
               chip={<DocumentStatusChip kind="receipt" status={r.status} />}
               onClick={() => list.open(r.id)}
+              extra={<CopyableCode value={r.document_no} label="receipt number" />}
             />
           ))}
           {pages > 1 && (

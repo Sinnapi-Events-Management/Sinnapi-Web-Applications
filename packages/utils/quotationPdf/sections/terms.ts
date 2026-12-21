@@ -11,7 +11,7 @@ import type { QuotationPdfDocument } from '../document';
  * produces an empty list and no section, rather than a heading over nothing.
  *
  * The rate is stored as a percentage (50 = 50%, as `send_quotation` checks it
- * against `advance_rate_max`), and the money is spelled out beside it: "40% (USh 720,000)" is a term someone can
+ * against `advance_rate_max`), and the money is spelled out beside it: "40% (UGX 720,000)" is a term someone can
  * check against their bank statement, where "40%" is arithmetic they have to do
  * themselves.
  */

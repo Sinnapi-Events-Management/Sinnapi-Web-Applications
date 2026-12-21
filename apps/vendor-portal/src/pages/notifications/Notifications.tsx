@@ -1,9 +1,10 @@
-import { Button, PageTitle, Snackbar, Alert } from '@sinnapi/ui';
+import { Button, PageTitle, Snackbar, Alert, Stack } from '@sinnapi/ui';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import {
   NotificationTabs,
   NotificationsWorkspace,
   NotificationDetailPane,
+  NotificationSettingsMenu,
   buildNotificationTabs,
 } from '@sinnapi/ui/notifications';
 import { useNotifications } from './hooks/useNotifications';
@@ -20,16 +21,21 @@ export default function Notifications() {
         title="Notifications"
         subtitle="Alerts about your bookings, quotes, payments and Sinnapi support."
         action={
-          counts.unread > 0 ? (
-            <Button
-              onClick={actions.markAll}
-              disabled={actions.markingAll}
-              startIcon={<DoneAllIcon />}
-              variant="outlined"
-            >
-              {actions.markingAll ? 'Marking…' : 'Mark all read'}
-            </Button>
-          ) : undefined
+          // The gear holds desktop alerts + sound (2026-12-20); it renders
+          // nothing on phones or where the browser supports neither.
+          <Stack direction="row" spacing={1} alignItems="center">
+            {counts.unread > 0 && (
+              <Button
+                onClick={actions.markAll}
+                disabled={actions.markingAll}
+                startIcon={<DoneAllIcon />}
+                variant="outlined"
+              >
+                {actions.markingAll ? 'Marking…' : 'Mark all read'}
+              </Button>
+            )}
+            <NotificationSettingsMenu alerts={page.alerts} chime={page.chime} />
+          </Stack>
         }
       />
 

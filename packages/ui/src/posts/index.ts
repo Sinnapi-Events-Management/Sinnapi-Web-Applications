@@ -25,6 +25,8 @@ export * from './organisms/CommentsSection';
 export * from './organisms/ReportDialog';
 export * from './organisms/ShareDialog';
 export * from './organisms/AuthorHeader';
+export * from './organisms/AuthorPosts';
+export * from './organisms/ProfileBanner';
 export * from './organisms/FollowList';
 export * from './organisms/BlockedAccountsSection';
 export * from './organisms/SuggestedBusinesses';

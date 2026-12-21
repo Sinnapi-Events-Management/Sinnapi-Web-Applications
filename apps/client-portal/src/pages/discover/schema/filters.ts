@@ -84,3 +84,23 @@ export const FACET_LABELS: Record<FacetKey, string> = {
   price: 'Price',
   rating: 'Rating',
 };
+
+/**
+ * URL flag for "Saved only" (`?saved=1`). A switch, not a facet band: it has
+ * no options, so it lives beside FACET_KEYS rather than inside it — but it
+ * narrows the grid, so it counts as an active filter.
+ */
+export const SAVED_PARAM = 'saved';
+
+/** How many locations the sidebar lists before "Show all". */
+export const LOCATION_PREVIEW_COUNT = 6;
+
+/**
+ * Where the filter sidebar appears. Below it the same panel lives in a drawer
+ * behind a Filters button: under `lg` the shell's 264px nav leaves too little
+ * room for a sidebar and a grid of useful cards side by side.
+ */
+export const SIDEBAR_BREAKPOINT = 'lg' as const;
+
+/** How many featured/partner vendors the rail above the grid holds. */
+export const FEATURED_RAIL_LIMIT = 12;

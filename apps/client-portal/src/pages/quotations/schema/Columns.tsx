@@ -1,4 +1,4 @@
-import { Typography, type DataTableColumn, StatusChip } from '@sinnapi/ui';
+import { type DataTableColumn, StatusChip, CopyableCode } from '@sinnapi/ui';
 import { formatDate, formatMoney } from '@/lib/config';
 import { one } from '@/lib/rel';
 import type {
@@ -27,7 +27,7 @@ export function quotationColumns(input: {
       field: 'reference_no',
       headerName: 'Reference',
       sortable: true,
-      render: (q) => <Typography variant="body2">{q.reference_no ?? '—'}</Typography>,
+      render: (q) => <CopyableCode value={q.reference_no} label="quote code" />,
     },
     {
       field: 'vendor',

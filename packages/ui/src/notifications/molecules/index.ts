@@ -10,3 +10,4 @@ export * from './NotificationTabs';
 export * from './NotificationStatTile';
 export * from './DesktopAlertsToggle';
 export * from './NotificationChimeToggle';
+export * from './NotificationSettingsMenu';

@@ -53,7 +53,9 @@ export default function VendorPackagesSection({ vendorId, vendorName }: Props) {
               // scope lists and a tier row, and half a tablet is not enough for
               // any of them. The tab panel is now full-page width on desktop
               // rather than two thirds of it, so the pair fits where it didn't.
-              <Grid item xs={12} lg={6} key={pkg.id}>
+              // `display: flex` lets the card stretch to the row's tallest, so
+              // two packages side by side share a height and their buttons align.
+              <Grid item xs={12} lg={6} key={pkg.id} sx={{ display: 'flex' }}>
                 <PackageShowcase
                   pkg={pkg}
                   defaultTierId={state.selectedTierId(pkg)}

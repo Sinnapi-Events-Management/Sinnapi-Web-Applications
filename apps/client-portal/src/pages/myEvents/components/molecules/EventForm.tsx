@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Alert, Box, Button, Divider, Stack } from '@sinnapi/ui';
 import type { EventFormValues } from '../../schema';
 import { useEventForm } from '../../hooks/useEventForm';
@@ -13,6 +14,10 @@ type Props = {
   submittingLabel: string;
   /** Gate the submit button on a dirty form (an edit form would want this). */
   requireDirty?: boolean;
+  /** Edit mode: keep an existing past date valid. */
+  allowPastDate?: boolean;
+  /** Rendered above the fields, inside the scroll area (the edit drawer's cover). */
+  before?: ReactNode;
   onCancel: () => void;
   onSave: (values: EventFormValues) => Promise<boolean>;
 };
@@ -29,6 +34,8 @@ export default function EventForm({
   submitLabel,
   submittingLabel,
   requireDirty = false,
+  allowPastDate = false,
+  before,
   onCancel,
   onSave,
 }: Props) {
@@ -44,7 +51,8 @@ export default function EventForm({
       noValidate
       sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
     >
-      <Box sx={{ flex: 1, overflowY: 'auto', px: 3, py: 2.5 }}>
+      <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2, sm: 3 }, py: 2.5 }}>
+        {before && <Box sx={{ mb: 3 }}>{before}</Box>}
         {eventTypes.error && (
           <Alert severity="warning" sx={{ mb: 2.5 }}>
             We couldn’t load the event types just now. You can still post your event and add the
@@ -55,11 +63,17 @@ export default function EventForm({
           control={control}
           eventTypeOptions={eventTypes.options}
           eventTypesLoading={eventTypes.isLoading}
+          allowPastDate={allowPastDate}
         />
       </Box>
 
       <Divider />
-      <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ px: 3, py: 2 }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        justifyContent="flex-end"
+        sx={{ px: { xs: 2, sm: 3 }, py: 2, pb: 'max(16px, env(safe-area-inset-bottom))' }}
+      >
         <Button onClick={onCancel} disabled={busy}>
           Cancel
         </Button>

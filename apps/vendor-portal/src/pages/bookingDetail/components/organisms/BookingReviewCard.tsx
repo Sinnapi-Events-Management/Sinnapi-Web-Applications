@@ -46,7 +46,8 @@ const WITHHELD: Record<string, string> = {
  * Reviews page uses, so there is one reply form in the portal.
  */
 export default function BookingReviewCard({ bookingId, clientName }: Props) {
-  const { review, hasReview, reply, needsReply, withheldStatus } = useClientReview(bookingId);
+  const { review, hasReview, reply, replyAt, needsReply, withheldStatus } =
+    useClientReview(bookingId);
 
   // No review, still loading, or a failed secondary read: nothing is shown. The
   // booking itself is the page, and this is context on it.
@@ -104,7 +105,13 @@ export default function BookingReviewCard({ bookingId, clientName }: Props) {
           </Typography>
         )}
 
-        <ReviewResponse reviewId={review.id} existing={reply ?? undefined} />
+        <ReviewResponse
+          reviewId={review.id}
+          existing={reply ?? undefined}
+          repliedAt={replyAt}
+          rating={review.rating}
+          clientName={clientName}
+        />
       </Stack>
     </SectionCard>
   );

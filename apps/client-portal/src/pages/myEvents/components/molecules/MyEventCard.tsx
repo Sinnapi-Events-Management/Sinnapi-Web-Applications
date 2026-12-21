@@ -1,94 +1,159 @@
-import { Card, CardContent, Chip, Divider, Stack, StatusChip, Typography } from '@sinnapi/ui';
+import {
+  Box,
+  Card,
+  Divider,
+  Stack,
+  Tooltip,
+  Typography,
+  isPaymentRail,
+  paymentRailSpec,
+} from '@sinnapi/ui';
 import { AppLink } from '@sinnapi/ui/router';
-import { formatDate } from '@/lib/config';
+import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
+import { marketplaceCardSx, stretchedLinkSx } from '@/components/marketplace/schema/cardSx';
 import type { MyEventBudgetModel, MyEventModel } from '@/lib/types';
+import type { EventCardActions } from '../../hooks/useMyEvents';
+import { countdown, isClosedStatus } from '../../schema';
+import EventDateTile from '../atoms/EventDateTile';
+import EventStatusBadge from '../atoms/EventStatusBadge';
+import EventCountdown from '../atoms/EventCountdown';
+import EventTermsTag from '../atoms/EventTermsTag';
+import EventPlanningProgress from '../atoms/EventPlanningProgress';
+import EventCover from './EventCover';
+import EventCardMenu from './EventCardMenu';
+import EventCoverQuickAdd from './EventCoverQuickAdd';
 import EventBudgetRow from './EventBudgetRow';
-import EventPaymentTermsRow from './EventPaymentTermsRow';
 
 type Props = {
   event: MyEventModel;
   budget: MyEventBudgetModel | undefined;
   budgetLoading?: boolean;
+  /** `YYYY-MM-DD`, from the page, so every card counts down from the same day. */
+  today: string;
+  actions: EventCardActions;
 };
 
-/** One posted event, as a card in the events grid. */
-export default function MyEventCard({ event, budget, budgetLoading }: Props) {
+/**
+ * One posted event, read top to bottom in the order a client asks about it:
+ * when is it (date tile, countdown), what is it (title, occasion, place), can
+ * I still afford things (budget), and how far along am I (lines booked,
+ * vendors, payment terms).
+ *
+ * A "stretched link": the title is the card's one anchor and its ::after
+ * covers the card, so the whole surface opens the planner while the menu and
+ * "Add cover" (lifted above it in the cover's corners) stay their own
+ * buttons. Wrapping the card in a link would nest buttons inside it, which is
+ * invalid HTML and swallows their clicks.
+ */
+export default function MyEventCard({ event, budget, budgetLoading, today, actions }: Props) {
+  const closed = isClosedStatus(event.status);
+  const occasion = event.event_type?.name ?? null;
+  const rail = isPaymentRail(event.payment_type) ? event.payment_type : null;
+
   return (
-    <Card
-      variant="outlined"
-      // `position: relative` is what the stretched title link below anchors to.
-      sx={{
-        height: '100%',
-        position: 'relative',
-        transition: (t) => t.transitions.create(['border-color', 'box-shadow']),
-        '&:hover': { borderColor: 'secondary.main', boxShadow: 2 },
-        // The card is a link target, so it has to show focus. The ring is drawn
-        // on the card rather than the anchor because the anchor is only the
-        // title text — focusing it should light up the thing that will open.
-        '&:focus-within': {
-          borderColor: 'secondary.main',
-          outline: '2px solid',
-          outlineColor: 'secondary.main',
-          outlineOffset: 2,
-        },
-      }}
-    >
-      <CardContent>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-          {/* Placeholder span keeps the status chip right-aligned when an event
-              has no type to show. */}
-          {/* The managed type carries its own display name, so there is nothing
-              left to titleize — the chip reads exactly what the admin named it. */}
-          {event.event_type ? <Chip size="small" label={event.event_type.name} /> : <span />}
-          <StatusChip status={event.status} />
-        </Stack>
+    <Card variant="outlined" component="article" sx={marketplaceCardSx}>
+      <EventCover
+        coverUrl={event.cover_image_url}
+        occasion={event.event_type?.key ?? occasion}
+        muted={closed}
+        topLeft={<EventDateTile date={event.event_date} />}
+        topRight={
+          <>
+            <EventStatusBadge status={event.status} />
+            <EventCardMenu event={event} actions={actions} />
+          </>
+        }
+        bottomRight={
+          !event.cover_image_url && !closed ? <EventCoverQuickAdd event={event} /> : undefined
+        }
+      />
 
-        {/*
-          A "stretched link": the anchor is the title, and its ::after covers the
-          whole card so the entire surface is the click target.
-
-          The alternative — wrapping the card in `CardActionArea` — cannot be
-          used here, because the payment-terms row below contains a button, and a
-          button inside a link is invalid HTML that assistive technology reports
-          inconsistently and that swallows the inner control's activation. This
-          way there is exactly ONE link in the accessibility tree, it is named by
-          the event's own title rather than by the whole card's text, and any
-          control that needs to stay independently clickable simply lifts itself
-          above the overlay.
-        */}
-        <Typography variant="h6" sx={{ lineHeight: 1.3 }}>
-          <AppLink
-            to={`/my-events/${event.id}`}
-            color="text.primary"
-            sx={{
-              '&::after': {
-                content: '""',
-                position: 'absolute',
-                inset: 0,
-                borderRadius: 'inherit',
-              },
-            }}
+      <Stack spacing={1.75} sx={{ p: { xs: 2, sm: 2.25 }, flex: 1 }}>
+        <Box sx={{ minWidth: 0 }}>
+          {occasion && (
+            <Typography
+              variant="overline"
+              color="text.secondary"
+              sx={{ display: 'block', lineHeight: 1.6, letterSpacing: 0.8, fontWeight: 700 }}
+              noWrap
+            >
+              {occasion}
+            </Typography>
+          )}
+          <Typography
+            variant="h6"
+            component="h3"
+            sx={{ lineHeight: 1.25, fontWeight: 700, display: 'flex' }}
           >
-            {event.title}
-          </AppLink>
-        </Typography>
+            <AppLink
+              to={`/my-events/${event.id}`}
+              color="text.primary"
+              className="dv-card-link"
+              sx={stretchedLinkSx}
+              title={event.title}
+            >
+              {event.title}
+            </AppLink>
+          </Typography>
 
-        <Typography variant="body2" color="text.secondary">
-          {formatDate(event.event_date)} · {event.location ?? '—'}
-        </Typography>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            useFlexGap
+            flexWrap="wrap"
+            sx={{ mt: 0.75, rowGap: 0.5 }}
+          >
+            <EventCountdown countdown={countdown(event.event_date, today)} />
+            <Box
+              component="span"
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.5,
+                minWidth: 0,
+                color: 'text.secondary',
+                fontSize: '0.8125rem',
+              }}
+            >
+              <PlaceOutlined sx={{ fontSize: 16, flexShrink: 0 }} />
+              <Box
+                component="span"
+                sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+              >
+                {event.location || 'Location to be decided'}
+              </Box>
+            </Box>
+          </Stack>
+        </Box>
 
-        {/* The budget is the reason this card exists as more than a label: it is
-            the figure a client is scanning the grid to check. */}
-        <Divider sx={{ my: 1.5 }} />
         <EventBudgetRow budget={budget} loading={budgetLoading} />
 
-        {/* Above the stretched link's overlay, so the terms dialog still opens
-            instead of navigating to the event. */}
-        <Divider sx={{ my: 1.5 }} />
-        <Stack sx={{ position: 'relative', zIndex: 1 }}>
-          <EventPaymentTermsRow event={event} />
-        </Stack>
-      </CardContent>
+        <Box sx={{ mt: 'auto !important' }}>
+          <Divider sx={{ mb: 1.5 }} />
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            spacing={1}
+            sx={{ minWidth: 0 }}
+          >
+            <EventPlanningProgress budget={budget} loading={budgetLoading} />
+            {/* Above the stretched link so the tooltip can be hovered. */}
+            <Box sx={{ position: 'relative', zIndex: 2, flexShrink: 0 }}>
+              <Tooltip
+                title={
+                  rail
+                    ? paymentRailSpec(rail).tagline
+                    : 'Set terms once from the ••• menu and every booking here will use them'
+                }
+              >
+                <EventTermsTag paymentType={event.payment_type} quiet />
+              </Tooltip>
+            </Box>
+          </Stack>
+        </Box>
+      </Stack>
     </Card>
   );
 }

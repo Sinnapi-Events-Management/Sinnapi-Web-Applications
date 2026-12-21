@@ -19,6 +19,8 @@ export const PAPER = {
   body: '#3A3242',
   rule: '#DBD6E2',
   hairline: '#E8E4EC',
+  /** The line-items header band: a tint, so the head reads as a head without a heavy rule. */
+  tableHead: '#F5F3F7',
   /** Sinnapi gold — the top line only. Never text: it fails contrast on white. */
   accent: light.secondary.main,
   /** The balance-due and amount-received band. */

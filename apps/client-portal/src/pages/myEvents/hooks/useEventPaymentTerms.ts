@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { usePaymentTermsPreview } from '@/hooks/queries';
 import type { MyEventModel } from '@/lib/types';
 import { useEventBudgetForm } from './useEventBudgetForm';
+import { invalidateEventCaches } from './eventCaches';
 
 /** The most a note about payment terms may run to. Matches the RPC's guard. */
 const NOTE_LIMIT = 500;
@@ -124,7 +125,9 @@ export function useEventPaymentTerms(event: MyEventModel, onDone: () => void) {
     }
 
     setBusy(false);
-    qc.invalidateQueries({ queryKey: ['my-events'] });
+    // The event row and its budget rollup both moved; refresh every surface
+    // that shows either, or the card's meter keeps the old figure.
+    invalidateEventCaches(qc);
     onDone();
   }
 

@@ -44,8 +44,8 @@ export default function PackagesTab({ vendorId }: { vendorId: string }) {
               // Full width up to `lg`: a package carries an itemised table, two
               // scope lists and a tier row, and half a tablet is not enough for
               // any of them.
-              <Grid item xs={12} lg={6} key={pkg.id}>
-                <Box sx={{ opacity: isPackagePublished(pkg) ? 1 : 0.72 }}>
+              <Grid item xs={12} lg={6} key={pkg.id} sx={{ display: 'flex' }}>
+                <Box sx={{ opacity: isPackagePublished(pkg) ? 1 : 0.72, display: 'flex', flex: 1 }}>
                   <PackageShowcase
                     pkg={pkg}
                     offers={state.offersFor(pkg)}

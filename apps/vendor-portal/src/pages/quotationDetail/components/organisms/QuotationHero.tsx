@@ -1,21 +1,20 @@
-import type { ReactNode } from 'react';
 import {
   Avatar,
   Box,
-  Button,
+  Divider,
   HeroSurface,
+  MilestoneStepper,
   PdfDocumentActions,
   Stack,
   StatusChip,
   Typography,
   heroAvatarSx,
+  heroDividerSx,
+  type MilestoneStep,
   type PdfDocumentState,
   type QuotationPricing,
 } from '@sinnapi/ui';
-import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
-import PlaceIcon from '@mui/icons-material/Place';
-import PhoneIcon from '@mui/icons-material/Phone';
-import { formatDate, formatMoney } from '@/lib/config';
+import { formatDate } from '@/lib/config';
 import { relativeDay } from '@/lib/bookingCopy';
 import { requestSnippet } from '@/lib/quoteCopy';
 import type { DirectoryProfile, EventRefModel, QuotationDetailModel } from '@/lib/types';
@@ -26,121 +25,108 @@ type Props = {
   event: EventRefModel | null;
   pricing: QuotationPricing;
   pdf: PdfDocumentState;
+  progress: MilestoneStep[];
 };
 
-function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ minWidth: 0 }}>
-      <Box sx={{ color: 'text.secondary', display: 'flex', mt: '2px', '& svg': { fontSize: 18 } }}>
-        {icon}
-      </Box>
-      <Typography variant="body1" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-        {children}
-      </Typography>
-    </Stack>
-  );
-}
-
 /**
- * Who the quote is for, what they asked for, when and where the event is, and
- * the price — the same header shape as a booking. The quote code is kept,
- * small, for support; it used to be the headline.
+ * Who this quote is for, what for, when and where, and how far it has got.
+ *
+ * Leads with the CLIENT's name (user's choice, 2026-12-20): vendors think in
+ * people, as on the dashboard's "Waiting for you" list. The quote code is small
+ * under it, beside the PDF actions.
+ *
+ * Slimmer than before. The price moved to the sticky summary card next to the
+ * button that acts on it. The Call button moved to the client card, with the
+ * phone number. The stepper, which used to sit inside the "What to do now"
+ * card, now sits here and is the same shared `MilestoneStepper` the client's
+ * page draws.
+ *
+ * The PDF actions only appear once a price exists: there is no document to
+ * preview for an unpriced request.
  */
-export default function QuotationHero({ quotation: q, client, event, pricing, pdf }: Props) {
+export default function QuotationHero({
+  quotation: q,
+  client,
+  event,
+  pricing,
+  pdf,
+  progress,
+}: Props) {
   const name = client?.full_name ?? 'Client';
   const what = event?.title?.trim() || requestSnippet(q.request_details, 80);
   const date = q.event_date ?? event?.event_date ?? null;
   const when = relativeDay(date);
-  const phone = client?.contact_visible ? client.phone : null;
+  const facts = [
+    what,
+    date ? `${formatDate(date)}${when ? ` (${when})` : ''}` : null,
+    q.event_address,
+  ].filter(Boolean);
 
   return (
-    <HeroSurface>
-      <Stack spacing={2} sx={{ position: 'relative', minWidth: 0 }}>
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-          <Avatar sx={{ ...heroAvatarSx, width: 48, height: 48 }}>{name.charAt(0)}</Avatar>
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Typography
-              variant="h5"
-              component="h1"
-              fontWeight={700}
-              sx={{ lineHeight: 1.2, overflowWrap: 'anywhere' }}
-            >
-              {name}
-            </Typography>
-            {what && (
-              <Typography variant="body1" color="text.secondary" noWrap>
-                {what}
+    <HeroSurface sx={{ mb: { xs: 2, md: 3 } }}>
+      <Stack
+        direction={{ xs: 'column', lg: 'row' }}
+        spacing={2}
+        alignItems={{ xs: 'stretch', lg: 'center' }}
+        justifyContent="space-between"
+        sx={{ position: 'relative', minWidth: 0 }}
+      >
+        <Stack
+          direction="row"
+          spacing={{ xs: 1.5, sm: 2 }}
+          alignItems="center"
+          sx={{ minWidth: 0 }}
+        >
+          <Avatar sx={{ ...heroAvatarSx, width: { xs: 44, sm: 56 }, height: { xs: 44, sm: 56 } }}>
+            {name.charAt(0)}
+          </Avatar>
+          <Box sx={{ minWidth: 0 }}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography
+                component="h1"
+                variant="h4"
+                fontWeight={700}
+                sx={{
+                  lineHeight: 1.15,
+                  fontSize: { xs: '1.375rem', sm: '1.875rem' },
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {name}
+              </Typography>
+              <StatusChip status={q.status} domain="quotation" />
+            </Stack>
+            {facts.length > 0 && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 0.25, overflowWrap: 'anywhere' }}
+              >
+                {facts.join(' · ')}
+              </Typography>
+            )}
+            {q.reference_no && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                Quote code {q.reference_no}
               </Typography>
             )}
           </Box>
-          <StatusChip status={q.status} size="medium" domain="quotation" />
         </Stack>
-
-        {(date || q.event_address) && (
-          <Stack spacing={1}>
-            {date && (
-              <Fact icon={<CalendarMonthIcon />}>
-                {formatDate(date)}
-                {when && (
-                  <Box component="span" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
-                    {' · '}
-                    {when}
-                  </Box>
-                )}
-              </Fact>
-            )}
-            {q.event_address && <Fact icon={<PlaceIcon />}>{q.event_address}</Fact>}
-          </Stack>
-        )}
-
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          spacing={2}
-          sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" color="text.secondary" display="block">
-              Your price
-            </Typography>
-            <Typography
-              variant="h5"
-              fontWeight={700}
-              sx={{ fontVariantNumeric: 'lining-nums tabular-nums', overflowWrap: 'anywhere' }}
-            >
-              {pricing.isPriced ? formatMoney(pricing.total, pricing.currency) : 'Not priced yet'}
-            </Typography>
-          </Box>
-          {phone && (
-            <Button
-              href={`tel:${phone.replace(/\s+/g, '')}`}
-              variant="outlined"
-              startIcon={<PhoneIcon />}
-              sx={{ minHeight: 44, flexShrink: 0 }}
-            >
-              Call
-            </Button>
-          )}
-        </Stack>
-
         {pricing.isPriced && (
-          // Tighter button padding: "Download PDF" otherwise touches the card
-          // edge at 360px.
-          <Box sx={{ '& .MuiButton-root': { px: 1.25, minHeight: 44 } }}>
+          <Box sx={{ '& .MuiButton-root': { minHeight: 44 } }}>
             <PdfDocumentActions
               pdf={pdf}
               previewTitle={`Quotation ${q.reference_no ?? ''}`.trim()}
             />
           </Box>
         )}
-
-        {q.reference_no && (
-          <Typography variant="caption" color="text.secondary">
-            Quote code {q.reference_no}
-          </Typography>
-        )}
       </Stack>
+
+      <Divider sx={{ ...heroDividerSx, my: { xs: 2, sm: 2.5 } }} />
+
+      <Box sx={{ position: 'relative', maxWidth: 720 }}>
+        <MilestoneStepper steps={progress} ariaLabel="Quote progress" />
+      </Box>
     </HeroSurface>
   );
 }

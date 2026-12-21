@@ -21,6 +21,8 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import LinkIcon from '@mui/icons-material/Link';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import BlockIcon from '@mui/icons-material/Block';
+import RequestQuoteOutlinedIcon from '@mui/icons-material/RequestQuoteOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { ConfirmDialog } from '../../organisms/ConfirmDialog';
 import { rpcErrorMessage } from '../../molecules/rpcError';
 import { usePostsContext } from '../PostsProvider';
@@ -31,6 +33,7 @@ import {
   useSetCommentsEnabled,
 } from '../hooks/postsApi';
 import { POST_ERRORS } from '../schema/copy';
+import { postButtonSx } from '../atoms/postButtonSx';
 import { FollowButton } from '../molecules/FollowButton';
 import { PostActionBar } from '../molecules/PostActionBar';
 import { PostHeader } from '../molecules/PostHeader';
@@ -94,6 +97,7 @@ function PostArticle({
   const quoteHref =
     author.kind === 'vendor' && !mine ? (links.requestQuote?.(author) ?? null) : null;
   const authorHref = links.author(author);
+  const viewProfileHref = author.kind === 'vendor' && !mine ? authorHref : null;
   const onError = (e: unknown) => notify.error(rpcErrorMessage(e, POST_ERRORS));
   const comment = onComment ?? (() => navigate(`${links.post(post.id)}#comments`));
   const close = () => setDialog(null);
@@ -135,8 +139,9 @@ function PostArticle({
         />
       )}
 
-      <Box id={labelId}>
+      <Box>
         <PostHeader
+          nameId={labelId}
           author={author}
           at={post.published_at ?? post.created_at}
           edited={!!post.edited_at}
@@ -149,7 +154,32 @@ function PostArticle({
                 id={author.id as string}
                 following={false}
                 name={author.name}
+                look="link"
               />
+            ) : null
+          }
+          action={
+            quoteHref ? (
+              <Button
+                component={RouterLink}
+                to={quoteHref}
+                size="small"
+                variant="contained"
+                disableElevation
+                startIcon={<RequestQuoteOutlinedIcon aria-hidden />}
+                aria-label={`Request a quote from ${author.name}`}
+                sx={{
+                  ...postButtonSx('sm'),
+                  // Phones: drop the icon so the name keeps its room.
+                  '& .MuiButton-startIcon': {
+                    display: { xs: 'none', sm: 'inherit' },
+                    mr: 0.75,
+                    ml: -0.25,
+                  },
+                }}
+              >
+                Request quote
+              </Button>
             ) : null
           }
           menu={
@@ -179,33 +209,6 @@ function PostArticle({
       <PostMediaGrid media={post.media} embedUrl={post.embed_url} authorName={author.name} />
       {post.kind === 'quote' && <QuotedPost original={post.original} />}
 
-      {(quoteHref || (author.kind === 'vendor' && !mine && authorHref)) && (
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {quoteHref && (
-            <Button
-              component={RouterLink}
-              to={quoteHref}
-              variant="contained"
-              disableElevation
-              sx={{ borderRadius: 999, minHeight: 44, px: 2.5 }}
-            >
-              Request quote
-            </Button>
-          )}
-          {authorHref && (
-            <Button
-              component={RouterLink}
-              to={authorHref}
-              variant="outlined"
-              color="inherit"
-              sx={{ borderRadius: 999, minHeight: 44, px: 2.5 }}
-            >
-              View profile
-            </Button>
-          )}
-        </Box>
-      )}
-
       <PostActionBar
         post={post}
         onComment={comment}
@@ -219,6 +222,14 @@ function PostArticle({
         onClose={() => setMenuAnchor(null)}
         onClick={() => setMenuAnchor(null)}
       >
+        {viewProfileHref && (
+          <MenuItem component={RouterLink} to={viewProfileHref}>
+            <ListItemIcon>
+              <StorefrontOutlinedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>View profile</ListItemText>
+          </MenuItem>
+        )}
         {mine && post.viewer.can_edit && (
           <MenuItem onClick={() => setDialog('edit')}>
             <ListItemIcon>

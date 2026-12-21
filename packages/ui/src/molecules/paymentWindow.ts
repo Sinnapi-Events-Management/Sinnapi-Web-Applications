@@ -102,8 +102,13 @@ export type PaymentWindow = {
  * `initiated` and `failed` do not: the first is a checkout somebody opened and
  * walked away from, the second is a charge that bounced. Both are states in
  * which the booking is still unpaid and still worth chasing.
+ *
+ * Exported so the client quote page's Paid step uses this same rule.
  */
-function isFunded(input: PaymentWindowInput): boolean {
+export function isBookingFunded(input: {
+  paymentSettledAt?: string | null;
+  escrowStatus?: string | null;
+}): boolean {
   if (input.paymentSettledAt) return true;
   const s = input.escrowStatus;
   return !!s && s !== 'initiated' && s !== 'failed';
@@ -133,7 +138,7 @@ export function evaluatePaymentWindow(input: PaymentWindowInput): PaymentWindow 
     return { ...none, state: 'cancelled' };
   }
 
-  if (isFunded(input)) return { ...none, state: 'paid' };
+  if (isBookingFunded(input)) return { ...none, state: 'paid' };
 
   // Nothing to pay against until the vendor has taken the job.
   if (status !== 'confirmed') return none;

@@ -54,18 +54,20 @@ export function ConversationRow({
         unread ? `, ${conversation.unreadCount} unread` : ''
       }`}
       aria-current={active ? 'true' : undefined}
+      // A flat row in one framed list (2026-12-20, all inboxes): the list draws
+      // the hairline between rows, WhatsApp-style, instead of every row being
+      // its own bordered card. The open row is a neutral selected fill; unread
+      // keeps its leading rule.
       sx={{
         display: 'block',
-        p: 1.5,
-        borderRadius: 2,
-        border: 1,
-        borderColor: active ? 'primary.main' : 'divider',
-        borderLeftWidth: 3,
+        px: { xs: 1.5, sm: 2 },
+        py: 1.5,
+        borderRadius: 0,
+        borderLeft: 3,
         borderLeftColor: unread ? 'primary.main' : 'transparent',
-        bgcolor: active ? 'action.selected' : 'background.paper',
-        boxShadow: active ? 2 : 0,
+        bgcolor: active ? 'action.selected' : 'transparent',
         opacity: closed ? 0.75 : 1,
-        transition: 'box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease',
+        transition: 'background-color 120ms ease',
       }}
     >
       <Stack direction="row" spacing={1.5} alignItems="flex-start">
@@ -174,7 +176,7 @@ export function ConversationRow({
 /** Placeholder matching the row's real geometry, so the list does not reflow. */
 export function ConversationRowSkeleton() {
   return (
-    <Box sx={{ p: 1.5, borderRadius: 2, border: 1, borderColor: 'divider' }}>
+    <Box sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5, borderLeft: 3, borderLeftColor: 'transparent' }}>
       <Stack direction="row" spacing={1.5} alignItems="flex-start">
         <Skeleton variant="circular" width={44} height={44} />
         <Box sx={{ flex: 1 }}>

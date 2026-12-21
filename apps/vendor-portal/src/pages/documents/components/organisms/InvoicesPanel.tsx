@@ -1,5 +1,14 @@
 import { useMemo } from 'react';
-import { Alert, Box, DataTable, Pagination, SearchField, Stack, Typography } from '@sinnapi/ui';
+import {
+  Alert,
+  Box,
+  CopyableCode,
+  DataTable,
+  Pagination,
+  SearchField,
+  Stack,
+  Typography,
+} from '@sinnapi/ui';
 import QuickViewTabs from '@/components/list/QuickViewTabs';
 import { daysFromToday } from '@/lib/bookingCopy';
 import { EmptyState } from '@sinnapi/ui/router';
@@ -105,6 +114,11 @@ export default function InvoicesPanel({ vendorId }: { vendorId: string }) {
               }
               footer={<OwedLine row={r} />}
               onClick={() => list.open(r.id, r.status)}
+              extra={
+                r.document_no ? (
+                  <CopyableCode value={r.document_no} label="invoice number" />
+                ) : undefined
+              }
             />
           ))}
           {pages > 1 && (

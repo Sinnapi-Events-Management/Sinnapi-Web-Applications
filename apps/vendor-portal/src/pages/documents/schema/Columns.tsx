@@ -1,4 +1,4 @@
-import { Typography, type DataTableColumn } from '@sinnapi/ui';
+import { CopyableCode, Typography, type DataTableColumn } from '@sinnapi/ui';
 import {
   DocumentStatusChip,
   RECEIPT_METHOD_LABELS,
@@ -16,11 +16,13 @@ export function invoiceColumns(today: string): DataTableColumn<InvoiceListRow>[]
       field: 'document_no',
       headerName: 'Number',
       sortable: true,
-      render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
-          {r.document_no ?? 'Draft'}
-        </Typography>
-      ),
+      // Drafts have no number yet, so nothing to copy.
+      render: (r) =>
+        r.document_no ? (
+          <CopyableCode value={r.document_no} label="invoice number" />
+        ) : (
+          <Typography variant="body2">Draft</Typography>
+        ),
     },
     {
       field: 'recipient_name',
@@ -75,11 +77,7 @@ export function receiptColumns(): DataTableColumn<ReceiptListRow>[] {
       field: 'document_no',
       headerName: 'Number',
       sortable: true,
-      render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
-          {r.document_no}
-        </Typography>
-      ),
+      render: (r) => <CopyableCode value={r.document_no} label="receipt number" />,
     },
     {
       field: 'recipient_name',

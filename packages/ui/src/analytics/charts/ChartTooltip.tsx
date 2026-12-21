@@ -10,6 +10,8 @@ type Props = {
   label?: string;
   /** Formats each row's value (money/percent/number). */
   valueFormat?: ValueFormat;
+  /** Overrides `valueFormat`, e.g. to name the currency of a money series. */
+  formatValue?: (value: number) => string;
 };
 
 /**
@@ -17,7 +19,13 @@ type Props = {
  * both colour schemes. Shared by every report chart so hover cards read the
  * same everywhere.
  */
-export default function ChartTooltip({ active, payload, label, valueFormat = 'number' }: Props) {
+export default function ChartTooltip({
+  active,
+  payload,
+  label,
+  valueFormat = 'number',
+  formatValue,
+}: Props) {
   const { tooltip } = useChartTokens();
   if (!active || !payload?.length) return null;
 
@@ -50,7 +58,9 @@ export default function ChartTooltip({ active, payload, label, valueFormat = 'nu
             {entry.name}
           </Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {formatCompact(Number(entry.value ?? 0), valueFormat)}
+            {formatValue
+              ? formatValue(Number(entry.value ?? 0))
+              : formatCompact(Number(entry.value ?? 0), valueFormat)}
           </Typography>
         </Box>
       ))}

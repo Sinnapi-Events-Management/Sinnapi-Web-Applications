@@ -18,28 +18,51 @@ export type NotificationsToolbarProps = {
   availableDomains: Set<string>;
   /** Rows currently visible, after tab + domain + search. */
   resultCount: number;
-  /** Omit to hide the desktop-alerts opt-in entirely. */
+  /** Rows loaded so far and the server total — drives "25 of 27 loaded". */
+  loaded?: number;
+  total?: number;
+  /**
+   * @deprecated Moved to `NotificationSettingsMenu` beside "Mark all read"
+   * (2026-12-20). Still rendered here when passed, for any caller not yet moved.
+   */
   alerts?: DesktopNotifications;
-  /** Omit to hide the arrival-sound opt-in entirely. */
+  /** @deprecated See `alerts`. */
   chime?: NotificationChime;
 };
 
 /**
- * Search, domain chips, the desktop-alerts opt-in and the result count.
- * Presentational: every piece of filter state is owned by the caller's hook.
+ * What the count beside the chips should say, or nothing.
  *
- * The search input takes its own row and fills the column — the master pane is
- * only ~440px wide, so pairing it with a nowrap count on one line leaves neither
- * enough room. The count rides with the chips, where it can wrap.
+ * "25 shown" next to an "All 27" tab read as a bug (2026-12-20). The number
+ * that matters depends on why the list is short: a filter → how many match;
+ * paging → how much of the feed is in hand. With neither, the tab already says it.
+ */
+function countLabel(resultCount: number, isFiltered?: boolean, loaded?: number, total?: number) {
+  if (isFiltered) return `${resultCount} ${resultCount === 1 ? 'match' : 'matches'}`;
+  if (loaded !== undefined && total !== undefined && loaded < total) {
+    return `${loaded} of ${total} loaded`;
+  }
+  return null;
+}
+
+/**
+ * Search and the type chips — two rows, then the feed.
+ * Presentational: every piece of filter state is owned by the caller's hook.
  */
 export function NotificationsToolbar({
   search,
   domainFilter,
   availableDomains,
   resultCount,
+  loaded,
+  total,
   alerts,
   chime,
 }: NotificationsToolbarProps) {
+  // Search or chips only — the tab has its own count badge.
+  const narrowed = search.input.trim().length > 0 || domainFilter.selected.length > 0;
+  const count = countLabel(resultCount, narrowed, loaded, total);
+
   return (
     <Stack spacing={1.25}>
       <SearchField
@@ -50,22 +73,22 @@ export function NotificationsToolbar({
         ariaLabel="Search notifications"
         size="small"
       />
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1}
-        sx={{ flexWrap: 'wrap', rowGap: 0.75 }}
-      >
+      <Stack direction="row" alignItems="center" spacing={1}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <DomainFilterChips filter={domainFilter} available={availableDomains} />
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-          {resultCount} shown
-        </Typography>
+        {count && (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            role="status"
+            sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+          >
+            {count}
+          </Typography>
+        )}
       </Stack>
       {(alerts || chime) && (
-        // Computers only: desktop pop-ups and a chime mean little on a phone,
-        // and the two pills crowded the filters there (decided 2026-11-17).
         <Stack
           direction="row"
           spacing={0.75}

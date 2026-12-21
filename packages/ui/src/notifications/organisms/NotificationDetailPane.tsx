@@ -1,5 +1,6 @@
 'use client';
 import { Box, Stack, Typography, Chip, Button, IconButton, Divider } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import CloseIcon from '@mui/icons-material/Close';
 import LaunchIcon from '@mui/icons-material/Launch';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
@@ -7,6 +8,7 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import { NotificationIcon } from '../molecules/NotificationIcon';
 import { formatNotificationTimestamp } from '../format';
 import { formatRelativeTime } from '../../messaging/format';
+import { reference } from '../schema/references';
 import type { NotificationTarget, NotificationView } from '../types';
 
 export type NotificationDetailPaneProps = {
@@ -35,6 +37,89 @@ function Placeholder() {
         Open one from the list to read it in full and jump straight to what it is about.
       </Typography>
     </Stack>
+  );
+}
+
+/** The human code a producer wrote into the payload, e.g. a quote's SQ68A1N18X. */
+function referenceCode(notification: NotificationView): string | undefined {
+  return reference(notification, 'reference_no') ?? reference(notification, 'booking_ref');
+}
+
+/**
+ * The facts about a notification, as label/value lines split by hairlines —
+ * the same row-line language as the feed. Only what a reader can use: the
+ * type, when it came, when it was read, and the code they would quote to
+ * support. Never raw ids.
+ */
+function AboutCard({ notification }: { notification: NotificationView }) {
+  const code = referenceCode(notification);
+  const lines: { label: string; value: string; mono?: boolean }[] = [
+    { label: 'Type', value: notification.domain.label },
+    { label: 'Received', value: formatNotificationTimestamp(notification.createdAt) },
+    {
+      label: 'Status',
+      value: notification.readAt
+        ? `Read ${formatNotificationTimestamp(notification.readAt)}`
+        : 'Unread',
+    },
+  ];
+  if (code) lines.push({ label: 'Reference', value: code, mono: true });
+
+  return (
+    <Box
+      component="dl"
+      aria-label="About this notification"
+      sx={{ mt: 3, mb: 0, border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}
+    >
+      <Typography
+        variant="overline"
+        color="text.secondary"
+        sx={{
+          display: 'block',
+          px: 2,
+          py: 0.75,
+          bgcolor: 'background.default',
+          borderBottom: 1,
+          borderColor: 'divider',
+          letterSpacing: '0.6px',
+          fontWeight: 600,
+          lineHeight: 1.6,
+        }}
+      >
+        About
+      </Typography>
+      {lines.map((line) => (
+        <Box
+          key={line.label}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '120px 1fr' },
+            columnGap: 2,
+            rowGap: 0.25,
+            px: 2,
+            py: 1.25,
+            borderBottom: 1,
+            borderColor: 'divider',
+            '&:last-of-type': { borderBottom: 0 },
+          }}
+        >
+          <Typography component="dt" variant="body2" color="text.secondary">
+            {line.label}
+          </Typography>
+          <Typography
+            component="dd"
+            variant="body2"
+            sx={{
+              m: 0,
+              wordBreak: 'break-word',
+              ...(line.mono && { fontFamily: 'monospace', letterSpacing: '0.5px' }),
+            }}
+          >
+            {line.value}
+          </Typography>
+        </Box>
+      ))}
+    </Box>
   );
 }
 
@@ -78,18 +163,25 @@ export function NotificationDetailPane({
             spacing={0.75}
             sx={{ mt: 0.75, flexWrap: 'wrap', rowGap: 0.5 }}
           >
+            {/* Tonal rather than filled: the icon already carries the colour. */}
             <Chip
               size="small"
               label={domain.label}
               color={domain.accent}
-              sx={{ height: 20, fontSize: 11 }}
+              variant="outlined"
+              sx={(t) => ({
+                height: 22,
+                fontSize: 11,
+                fontWeight: 600,
+                bgcolor: alpha(t.palette[domain.accent].main, 0.08),
+              })}
             />
             {notification.unread && (
               <Chip
                 size="small"
                 label="Unread"
                 variant="outlined"
-                sx={{ height: 20, fontSize: 11 }}
+                sx={{ height: 22, fontSize: 11 }}
               />
             )}
             <Typography variant="caption" color="text.secondary">
@@ -117,19 +209,7 @@ export function NotificationDetailPane({
           {notification.body ?? 'This notification carries no further detail.'}
         </Typography>
 
-        <Stack spacing={0.25} sx={{ mt: 3 }}>
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: '0.5px' }}>
-            Received
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {formatNotificationTimestamp(notification.createdAt)}
-          </Typography>
-          {notification.readAt && (
-            <Typography variant="caption" color="text.disabled">
-              Read {formatNotificationTimestamp(notification.readAt)}
-            </Typography>
-          )}
-        </Stack>
+        <AboutCard notification={notification} />
       </Box>
 
       <Divider sx={{ mt: 2 }} />

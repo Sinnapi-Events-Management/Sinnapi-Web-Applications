@@ -1,4 +1,5 @@
 import {
+  Box,
   BudgetMeter,
   BudgetStateChip,
   Skeleton,
@@ -15,28 +16,23 @@ type Props = {
 };
 
 /**
- * The budget block on an event card: what the client set aside, how much of it
- * is spoken for, and how much is left.
+ * The budget block on an event card: what the client set aside, how much of
+ * it is spoken for, and how much is left.
  *
- * THE HEADLINE FIGURE IS WHAT IS LEFT, not what has been spent. A client
- * scanning this grid is deciding whether they can still afford something, and
- * "12,500,000 still available" answers that where "7,500,000 committed" makes
- * them do the subtraction. The spend is on the bar, where it belongs.
+ * The sentence under the bar leads with what is LEFT, not what was spent: a
+ * client scanning this grid is deciding whether they can still afford
+ * something, and "UGX 9,500,000 still available" answers that directly.
  *
- * The compact meter carries no legend — three labelled figures under a card in
- * a three-across grid is more than the card can hold, and every one of them is
- * on the event page one tap away. What survives here is the shape of the bar
- * and one sentence.
- *
- * A missing row renders nothing rather than a zeroed meter. The budgets arrive
- * on a second request, so "not here yet" is a real and common state; drawing an
- * empty bar for it would tell the client they have committed nothing, which is
- * a claim we are not yet in a position to make.
+ * The compact meter carries no legend; the full breakdown is on the event
+ * page one tap away. A missing row renders a placeholder rather than a zeroed
+ * meter: the budgets arrive on a second request, and an empty bar would claim
+ * nothing is committed before we know.
  */
 export default function EventBudgetRow({ budget, loading }: Props) {
   if (loading && !budget) {
     return (
       <Stack spacing={1}>
+        <Skeleton width="45%" height={28} />
         <Skeleton variant="rounded" height={8} sx={{ borderRadius: 4 }} />
         <Skeleton variant="text" width="60%" />
       </Stack>
@@ -45,22 +41,61 @@ export default function EventBudgetRow({ budget, loading }: Props) {
 
   if (!budget) return null;
 
+  const none = budget.budget_amount == null;
+
   return (
-    <Stack spacing={1}>
-      <Stack direction="row" alignItems="baseline" justifyContent="space-between" spacing={1}>
-        <Typography variant="subtitle2" fontWeight={700} noWrap>
-          {budget.budget_amount == null
-            ? 'No budget set'
-            : formatAmount(budget.budget_amount, budget.currency)}
-        </Typography>
-        <BudgetStateChip state={budget.state} usagePercent={budget.usage_percent} />
+    <Box
+      sx={{
+        p: 1.5,
+        borderRadius: 2,
+        bgcolor: 'background.default',
+        border: 1,
+        borderColor: 'divider',
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={1}
+        sx={{ mb: 1 }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            fontWeight={600}
+            sx={{ display: 'block', lineHeight: 1.3 }}
+          >
+            Budget
+          </Typography>
+          <Typography
+            sx={{
+              fontWeight: 700,
+              fontSize: '1.0625rem',
+              lineHeight: 1.3,
+              fontVariantNumeric: 'lining-nums tabular-nums',
+              color: none ? 'text.secondary' : 'text.primary',
+            }}
+            noWrap
+          >
+            {none ? 'Not set yet' : formatAmount(budget.budget_amount as number, budget.currency)}
+          </Typography>
+        </Box>
+        {!none && <BudgetStateChip state={budget.state} usagePercent={budget.usage_percent} />}
       </Stack>
 
-      <BudgetMeter figures={budget} compact />
+      {!none && <BudgetMeter figures={budget} compact />}
 
-      <Typography variant="caption" color="text.secondary">
-        {budgetHeadline(budget, formatAmount)}
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mt: none ? 0 : 0.75 }}
+      >
+        {none
+          ? 'Add a budget from the ••• menu to track spending.'
+          : budgetHeadline(budget, formatAmount)}
       </Typography>
-    </Stack>
+    </Box>
   );
 }

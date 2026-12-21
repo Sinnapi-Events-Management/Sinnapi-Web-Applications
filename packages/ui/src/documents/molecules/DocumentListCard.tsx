@@ -10,6 +10,8 @@ export type DocumentListCardProps = {
   /** Optional line under the card, e.g. what is still owed. */
   footer?: ReactNode;
   onClick: () => void;
+  /** A strip under the card for its own controls, e.g. the number with a copy button. */
+  extra?: ReactNode;
 };
 
 /**

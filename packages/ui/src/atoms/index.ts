@@ -26,3 +26,4 @@ export * from './Layout';
 export * from './FormControls';
 export * from './LogoTile';
 export * from './LogoMedia';
+export * from './PartnerSeal';

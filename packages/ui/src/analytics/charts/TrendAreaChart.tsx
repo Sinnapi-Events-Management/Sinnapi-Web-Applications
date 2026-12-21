@@ -11,6 +11,8 @@ type Props = {
   valueFormat?: ValueFormat;
   loading?: boolean;
   height?: number;
+  /** Tooltip value formatter, e.g. to name the currency of a money series. */
+  tooltipFormat?: (value: number) => string;
 };
 
 /** Reusable multi-series area chart with soft gradient fills. */
@@ -20,6 +22,7 @@ export default function TrendAreaChart({
   valueFormat = 'number',
   loading,
   height,
+  tooltipFormat,
 }: Props) {
   const t = useChartTokens();
 
@@ -49,7 +52,7 @@ export default function TrendAreaChart({
           width={48}
           tickFormatter={(v: number) => formatCompact(v, valueFormat)}
         />
-        <Tooltip content={<ChartTooltip valueFormat={valueFormat} />} />
+        <Tooltip content={<ChartTooltip valueFormat={valueFormat} formatValue={tooltipFormat} />} />
         {series.map((s) => (
           <Area
             key={s.key}

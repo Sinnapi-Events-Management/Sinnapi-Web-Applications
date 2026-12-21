@@ -1,14 +1,13 @@
 import {
   QuotationLineItems,
-  SectionCard,
   Stack,
   Typography,
   formatAmount,
   type QuotationPricing,
 } from '@sinnapi/ui';
 import { alpha } from '@mui/material/styles';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded';
+import { QuietPanel } from '@sinnapi/ui/router';
 import type { QuotationItemModel, QuotationOfferModel } from '@/lib/types';
 
 type Props = {
@@ -21,6 +20,10 @@ type Props = {
 /**
  * What the price actually buys, line by line, and how those lines add up.
  *
+ * First in the main column: the breakdown is what the client came to read, and
+ * it used to sit behind the second tab. Quiet card (hairline, no accent bar),
+ * as the user chose for this page on 2026-12-20.
+ *
  * An unpriced quote gets a sentence instead of an empty table with a zero
  * under it. "The vendor has not built this yet" is a state worth naming — it
  * tells the client the ball is not in their court, which an empty grid does
@@ -28,12 +31,9 @@ type Props = {
  */
 export default function QuotationItemsCard({ items, pricing, offer }: Props) {
   return (
-    <SectionCard
+    <QuietPanel
       title="What this covers"
-      icon={<ReceiptLongIcon />}
-      subtitle={
-        pricing.isPriced ? `${items.length} item${items.length === 1 ? '' : 's'}` : undefined
-      }
+      meta={pricing.isPriced ? `${items.length} item${items.length === 1 ? '' : 's'}` : undefined}
     >
       {!pricing.isPriced ? (
         <Typography variant="body2" color="text.secondary">
@@ -84,6 +84,6 @@ export default function QuotationItemsCard({ items, pricing, offer }: Props) {
           <QuotationLineItems items={items} pricing={pricing} offerLabel={offer?.title} />
         </Stack>
       )}
-    </SectionCard>
+    </QuietPanel>
   );
 }

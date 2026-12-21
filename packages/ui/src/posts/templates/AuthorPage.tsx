@@ -1,10 +1,9 @@
 'use client';
 import { useSearchParams } from 'react-router-dom';
-import { Box, Tab, Tabs, Typography } from '@mui/material';
-import { useAuthorPosts } from '../hooks/postsApi';
+import { Box, Tab, Tabs } from '@mui/material';
 import { AuthorHeader } from '../organisms/AuthorHeader';
 import { FollowList } from '../organisms/FollowList';
-import { PostFeed, flattenPosts } from '../organisms/PostFeed';
+import { AuthorPosts } from '../organisms/AuthorPosts';
 
 type AuthorTab = 'posts' | 'followers' | 'following';
 
@@ -28,7 +27,6 @@ export function AuthorPage({
   ];
   const asked = params.get('tab') as AuthorTab | null;
   const tab: AuthorTab = tabs.some((t) => t.value === asked) ? asked! : 'posts';
-  const posts = useAuthorPosts(kind, id, tab === 'posts');
 
   const setTab = (next: AuthorTab) =>
     setParams(
@@ -67,18 +65,7 @@ export function AuthorPage({
           ))}
         </Tabs>
       )}
-      {tab === 'posts' && (
-        <PostFeed
-          posts={flattenPosts(posts.data?.pages)}
-          isLoading={posts.isLoading}
-          error={posts.error}
-          hasMore={!!posts.hasNextPage}
-          isFetchingMore={posts.isFetchingNextPage}
-          onLoadMore={() => void posts.fetchNextPage()}
-          label="Posts"
-          empty={<Typography color="text.secondary">No posts yet.</Typography>}
-        />
-      )}
+      {tab === 'posts' && <AuthorPosts kind={kind} id={id} />}
       {tab === 'followers' && kind !== 'sinnapi' && id && (
         <FollowList mode="followers" kind={kind} id={id} />
       )}

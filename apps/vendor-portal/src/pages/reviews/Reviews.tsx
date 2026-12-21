@@ -1,4 +1,4 @@
-import { PageTitle } from '@sinnapi/ui';
+import { Box, PageTitle } from '@sinnapi/ui';
 import VendorGate from '@/vendor/VendorGate';
 import ReviewsWorkspace from './components/organisms/ReviewsWorkspace';
 
@@ -24,12 +24,13 @@ import ReviewsWorkspace from './components/organisms/ReviewsWorkspace';
  */
 export default function Reviews() {
   return (
-    <>
+    // Capped so the list column never stretches across a wide monitor.
+    <Box sx={{ maxWidth: 1240, mx: 'auto', width: '100%' }}>
       <PageTitle
         title="Reviews"
         subtitle="What clients say about your work. A kind reply shows new clients you care."
       />
       <VendorGate>{(vendorId) => <ReviewsWorkspace vendorId={vendorId} />}</VendorGate>
-    </>
+    </Box>
   );
 }

@@ -1,5 +1,6 @@
 import { Box, DetailTabPanel, Grid, QueryState } from '@sinnapi/ui';
 import { BackButton, EmptyState } from '@sinnapi/ui/router';
+import { AuthorPosts } from '@sinnapi/ui/posts';
 import VendorIdentity from './components/molecules/VendorIdentity';
 import VendorDetailTabs from './components/molecules/VendorDetailTabs';
 import VendorReviews from './components/molecules/VendorReviews';
@@ -60,7 +61,7 @@ export default function VendorDetail() {
         <Grid container spacing={{ xs: 3, md: 4 }}>
           <Grid item xs={12} md={8}>
             <Box sx={{ mb: 3 }}>
-              <VendorIdentity vendor={vendor} />
+              <VendorIdentity vendor={vendor} onShowPosts={() => setTab('posts')} />
             </Box>
 
             {/* Above the tab bar and only on narrow screens, where the sidebar
@@ -96,6 +97,19 @@ export default function VendorDetail() {
             </DetailTabPanel>
             <DetailTabPanel value="overview" active={tab} idPrefix="vendor">
               <VendorOverviewSection vendor={vendor} />
+            </DetailTabPanel>
+            <DetailTabPanel value="posts" active={tab} idPrefix="vendor">
+              <AuthorPosts
+                kind="vendor"
+                id={vendor.id}
+                enabled={tab === 'posts'}
+                empty={
+                  <EmptyState
+                    title="No posts yet"
+                    description={`When ${vendor.business_name} shares an update, it shows up here.`}
+                  />
+                }
+              />
             </DetailTabPanel>
             <DetailTabPanel value="quotations" active={tab} idPrefix="vendor">
               <VendorQuotationsSection

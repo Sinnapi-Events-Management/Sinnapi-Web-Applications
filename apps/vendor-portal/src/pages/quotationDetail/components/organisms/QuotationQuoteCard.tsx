@@ -1,5 +1,5 @@
-import { QuotationLineItems, SectionCard, Typography, type QuotationPricing } from '@sinnapi/ui';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import { QuotationLineItems, Typography, type QuotationPricing } from '@sinnapi/ui';
+import { QuietPanel } from '@sinnapi/ui/router';
 import type { QuotationDetailModel, QuotationItemModel } from '@/lib/types';
 
 type Props = {
@@ -14,22 +14,19 @@ type Props = {
  */
 export default function QuotationQuoteCard({ quotation, items, pricing }: Props) {
   return (
-    <SectionCard
+    <QuietPanel
       title={pricing.isPriced ? 'Your quote' : 'Not priced yet'}
-      icon={<ReceiptLongIcon />}
-      subtitle={
-        pricing.isPriced ? `${items.length} item${items.length === 1 ? '' : 's'}` : undefined
-      }
+      meta={pricing.isPriced ? `${items.length} item${items.length === 1 ? '' : 's'}` : undefined}
     >
       {pricing.isPriced ? (
         <QuotationLineItems items={items} pricing={pricing} totalLabel="The client pays" />
       ) : (
         <Typography variant="body2" color="text.secondary">
           {['requested', 'draft'].includes(quotation.status)
-            ? 'You have not sent a price yet. Use "Price this request" at the top of the page.'
+            ? 'You have not sent a price yet. Tap "Price this request" to send one.'
             : 'This request was closed before a quote was built for it.'}
         </Typography>
       )}
-    </SectionCard>
+    </QuietPanel>
   );
 }

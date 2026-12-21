@@ -55,6 +55,9 @@ export function NotificationTabs({
         variant="scrollable"
         scrollButtons="auto"
         allowScrollButtonsMobile
+        // Gold for the active tab, as in the inboxes; teal is for wayfinding.
+        textColor="secondary"
+        indicatorColor="secondary"
         sx={wrapTabsOnPhoneSx}
       >
         {options.map((option) => (

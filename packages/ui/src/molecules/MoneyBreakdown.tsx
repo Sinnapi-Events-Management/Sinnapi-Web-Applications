@@ -41,10 +41,9 @@ export type MoneyBreakdownProps = {
   wrapLabels?: boolean;
   /**
    * Overrides how amounts are rendered. Defaults to `formatAmount`, which
-   * prints the ISO code (`UGX 500,000`). The portals format through their own
-   * `formatMoney`, which localises the symbol (`USh 500,000`) — pass it here
-   * when this breakdown sits beside a figure formatted that way, or the same
-   * money reads two different ways on one screen.
+   * prints the ISO code (`UGX 500,000`). Every portal's own `formatMoney`
+   * prints the code too since 2026-12-20; pass one here only when the figure
+   * beside this breakdown needs a different rule (e.g. decimals).
    */
   format?: (amount: number | string | null | undefined, currency: string) => string;
 };

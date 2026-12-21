@@ -1,57 +1,140 @@
-import { PageTitle } from '@sinnapi/ui';
-import OffersToolbar from './components/organisms/OffersToolbar';
-import OffersResults from './components/organisms/OffersResults';
-import { useOffers } from './hooks/useOffers';
+import { Alert, Box } from '@sinnapi/ui';
+import { useOfferClock } from '@sinnapi/ui/offers';
+import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
+import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
+import MarketplaceHero, {
+  type HeroPoint,
+} from '@/components/marketplace/organisms/MarketplaceHero';
+import CategoryRail from '@/components/marketplace/organisms/CategoryRail';
+import OffersResultsBar from './components/organisms/OffersResultsBar';
+import OffersFilterSheet from './components/organisms/OffersFilterSheet';
+import EndingSoonRail from './components/organisms/EndingSoonRail';
+import OffersGrid from './components/organisms/OffersGrid';
+import OfferActiveChips from './components/molecules/OfferActiveChips';
+import { useOffers, type OffersState } from './hooks/useOffers';
+import { OFFER_SORT_OPTIONS } from './schema/offers';
+
+/** Facts only — each line is something the offers system actually does. */
+const HERO_POINTS: HeroPoint[] = [
+  { icon: LocalOfferOutlined, text: 'Every offer is on a published package' },
+  { icon: EventAvailableOutlined, text: 'The end date is on every card' },
+];
+
+/** What the grid is, in words — the results bar's heading. */
+function resultsHeading(o: OffersState): string {
+  const category = o.categoryOptions.find((c) => c.value === o.filters.categoryKey);
+  if (category) return `${category.label} offers`;
+  if (o.search.query) return `Offers for “${o.search.query}”`;
+  if (o.filters.sort !== 'recommended') {
+    return OFFER_SORT_OPTIONS.find((s) => s.value === o.filters.sort)?.label ?? 'All offers';
+  }
+  return 'All offers';
+}
 
 /**
- * Every saving running on the platform right now.
+ * Every saving running on the platform right now (redesigned 2026-12-20 to
+ * match Discover, user's answers):
  *
- * THE ACQUISITION SURFACE, ON THE INSIDE
- * A client planning an event is spending more than they want to. A page that
- * says which vendors are currently cheaper than usual is the most directly
- * useful screen this portal can offer them, and it is the one thing the old
- * promotions tables made impossible: a vendor could author a campaign and no
- * client surface anywhere could read it.
+ *   hero search
+ *   category pills with counts
+ *   Ending soon rail (untouched page only)
+ *   results bar: heading · count · location · sort  (Sort & filter sheet < md)
+ *   applied-filter chips
+ *   grid of offer cards + Load more
  *
- * Only offers with a published package behind them appear — `search_public_offers`
- * enforces that. A saving a client cannot click through to is a card that wastes
- * their time, and a directory of those is worse than a shorter directory.
- *
- * The page is composition only: `useOffers` owns the URL-mirrored filters, the
- * debounce and the paging, and the two organisms own their own layout.
+ * Only offers with a published package behind them appear —
+ * `search_public_offers` enforces that. The page composes; `useOffers` owns
+ * the URL-mirrored filters, debounce and paging.
  */
 export default function Offers() {
-  const state = useOffers();
+  const o = useOffers();
+  const now = useOfferClock();
+  const { filters, search, saved } = o;
+
+  const clearAll = () => {
+    filters.reset();
+    search.clear();
+  };
 
   return (
     <>
-      <PageTitle
-        title="Offers"
-        subtitle="Live savings from vendors on Sinnapi. Every one ends on a date — the deadline is on the card."
+      <MarketplaceHero
+        search={search}
+        title="Offers & savings"
+        subtitle="Live deals from vendors on Sinnapi. Save on a package before the offer closes."
+        placeholder="Search offers, vendors or packages…"
+        searchLabel="Search offers"
+        points={HERO_POINTS}
       />
 
-      <OffersToolbar
-        search={state.search}
-        onSearch={state.setSearch}
-        categoryId={state.categoryId}
-        onCategory={state.setCategory}
-        categoryOptions={state.categoryOptions}
-        isFiltered={state.isFiltered}
-        onClear={state.clearFilters}
-        total={state.total}
+      <CategoryRail
+        categories={o.categoryOptions}
+        value={filters.categoryKey}
+        onChange={filters.setCategory}
+        counts={o.categoryCounts}
       />
 
-      <OffersResults
-        offers={state.offers}
-        page={state.page}
-        pageCount={state.pageCount}
-        onPage={state.goToPage}
-        pendingScroll={state.pendingScroll}
-        onScrolled={state.clearPendingScroll}
-        isLoading={state.isLoading}
-        isRefreshing={state.isRefreshing}
-        error={state.error}
-        isFiltered={state.isFiltered}
+      <EndingSoonRail
+        offers={o.endingSoon.offers}
+        isLoading={o.endingSoon.isLoading}
+        isSaved={saved.isSaved}
+        onToggleSave={saved.toggleSaved}
+        now={now}
+      />
+
+      <OffersResultsBar
+        filters={filters}
+        regionOptions={o.regionOptions}
+        heading={resultsHeading(o)}
+        total={o.total}
+        isLoading={o.isLoading}
+        isRefreshing={o.isRefreshing}
+        onOpenSheet={o.sheet.show}
+      />
+
+      <OfferActiveChips
+        query={search.query ?? ''}
+        categoryKey={filters.categoryKey}
+        regionKey={filters.regionKey}
+        categoryOptions={o.categoryOptions}
+        regionOptions={o.regionOptions}
+        onClearSearch={search.clear}
+        onClearCategory={() => filters.setCategory('')}
+        onClearRegion={() => filters.setRegion('')}
+        onClearAll={clearAll}
+      />
+
+      {saved.saveError ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Your saved vendors could not be updated. Check your connection and try again.
+        </Alert>
+      ) : null}
+
+      <Box sx={{ minWidth: 0 }}>
+        <OffersGrid
+          offers={o.offers}
+          total={o.total}
+          error={o.error}
+          isLoading={o.isLoading}
+          isRefreshing={o.isRefreshing}
+          isFiltered={o.isFiltered}
+          hasMore={o.hasMore}
+          isLoadingMore={o.isLoadingMore}
+          onLoadMore={o.loadMore}
+          onClearFilters={clearAll}
+          isSaved={saved.isSaved}
+          onToggleSave={saved.toggleSaved}
+          now={now}
+        />
+      </Box>
+
+      <OffersFilterSheet
+        open={o.sheet.open}
+        onClose={o.sheet.hide}
+        filters={filters}
+        regionOptions={o.regionOptions}
+        total={o.total}
+        isRefreshing={o.isRefreshing}
       />
     </>
   );

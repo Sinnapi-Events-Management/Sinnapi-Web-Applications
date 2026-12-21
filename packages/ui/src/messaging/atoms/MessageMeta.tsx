@@ -50,7 +50,9 @@ export function MessageMeta({
     tone === 'onAccent'
       ? (t: { palette: { secondary: { contrastText: string } } }) =>
           alpha(t.palette.secondary.contrastText, 0.72)
-      : 'text.disabled';
+      : // Secondary, not disabled: the time is information. `text.disabled`
+        // sat near 2:1 on the bubble tints.
+        'text.secondary';
 
   return (
     <Box

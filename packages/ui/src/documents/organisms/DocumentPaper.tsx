@@ -11,6 +11,13 @@ type Props = {
   isVoid?: boolean;
   /** Accessible name for the whole sheet. */
   label: string;
+  /**
+   * Fill the parent's width instead of stopping at A4 width (794px) and
+   * centring. For pages that set the paper beside a rail: a capped, centred
+   * sheet left empty space on its left and before the rail (client invoice
+   * page, 2026-12-20). The PDF is unaffected.
+   */
+  fluid?: boolean;
 };
 
 /**
@@ -19,7 +26,7 @@ type Props = {
  * drawn inside one of these, at A4 proportions on a desktop and edge to
  * edge on a phone.
  */
-export function DocumentPaper({ children, documentNo, isVoid, label }: Props) {
+export function DocumentPaper({ children, documentNo, isVoid, label, fluid }: Props) {
   return (
     <Box
       component="article"
@@ -27,7 +34,7 @@ export function DocumentPaper({ children, documentNo, isVoid, label }: Props) {
       sx={{
         position: 'relative',
         width: '100%',
-        maxWidth: 794,
+        maxWidth: fluid ? 'none' : 794,
         mx: 'auto',
         minHeight: { md: 1123 * 0.85 },
         bgcolor: PAPER.paper,

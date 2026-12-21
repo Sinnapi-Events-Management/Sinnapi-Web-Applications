@@ -10,5 +10,5 @@ export function usePostAuthor(kind: PostAuthorRouteKind) {
   const id = kind === 'sinnapi' ? null : (param ?? null);
   const profile = useAuthorProfile(kind, id);
   useBreadcrumbTitle(profile.data?.author.name);
-  return { kind, id };
+  return { kind, id, profile };
 }

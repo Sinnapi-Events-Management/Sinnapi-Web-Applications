@@ -1,45 +1,52 @@
-import { Stack } from '@sinnapi/ui';
-import { EmptyState } from '@sinnapi/ui/router';
+import { Box, Paper, Skeleton, Stack } from '@sinnapi/ui';
 import type { ReviewRow } from '../../schema';
 import ReviewCard from '../molecules/ReviewCard';
 
-type Props = {
-  rows: ReviewRow[];
-  /** True when the vendor has reviews but none survive the current narrowing. */
-  isFilteredEmpty: boolean;
-  onClearFilters: () => void;
-};
-
 /**
- * The reviews themselves, as a single column.
- *
- * One column at every width on purpose. A review is a paragraph of prose with a
- * reply editor under it, and prose set in a two-up grid either wraps every few
- * words or forces the cards to a shared height that leaves a short review
- * floating in white space. The list is also a queue worked top to bottom, which
- * a grid makes people scan in two directions instead of one.
- *
- * Filtering to nothing is answered here rather than by an empty column. A
- * vendor who has narrowed to 2★ reviews still awaiting a reply and found none
- * has usually had good news, not a broken page — but they still need one click
- * back to the full list rather than three controls to remember and undo.
+ * The reviews themselves, as a single column. One column at every width on
+ * purpose: a review is prose with a reply under it, and prose in a two-up grid
+ * either wraps every few words or floats in white space. The list is a queue
+ * worked top to bottom.
  */
-export default function ReviewsList({ rows, isFilteredEmpty, onClearFilters }: Props) {
-  if (isFilteredEmpty)
-    return (
-      <EmptyState
-        title="No reviews match these filters"
-        description="Nothing here answers the score, the reply state and the wording you have set together. Widen any one of them to see more."
-        ctaLabel="Clear filters"
-        onCta={onClearFilters}
-      />
-    );
-
+export default function ReviewsList({ rows }: { rows: ReviewRow[] }) {
   return (
-    <Stack spacing={2}>
+    <Stack component="section" aria-label="Reviews" spacing={1.5}>
       {rows.map((row) => (
         <ReviewCard key={row.id} row={row} />
       ))}
     </Stack>
+  );
+}
+
+/** The page's shape while reviews load: rail, tabs, three cards. */
+export function ReviewsSkeleton() {
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gap: { xs: 2.5, lg: 3 },
+        gridTemplateColumns: { xs: '1fr', lg: '300px minmax(0, 1fr)' },
+        alignItems: 'start',
+      }}
+    >
+      <Skeleton variant="rounded" sx={{ borderRadius: 3, height: { xs: 120, lg: 360 } }} />
+      <Stack spacing={1.5}>
+        <Skeleton variant="rounded" height={40} width="60%" />
+        {[0, 1, 2].map((i) => (
+          <Paper key={i} variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
+            <Stack direction="row" spacing={1.5}>
+              <Skeleton variant="circular" width={44} height={44} />
+              <Box sx={{ flex: 1 }}>
+                <Skeleton width="40%" height={24} />
+                <Skeleton width="55%" />
+                <Skeleton width="90%" sx={{ mt: 1.5 }} />
+                <Skeleton width="70%" />
+                <Skeleton width={110} height={40} sx={{ mt: 1 }} />
+              </Box>
+            </Stack>
+          </Paper>
+        ))}
+      </Stack>
+    </Box>
   );
 }

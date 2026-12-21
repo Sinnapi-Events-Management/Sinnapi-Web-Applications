@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { Button, Chip, Stack, Tooltip, isPaymentRail, paymentRailSpec } from '@sinnapi/ui';
-import ShieldIcon from '@mui/icons-material/Shield';
-import HandshakeIcon from '@mui/icons-material/Handshake';
-import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
+import { Button, Stack, Tooltip, isPaymentRail, paymentRailSpec } from '@sinnapi/ui';
 import type { MyEventModel } from '@/lib/types';
 import EventPaymentTermsDialog from '../organisms/EventPaymentTermsDialog';
-
+import EventTermsTag from '../atoms/EventTermsTag';
 type Props = { event: MyEventModel };
 
 /**
@@ -32,27 +29,7 @@ export default function EventPaymentTermsRow({ event }: Props) {
         <Tooltip
           title={spec ? spec.tagline : 'Set terms once and every booking here will use them'}
         >
-          <Chip
-            size="small"
-            variant={rail ? 'filled' : 'outlined'}
-            color={rail === 'escrow' ? 'secondary' : 'default'}
-            icon={
-              rail === 'escrow' ? (
-                <ShieldIcon />
-              ) : rail === 'direct' ? (
-                <HandshakeIcon />
-              ) : (
-                <PaymentsOutlinedIcon />
-              )
-            }
-            label={
-              rail === 'escrow'
-                ? 'Sinnapi escrow'
-                : rail === 'direct'
-                  ? 'Off platform'
-                  : 'Each booking chooses'
-            }
-          />
+          <EventTermsTag paymentType={event.payment_type} />
         </Tooltip>
 
         <Button size="small" variant="text" onClick={() => setOpen(true)}>

@@ -80,7 +80,6 @@ import type {
   EventDetailModel,
   EventTypeModel,
   EventTypeOption,
-  ReviewReportModel,
   MessageFlagModel,
   NotificationTemplateModel,
   SettingModel,
@@ -1707,19 +1706,6 @@ export async function fetchQuotationDocument(quotationId: string): Promise<Quota
   });
   if (error) throw error;
   return data as QuotationDocument;
-}
-
-export function useReviewReports() {
-  return useQuery({
-    queryKey: ['review-reports'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('review_reports')
-        .select('id,reason,status,created_at,reviews(id,rating,body,vendor_id)')
-        .order('created_at', { ascending: false });
-      return (data ?? []) as ReviewReportModel[];
-    },
-  });
 }
 
 export function useMessageFlags() {

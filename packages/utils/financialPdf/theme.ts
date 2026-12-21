@@ -20,6 +20,7 @@ export const INK = {
   body: rgb(PAPER.body),
   rule: rgb(PAPER.rule),
   hairline: rgb(PAPER.hairline),
+  tableHead: rgb(PAPER.tableHead),
   accent: rgb(PAPER.accent),
   band: rgb(PAPER.band),
   logoTile: rgb(PAPER.logoTile),

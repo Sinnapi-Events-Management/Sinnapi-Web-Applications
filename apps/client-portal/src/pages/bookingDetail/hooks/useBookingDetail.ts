@@ -3,7 +3,7 @@ import { useBreadcrumbTitle } from '@sinnapi/ui/router';
 import { useBooking, useVendorContact } from '@/hooks/queries';
 import { one } from '@/lib/rel';
 import type { VendorRefModel } from '@/lib/types';
-import { formatTimeWindow } from '../utils/timeWindow';
+import { formatTimeWindow } from '@/lib/timeWindow';
 
 /**
  * Everything the booking page renders, resolved in one place: the booking, the

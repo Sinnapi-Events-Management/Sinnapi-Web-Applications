@@ -1,7 +1,7 @@
 import {
+  CopyableCode,
   PaymentTermsChip,
   PaymentWindowChip,
-  Typography,
   type DataTableColumn,
   StatusChip,
 } from '@sinnapi/ui';
@@ -22,7 +22,7 @@ export const bookingColumns: DataTableColumn<BookingListModel>[] = [
     field: 'reference_no',
     headerName: 'Reference',
     sortable: true,
-    render: (b) => <Typography variant="body2">{b.reference_no ?? '—'}</Typography>,
+    render: (b) => <CopyableCode value={b.reference_no} label="booking code" />,
   },
   {
     field: 'vendor',

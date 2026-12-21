@@ -3,7 +3,7 @@ import type { EventCardModel } from '@/lib/types';
 
 /**
  * Budget bounds as entered, with a zero/negative minimum treated as "no
- * minimum" — "USh 0 – USh 8,000,000" reads as a typo; "Up to USh 8,000,000"
+ * minimum" — "UGX 0 – UGX 8,000,000" reads as a typo; "Up to UGX 8,000,000"
  * is what the planner meant.
  */
 function bounds(event: EventCardModel): { min: number | null; max: number | null } {
@@ -25,10 +25,17 @@ export function budgetLabel(event: EventCardModel): string | null {
   return null;
 }
 
-/** The localized currency symbol for a code (e.g. 'UGX' → 'USh'); code as fallback. */
+/**
+ * The prefix written before a compact amount: the ISO code ('UGX'), never the
+ * locale's symbol ('USh'), so budgets read like every other figure on the site.
+ */
 function currencySymbol(currency: string): string {
   try {
-    const part = new Intl.NumberFormat('en-UG', { style: 'currency', currency })
+    const part = new Intl.NumberFormat('en-UG', {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'code',
+    })
       .formatToParts(0)
       .find((p) => p.type === 'currency');
     return part?.value ?? currency;
@@ -59,8 +66,8 @@ function compactAmount(value: number): string {
 
 /**
  * Compact budget label for tight spaces (e.g. the highlights tile), e.g.
- * 'USh 8M – 15M' instead of 'USh 8,000,000 – USh 15,000,000'. Uses the currency
- * symbol once and stays short enough to sit on a single line in a tile.
+ * 'UGX 8M – 15M' instead of 'UGX 8,000,000 – UGX 15,000,000'. Uses the currency
+ * code once and stays short enough to sit on a single line in a tile.
  */
 export function compactBudgetLabel(event: EventCardModel): string | null {
   const { min, max } = bounds(event);

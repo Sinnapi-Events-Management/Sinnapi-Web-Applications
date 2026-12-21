@@ -24,8 +24,8 @@ export default function NotificationsMasterColumn({ page }: Props) {
         domainFilter={feed.domainFilter}
         availableDomains={feed.availableDomains}
         resultCount={feed.rows.length}
-        alerts={page.alerts}
-        chime={page.chime}
+        loaded={page.paging.loaded}
+        total={page.paging.total}
       />
       <NotificationFeed
         groups={feed.groups}

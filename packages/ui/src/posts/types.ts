@@ -20,6 +20,11 @@ export type PostAuthor = {
   avatar_url: string | null;
   slug: string | null;
   official: boolean;
+  /**
+   * A business whose public profile exists (active, visibility public). Only
+   * then may a portal link to it. Absent on rows from before 20261219000001.
+   */
+  listed?: boolean;
 };
 
 export type PostMedia = {
@@ -104,7 +109,17 @@ export type AuthorProfile = {
   follower_count: number | null;
   following_count: number | null;
   post_count: number;
+  /** A business's public facts (20261219000001). Null for people and Sinnapi. */
+  details?: AuthorDetails | null;
   viewer: { is_me: boolean; following: boolean; blocked: boolean };
+};
+
+export type AuthorDetails = {
+  category: string | null;
+  city: string | null;
+  /** Null until the business has a review. */
+  rating: number | null;
+  review_count: number;
 };
 
 /** A row of the "Businesses to follow" card. `following` is set client-side after a follow. */

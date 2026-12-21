@@ -25,6 +25,8 @@ export function useReviewResponseForm(
   const {
     control,
     handleSubmit,
+    setValue,
+    watch,
     formState: { isSubmitting },
   } = useZodForm(reviewResponseSchema, { defaultValues: toReviewResponseValues(existing) });
 
@@ -52,5 +54,16 @@ export function useReviewResponseForm(
     onSuccess();
   });
 
-  return { control, error, busy: isSubmitting, submit };
+  // Puts a starter line in the box, marked dirty so the vendor can edit it.
+  const applyStarter = (text: string) =>
+    setValue('body', text, { shouldDirty: true, shouldValidate: true });
+
+  return {
+    control,
+    error,
+    busy: isSubmitting,
+    submit,
+    applyStarter,
+    length: (watch('body') ?? '').trim().length,
+  };
 }

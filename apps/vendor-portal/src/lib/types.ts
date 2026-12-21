@@ -128,6 +128,10 @@ export type QuotationBookingModel = {
   start_time: string | null;
   end_time: string | null;
   location: string | null;
+  /** `direct` = paid off-platform, invisible to Sinnapi. Only on the single-booking read. */
+  payment_type?: 'direct' | 'escrow' | null;
+  /** Set once escrow funded. Only on the single-booking read. */
+  payment_settled_at?: string | null;
 };
 
 /**
@@ -932,11 +936,6 @@ export type OfferPerformanceModel = {
   booked_value: number;
 };
 
-export type ReviewResponseRel = {
-  id: string;
-  body: string | null;
-};
-
 export type ReviewModel = {
   id: string;
   rating: number;
@@ -944,8 +943,18 @@ export type ReviewModel = {
   body: string | null;
   status: string;
   created_at: string;
+  edited_at: string | null;
   client_id: string | null;
-  review_responses: ReviewResponseRel | ReviewResponseRel[] | null;
+  booking_id: string | null;
+  review_responses: BookingReviewResponseRel | BookingReviewResponseRel[] | null;
+  /** The booking the review was left on. `events` is null where RLS withholds it. */
+  bookings: {
+    reference_no: string | null;
+    event_date: string | null;
+    events: { title: string | null } | { title: string | null }[] | null;
+  } | null;
+  /** This vendor's own reports on the review (RLS hides everyone else's). */
+  review_reports: { status: string }[] | null;
 };
 
 /**

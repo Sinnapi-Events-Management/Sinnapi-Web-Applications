@@ -3,6 +3,7 @@ import { Avatar } from '@mui/material';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import { Box, Tooltip } from '@mui/material';
 import { initials } from '../schema/copy';
+import { goldToneSx } from './goldTone';
 import type { PostAuthor } from '../types';
 
 /**
@@ -18,21 +19,19 @@ export function PostAvatar({ author, size = 46 }: { author: PostAuthor; size?: n
       alt=""
       variant={isVendor ? 'rounded' : 'circular'}
       sx={(t) => ({
+        // A person's initials use the soft gold tone (7.2:1). Only without a
+        // photo, so a picture never gets a gold ring.
+        ...(!isVendor && !isSinnapi && !author.avatar_url ? goldToneSx : null),
         width: size,
         height: size,
         fontSize: size * 0.38,
         fontWeight: 700,
         borderRadius: isVendor ? '12px' : '50%',
-        bgcolor: isSinnapi
-          ? t.palette.primary.main
-          : isVendor
-            ? t.palette.primary.lightest
-            : t.palette.secondary.lighter,
-        color: isSinnapi
-          ? t.palette.primary.contrastText
-          : isVendor
-            ? t.palette.primary.main
-            : t.palette.secondary.dark,
+        ...(isSinnapi && {
+          bgcolor: t.palette.primary.main,
+          color: t.palette.primary.contrastText,
+        }),
+        ...(isVendor && { bgcolor: t.palette.primary.lightest, color: t.palette.primary.main }),
         '& img': { objectFit: isVendor ? 'contain' : 'cover', bgcolor: 'background.paper' },
       })}
     >

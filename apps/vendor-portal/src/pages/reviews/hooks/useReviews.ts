@@ -5,30 +5,21 @@ import {
   toAverageRating,
   toRatingBands,
   toReplyCounts,
-  toReviewKpis,
   toReviewRows,
+  toReviewStats,
 } from '../schema';
 
 /**
- * Every review this vendor has, joined to its author and measured.
+ * Every review this vendor has, joined to its author and booking, and measured.
  *
- * A review carries only its author's id — RLS keeps the profile row out of the
- * embed — so the names for the whole page come back in one directory call
- * rather than one per card. Every reviewer has a completed booking with this
- * vendor, so all of them resolve.
+ * Names come back in one directory call for the whole page (RLS keeps the
+ * profile row out of the embed). The directory is not part of the loading
+ * gate: a card reads "Client" for a moment rather than the page blanking until
+ * a secondary read lands.
  *
- * The directory is deliberately *not* part of the loading gate. A card whose
- * reviewer is still resolving reads "Client" for a moment; blanking the entire
- * page until a secondary read lands would hide the reviews, which are the whole
- * point of the screen, behind the names, which are the garnish.
- *
- * Everything derived — the score, the distribution, the tab counts, the KPI
- * row — is computed here from rows the page already holds, so no figure on this
- * screen can disagree with the list under it, and none of them costs a request.
- *
- * `now` ticks hourly rather than by the minute: the only clock-sensitive figure
- * is a 30-day window, and a minute tick would re-derive four metrics sixty
- * times an hour to move nothing.
+ * Every figure is derived here from rows already held, so nothing on the page
+ * can disagree with the list under it. `now` ticks hourly: the only
+ * clock-sensitive figure is a 30-day window.
  */
 export function useReviews(vendorId: string) {
   const { data, isLoading, error } = useVendorReviews(vendorId);
@@ -38,22 +29,20 @@ export function useReviews(vendorId: string) {
   const now = useNow(3_600_000);
 
   const rows = useMemo(() => toReviewRows(reviews, profiles), [reviews, profiles]);
-
-  const kpis = useMemo(() => toReviewKpis(rows, now), [rows, now]);
   const bands = useMemo(() => toRatingBands(rows), [rows]);
   const counts = useMemo(() => toReplyCounts(rows), [rows]);
-
+  const stats = useMemo(() => toReviewStats(rows, now), [rows, now]);
   const average = useMemo(() => toAverageRating(rows), [rows]);
   const publishedCount = useMemo(() => rows.filter((row) => row.isPublic).length, [rows]);
 
   return {
     rows,
-    /** The four figures above the list. */
-    kpis,
-    /** The five scores, highest first, for the breakdown card. */
+    /** The five scores, highest first, for the rating rail. */
     bands,
-    /** How many reviews sit under each reply tab. */
+    /** How many reviews sit under each tab. */
     counts,
+    /** To reply, reply rate, new in 30 days. */
+    stats,
     /** The score on the public profile, over published reviews only. */
     average,
     /** How many reviews clients can actually see — the denominator of `average`. */

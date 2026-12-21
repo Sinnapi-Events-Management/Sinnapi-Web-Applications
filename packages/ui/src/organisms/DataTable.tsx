@@ -139,7 +139,25 @@ export function DataTable<Row>({
           <LinearProgress sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 }} />
         )}
         <TableContainer sx={{ width: '100%', overflowX: 'auto' }}>
-          <Table size={size} stickyHeader={stickyHeader} sx={{ minWidth }}>
+          <Table
+            size={size}
+            stickyHeader={stickyHeader}
+            sx={{
+              minWidth,
+              // Row lines: a clear hairline between body rows in the theme's
+              // divider colour. MUI's default is a 12%-strength tint of the
+              // divider, which disappears on the light canvas and leaves wide
+              // rows hard to follow across. The last row has none: the pager's
+              // own top border, below, closes the table.
+              '& .MuiTableBody-root .MuiTableCell-root': {
+                borderBottom: 1,
+                borderColor: 'divider',
+              },
+              '& .MuiTableBody-root .MuiTableRow-root:last-of-type .MuiTableCell-root': {
+                borderBottom: 0,
+              },
+            }}
+          >
             <TableHead>
               <TableRow>
                 {columns.map((col) => {
@@ -197,7 +215,33 @@ export function DataTable<Row>({
                     key={getRowId(row)}
                     hover={Boolean(onRowClick)}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    sx={onRowClick ? { cursor: 'pointer' } : undefined}
+                    // A clickable row is reachable by keyboard too: Tab to it,
+                    // Enter or Space opens it. Only when the row itself has
+                    // focus, so Enter on a button inside a cell stays that
+                    // button's own.
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onKeyDown={
+                      onRowClick
+                        ? (ev) => {
+                            if (ev.target !== ev.currentTarget) return;
+                            if (ev.key === 'Enter' || ev.key === ' ') {
+                              ev.preventDefault();
+                              onRowClick(row);
+                            }
+                          }
+                        : undefined
+                    }
+                    sx={
+                      onRowClick
+                        ? {
+                            cursor: 'pointer',
+                            '&:focus-visible': {
+                              outline: (t) => `2px solid ${t.palette.secondary.main}`,
+                              outlineOffset: -2,
+                            },
+                          }
+                        : undefined
+                    }
                   >
                     {columns.map((col) => (
                       <TableCell key={col.field} align={col.align} sx={{ width: col.width }}>
@@ -222,6 +266,7 @@ export function DataTable<Row>({
 
       <TablePagination
         component="div"
+        sx={{ borderTop: 1, borderColor: 'divider' }}
         count={rowCount}
         page={page}
         rowsPerPage={pageSize}

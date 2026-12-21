@@ -2,12 +2,14 @@
 import { Box } from '@mui/material';
 import { PAPER } from '../paper';
 
-type Tone = 'neutral' | 'warning' | 'success' | 'void';
+type Tone = 'neutral' | 'warning' | 'success' | 'danger' | 'void';
 
 const TONES: Record<Tone, { bg: string; ink: string }> = {
   neutral: { bg: '#F1EEF3', ink: PAPER.muted },
   warning: { bg: PAPER.warningTint, ink: PAPER.warningInk },
   success: { bg: '#E7F4E8', ink: PAPER.successInk },
+  /** Overdue: the same red as the app's Overdue chip, so the page shows one colour per status. */
+  danger: { bg: '#FDE5E5', ink: PAPER.voidInk },
   void: { bg: '#FDE5E5', ink: PAPER.voidInk },
 };
 

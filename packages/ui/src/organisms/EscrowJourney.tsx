@@ -59,8 +59,12 @@ const STEPS: Step[] = [
   },
 ];
 
-/** How far through the four steps a given escrow status has reached. */
-function reached(status: string): number {
+/**
+ * How many of the four steps a given escrow status has completed (0–4).
+ * Exported so a list row's compact `EscrowProgress` and the full journey can
+ * never disagree about where the money is.
+ */
+export function escrowStepsDone(status: string): number {
   switch (status) {
     case 'initiated':
     case 'failed':
@@ -81,6 +85,11 @@ function reached(status: string): number {
       // are rendered by the banner rather than by advancing the track.
       return ORDER.indexOf(status as (typeof ORDER)[number]) >= 0 ? 1 : 0;
   }
+}
+
+/** Off the happy path: the track stops and a banner explains why. */
+export function isEscrowHalted(status: string): boolean {
+  return ['disputed', 'refunded', 'partially_refunded', 'failed'].includes(status);
 }
 
 export type EscrowJourneyProps = {
@@ -106,11 +115,11 @@ export type EscrowJourneyProps = {
  */
 export function EscrowJourney(props: EscrowJourneyProps) {
   const { status, dense } = props;
-  const done = reached(status);
+  const done = escrowStepsDone(status);
   const isDisputed = status === 'disputed';
   const isRefunded = status === 'refunded' || status === 'partially_refunded';
   const isFailed = status === 'failed';
-  const halted = isDisputed || isRefunded || isFailed;
+  const halted = isEscrowHalted(status);
 
   return (
     <Stack spacing={dense ? 1 : 2}>
@@ -238,5 +247,80 @@ function NextMilestone({
         {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </Box>
     </Typography>
+  );
+}
+
+/** What the compact bar says under itself for a stopped escrow. */
+const HALTED_LABEL: Record<string, string> = {
+  disputed: 'On hold',
+  refunded: 'Refunded',
+  partially_refunded: 'Partly refunded',
+  failed: 'Not paid',
+};
+
+export type EscrowProgressProps = {
+  status: string;
+  /** Hide the caption under the bar, e.g. where a status chip already says it. */
+  hideLabel?: boolean;
+};
+
+/**
+ * The escrow journey squeezed into one table cell: four segments (green when
+ * done, gold for the step in progress, grey ahead) and the step being worked
+ * on under them. Same rule as `EscrowJourney` (`escrowStepsDone`), so a row
+ * and the full view opened from it always agree.
+ *
+ * A halted escrow (dispute, refund, failed payment) keeps its segments but
+ * turns them grey with the reason as the caption, the way the full journey
+ * fades its track under a banner.
+ */
+export function EscrowProgress({ status, hideLabel }: EscrowProgressProps) {
+  const done = escrowStepsDone(status);
+  const halted = isEscrowHalted(status);
+  const current = STEPS[done];
+  const caption = halted
+    ? (HALTED_LABEL[status] ?? 'On hold')
+    : done >= STEPS.length
+      ? 'All steps done'
+      : `Next: ${current.label.toLowerCase()}`;
+  const spoken = halted
+    ? caption
+    : `${done} of ${STEPS.length} steps done${current ? `, next ${current.label.toLowerCase()}` : ''}`;
+
+  return (
+    <Box role="img" aria-label={`Escrow progress: ${spoken}`} sx={{ minWidth: 0 }}>
+      <Stack direction="row" spacing={0.5} aria-hidden>
+        {STEPS.map((step, i) => (
+          <Box
+            key={step.key}
+            sx={{
+              flex: 1,
+              height: 6,
+              borderRadius: 3,
+              minWidth: 14,
+              bgcolor: (t) =>
+                halted
+                  ? alpha(t.palette.text.primary, 0.12)
+                  : i < done
+                    ? t.palette.success.main
+                    : i === done
+                      ? t.palette.secondary.main
+                      : alpha(t.palette.text.primary, 0.1),
+            }}
+          />
+        ))}
+      </Stack>
+      {!hideLabel && (
+        <Typography
+          variant="caption"
+          color={halted ? 'error.main' : 'text.secondary'}
+          noWrap
+          aria-hidden
+          sx={{ display: 'block', mt: 0.5 }}
+        >
+          {caption}
+        </Typography>
+      )}
+    </Box>
   );
 }

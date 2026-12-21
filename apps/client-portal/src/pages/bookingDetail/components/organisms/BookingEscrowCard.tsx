@@ -44,7 +44,7 @@ export default function BookingEscrowCard({ booking }: Props) {
       title="Payment"
       icon={escrow ? <ShieldIcon /> : <AccountBalanceIcon />}
       accent={escrow ? 'success' : 'secondary'}
-      action={escrow ? <StatusChip status={escrow.status} /> : undefined}
+      action={escrow ? <StatusChip status={escrow.status} domain="clientEscrow" /> : undefined}
     >
       <Stack spacing={2.5}>
         {!escrow && (

@@ -152,3 +152,5 @@ export function useQuotationActions(quotation: QuotationDetailModel | null | und
           : null,
   };
 }
+
+export type QuotationActionsState = ReturnType<typeof useQuotationActions>;

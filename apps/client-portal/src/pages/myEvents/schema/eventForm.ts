@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { optionalDateField } from '@/lib/schema';
-import { BLANK_BUDGET, checkBudgetRange, eventBudgetShape, toBudgetColumns } from './eventBudget';
+import {
+  BLANK_BUDGET,
+  budgetValuesFromEvent,
+  checkBudgetRange,
+  eventBudgetShape,
+  toBudgetColumns,
+} from './eventBudget';
+import type { MyEventModel } from '@/lib/types';
 
 /**
  * The editable shape of a client-posted event.
@@ -68,5 +75,33 @@ export function toInsertPayload(values: EventFormValues, opts: { postedBy: strin
     ...toBudgetColumns(values),
     status: 'published',
     is_public: true,
+  };
+}
+
+/** Seeds the edit drawer from a stored event. */
+export function valuesFromEvent(event: MyEventModel): EventFormValues {
+  return {
+    title: event.title ?? '',
+    event_type_id: event.event_type_id ?? '',
+    event_date: event.event_date ?? '',
+    location: event.location ?? '',
+    description: event.description ?? '',
+    ...budgetValuesFromEvent(event),
+  };
+}
+
+/**
+ * The columns an edit writes. Status, visibility, source and ownership are
+ * left alone: editing the brief is not a way to republish a closed event or
+ * hand it to someone else. Payment terms have their own dialog and RPC.
+ */
+export function toUpdatePayload(values: EventFormValues) {
+  return {
+    title: values.title.trim(),
+    description: nullIfEmpty(values.description),
+    event_type_id: nullIfEmpty(values.event_type_id),
+    event_date: nullIfEmpty(values.event_date),
+    location: nullIfEmpty(values.location),
+    ...toBudgetColumns(values),
   };
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Box, Button, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
+import { Box, Button, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
@@ -13,17 +13,23 @@ import { useToggleLike, useToggleRepost } from '../hooks/postsApi';
 import { POST_ERRORS } from '../schema/copy';
 import type { Post } from '../types';
 
+// Ghost buttons: no visible box, so the 44px height is pure tap area.
 const actionSx = {
   minHeight: 44,
-  px: 1.5,
+  minWidth: 0,
+  px: 1,
   color: 'text.secondary',
   fontWeight: 600,
-  fontSize: '1rem',
+  fontSize: '0.95rem',
   borderRadius: 2,
+  '& .MuiButton-startIcon': { mr: 0.75 },
+  '& .MuiButton-startIcon > *:nth-of-type(1)': { fontSize: 20 },
 } as const;
 
 /**
- * Like, comment, repost, share. Likes are optimistic (the heart turns red
+ * Like, comment, repost grouped on the left, share alone on the right
+ * (the Instagram / Threads layout), so the icons never drift apart on wide
+ * cards. Like, comment, repost, share. Likes are optimistic (the heart turns red
  * before the server answers) and roll back if it refuses.
  */
 export function PostActionBar({
@@ -47,16 +53,7 @@ export function PostActionBar({
   const onError = (e: unknown) => notify.error(rpcErrorMessage(e, POST_ERRORS));
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        borderTop: 1,
-        borderColor: 'divider',
-        pt: 0.25,
-        mx: -1,
-      }}
-    >
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, mx: -1, mt: -0.5 }}>
       <Button
         sx={{ ...actionSx, ...(post.viewer.liked ? { color: 'error.main' } : null) }}
         startIcon={post.viewer.liked ? <FavoriteIcon /> : <FavoriteBorderIcon />}
@@ -112,9 +109,14 @@ export function PostActionBar({
           <ListItemText>Repost with your thoughts</ListItemText>
         </MenuItem>
       </Menu>
-      <Button sx={actionSx} startIcon={<IosShareIcon />} disabled={!live} onClick={onShare}>
-        Share
-      </Button>
+      <IconButton
+        aria-label="Share"
+        disabled={!live}
+        onClick={onShare}
+        sx={{ ml: 'auto', width: 44, height: 44, color: 'text.secondary' }}
+      >
+        <IosShareIcon sx={{ fontSize: 20 }} />
+      </IconButton>
     </Box>
   );
 }

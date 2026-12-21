@@ -175,7 +175,7 @@ const STATUS_LABELS: Readonly<Record<string, string>> = {
  * statuses, so a booking's plain words can only apply where the caller says the
  * status is a booking's.
  */
-export type StatusDomain = 'booking' | 'quotation' | 'vendorEscrow';
+export type StatusDomain = 'booking' | 'quotation' | 'vendorEscrow' | 'clientEscrow';
 
 /**
  * A booking's statuses in the words people use (decided 2026-11-17, all
@@ -210,6 +210,24 @@ const DOMAIN_LABELS: Readonly<Record<StatusDomain, Readonly<Record<string, strin
     disputed: 'Being checked',
     refunded: 'Returned to client',
     partially_refunded: 'Partly returned',
+  },
+  // Escrow as the *client* reads it — is my money safe, and has the vendor
+  // been paid (decided 2026-12-20). Without this the client saw "Awaiting
+  // Advance" and, once settled, the vendor's own "Paid to you".
+  clientEscrow: {
+    initiated: 'Not paid yet',
+    failed: 'Payment failed',
+    funded: 'Held safely',
+    held: 'Held safely',
+    awaiting_advance: 'Held safely',
+    advance_released: 'Advance sent',
+    release_requested: 'You approved',
+    admin_review: 'Being checked',
+    payout_approved: 'Paying vendor',
+    paid_out: 'Vendor paid',
+    disputed: 'Issue raised',
+    refunded: 'Refunded to you',
+    partially_refunded: 'Partly refunded',
   },
 };
 

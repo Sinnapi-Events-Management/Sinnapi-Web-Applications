@@ -1,174 +1,252 @@
+import { memo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { Avatar, Box, Paper, Stack, Typography } from '@sinnapi/ui';
+import { Avatar, Box, Button, Link, Paper, Stack, Typography } from '@sinnapi/ui';
 import StorefrontIcon from '@mui/icons-material/Storefront';
+import StarOutlineRounded from '@mui/icons-material/StarOutlineRounded';
+import EditNoteRounded from '@mui/icons-material/EditNoteRounded';
+import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import {
   RatingValue,
   StarRateRow,
   VendorReplyNote,
-  canEditReview,
+  editBlockedReason,
   type ReviewQueueRow,
 } from '@sinnapi/ui/reviews';
 import { formatDate } from '@/lib/config';
+import { useStartConversation } from '@/hooks/messaging/useStartConversation';
+import type { ReviewRowStatus } from '../../schema';
+import ReviewStatusPill from '../atoms/ReviewStatusPill';
+import ReviewWords from '../atoms/ReviewWords';
+import ReviewCardMenu from './ReviewCardMenu';
 
 type Props = {
   row: ReviewQueueRow;
+  status: ReviewRowStatus;
+  /** The big stars are open for changing an existing rating. */
+  isChanging: boolean;
   /** Saves the tapped rating against this booking, immediately. */
   onRate: (row: ReviewQueueRow, rating: number) => void;
-  /** Opens the composer for the optional headline and words. */
+  /** Opens the shared composer for the headline and words. */
   onAddWords: (row: ReviewQueueRow) => void;
-  /** This row's write is in flight. */
+  onStartChange: (row: ReviewQueueRow) => void;
+  onCancelChange: () => void;
   isSaving?: boolean;
-  /** This row was rated in this session, so it shows its confirmation. */
+  /** Saved during this visit, so the card confirms it. */
   justSaved?: boolean;
   /** This row's failed write, already a sentence. */
   error?: string | null;
 };
 
+/** Avatar width per breakpoint; the body lines up with the name beside it. */
+const AVATAR = { xs: 40, sm: 48 };
+
 /**
- * One booking in the client's review list, with its stars on it.
+ * One booking on My ratings (redesigned 2026-12-20).
  *
- * WHAT CHANGED. The card used to carry a "Rate this vendor" button that opened
- * a dialog with an empty rating, an empty headline and an empty review body —
- * four acts to express one opinion. The stars are on the card now and a tap
- * saves; the dialog is behind "Add a few words" for the clients who have some.
+ * TWO LOOKS, ONE CARD. A row waiting for its first rating shows the big
+ * one-tap stars: tapping one saves it, the flow clients asked for
+ * (see the reviews kit). A rated row shows the same compact stars whether it
+ * can still change or not, so rated cards no longer sit in two star sizes side
+ * by side. "Change rating" opens the big stars inline for one tap and folds
+ * them back once it saves.
  *
- * ONE CARD RATHER THAN TWO. The two states share everything that identifies the
- * row — the vendor, the event, the booking reference, the date — and differ only
- * in what hangs off the bottom. Two components would have been two copies of the
- * header, and the header is the part a client scans to find the booking they
- * mean.
+ * Status is a tag in the header, the review's words come before the buttons
+ * that change them, and the vendor's reply hangs off the bottom in the shared
+ * `VendorReplyNote`. Trips elsewhere (booking, vendor, chat) live in the •••
+ * menu.
  *
- * The vendor's name links to their profile. A client who has just been asked to
- * rate someone often wants to look at them again first, and that was previously
- * a trip through Discover and a search.
+ * On phones the body uses the card's full width, with no indent under the
+ * avatar, so the five big stars fit on a 320px screen. From `sm` it lines up
+ * with the vendor's name.
  */
-export default function ReviewQueueCard({
+function ReviewQueueCard({
   row,
+  status,
+  isChanging,
   onRate,
   onAddWords,
+  onStartChange,
+  onCancelChange,
   isSaving = false,
   justSaved = false,
   error,
 }: Props) {
-  const reviewed = Boolean(row.review_id);
-  const editable = canEditReview({ status: row.review_status, isLocked: row.is_locked });
-  // Tappable for a first rating and for a change to one, because both are the
-  // same gesture and the same write. Only a vendor's reply closes the stars.
-  const canTap = !reviewed || editable;
+  const chat = useStartConversation();
+  const vendorName = row.vendor_name ?? 'Vendor';
+  const bigStars = status === 'waiting' || status === 'just-rated' || isChanging;
+  const wordsLabel = row.review_title || row.review_body ? 'Edit your words' : 'Add a few words';
+  const ratedOn = row.review_edited_at ?? row.review_created_at;
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
+    <Paper
+      component="article"
+      variant="outlined"
+      aria-label={`${vendorName}, ${row.reference_no ?? 'booking'}`}
+      sx={{
+        p: { xs: 2, sm: 2.5 },
+        borderRadius: 3,
+        transition: 'border-color .15s ease',
+        // Waiting rows get a faint gold edge: the one thing on the page to do.
+        borderColor: status === 'waiting' ? 'secondary.light' : 'divider',
+      }}
+    >
+      {/* ── Header: who, which job, where it stands ─────────────────────── */}
       <Stack direction="row" spacing={1.5} alignItems="flex-start">
         <Avatar
           src={row.vendor_image_url ?? undefined}
-          alt={row.vendor_name ?? 'Vendor'}
-          sx={{ width: 44, height: 44 }}
+          alt=""
+          sx={{ width: AVATAR, height: AVATAR, bgcolor: 'action.hover', color: 'text.secondary' }}
         >
           <StorefrontIcon fontSize="small" />
         </Avatar>
 
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={{ xs: 0.25, sm: 1 }}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'baseline' }}
-          >
-            <Typography variant="subtitle1" sx={{ minWidth: 0 }}>
-              {row.vendor_slug ? (
-                <RouterLink
-                  to={`/vendors/${row.vendor_slug}`}
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  {row.vendor_name ?? 'Vendor'}
-                </RouterLink>
-              ) : (
-                (row.vendor_name ?? 'Vendor')
-              )}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {formatDate(row.event_date)}
-            </Typography>
-          </Stack>
-
-          <Typography variant="body2" color="text.secondary">
-            {row.event_title ? `${row.event_title} · ` : ''}
-            Booking{' '}
-            <RouterLink
-              to={`/bookings/${row.booking_id}`}
-              style={{ color: 'inherit', textDecoration: 'underline' }}
-            >
-              {row.reference_no ?? row.booking_id.slice(0, 8)}
-            </RouterLink>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
+            {row.vendor_slug ? (
+              <Link
+                component={RouterLink}
+                to={`/discover/vendors/${row.vendor_slug}`}
+                color="inherit"
+                underline="hover"
+              >
+                {vendorName}
+              </Link>
+            ) : (
+              vendorName
+            )}
           </Typography>
 
-          {canTap ? (
-            <Box sx={{ mt: 1 }}>
-              <StarRateRow
-                value={row.rating}
-                onRate={(rating) => onRate(row, rating)}
-                isSaving={isSaving}
-                justSaved={justSaved}
-                onAddWords={() => onAddWords(row)}
-                addWordsLabel={row.review_body ? 'Change your words' : 'Add a few words'}
-                error={error}
-              />
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 0.25, overflowWrap: 'anywhere' }}
+          >
+            {[row.event_title, row.event_date ? formatDate(row.event_date) : null]
+              .filter(Boolean)
+              .join(' · ')}
+            {(row.event_title || row.event_date) && ' · '}
+            <Link
+              component={RouterLink}
+              to={`/bookings/${row.booking_id}`}
+              color="inherit"
+              underline="hover"
+              sx={{ fontFamily: 'monospace', fontSize: '0.8125rem', letterSpacing: 0.3 }}
+            >
+              {row.reference_no ?? row.booking_id.slice(0, 8)}
+            </Link>
+          </Typography>
 
-              {/* Shown under the stars rather than inside them: once there are
-                  words, they are the review, and the stars are its score. */}
-              {row.review_title && (
-                <Typography variant="subtitle2" sx={{ mt: 0.5 }}>
-                  {row.review_title}
-                </Typography>
-              )}
-              {row.review_body && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 0.25, whiteSpace: 'pre-line' }}
-                >
-                  {row.review_body}
-                </Typography>
-              )}
-            </Box>
-          ) : (
-            // Rated, and the vendor has replied — so the stars are a record
-            // now. They stay on screen read-only, because a rating that
-            // disappears once it is final looks like a rating that was lost.
-            <Box sx={{ mt: 1.25 }}>
-              <RatingValue rating={row.rating} size="medium" withLabel />
-              {row.review_title && (
-                <Typography variant="subtitle2" sx={{ mt: 0.5 }}>
-                  {row.review_title}
-                </Typography>
-              )}
-              {row.review_body && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 0.25, whiteSpace: 'pre-line' }}
-                >
-                  {row.review_body}
-                </Typography>
-              )}
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                {row.is_locked ? 'Final — the vendor replied.' : 'This rating was taken down.'}
-              </Typography>
-            </Box>
-          )}
-
-          {row.reply_body && (
-            <Box sx={{ mt: 1.25 }}>
-              <VendorReplyNote
-                body={row.reply_body}
-                vendorName={row.vendor_name}
-                repliedAt={row.reply_at}
-                vendorAvatar={row.vendor_image_url}
-              />
-            </Box>
-          )}
+          {/* Phones: the tag drops under the meta line instead of squeezing the name. */}
+          <Box sx={{ display: { xs: 'block', sm: 'none' }, mt: 0.75 }}>
+            <ReviewStatusPill status={status} />
+          </Box>
         </Box>
+
+        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+            <ReviewStatusPill status={status} />
+          </Box>
+          <ReviewCardMenu
+            row={row}
+            onMessage={() => void chat.messageVendor(row.vendor_id)}
+            isOpeningChat={chat.isBusy}
+          />
+        </Stack>
+      </Stack>
+
+      {/* ── Body ─────────────────────────────────────────────────────────── */}
+      <Stack spacing={1.5} sx={{ mt: 1.5, pl: { xs: 0, sm: `${AVATAR.sm + 12}px` } }}>
+        {bigStars ? (
+          <Box>
+            <StarRateRow
+              value={row.rating}
+              onRate={(rating) => onRate(row, rating)}
+              isSaving={isSaving}
+              justSaved={justSaved && !isChanging}
+              // While changing, the words have their own button below.
+              onAddWords={isChanging ? undefined : () => onAddWords(row)}
+              addWordsLabel={wordsLabel}
+              error={error}
+            />
+            {isChanging && (
+              <Button size="small" color="inherit" onClick={onCancelChange} sx={{ mt: 0.5 }}>
+                Keep {row.rating} {row.rating === 1 ? 'star' : 'stars'}
+              </Button>
+            )}
+          </Box>
+        ) : (
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: 'wrap', rowGap: 0.5 }}
+          >
+            <RatingValue rating={row.rating} size="medium" withLabel />
+            {ratedOn && (
+              <Typography variant="caption" color="text.secondary">
+                · {row.review_edited_at ? 'Changed' : 'Rated'} {formatDate(ratedOn)}
+              </Typography>
+            )}
+            {justSaved && (
+              <Stack direction="row" alignItems="center" spacing={0.5}>
+                <CheckCircleRounded sx={{ fontSize: 16, color: 'success.main' }} />
+                <Typography variant="caption" color="text.secondary">
+                  Saved
+                </Typography>
+              </Stack>
+            )}
+          </Stack>
+        )}
+
+        <ReviewWords title={row.review_title} body={row.review_body} />
+
+        {/* Buttons that change the rating come after what they change. */}
+        {status === 'editable' && !isChanging && (
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', ml: -0.75 }}>
+            <Button
+              size="small"
+              startIcon={<StarOutlineRounded />}
+              onClick={() => onStartChange(row)}
+            >
+              Change rating
+            </Button>
+            <Button size="small" startIcon={<EditNoteRounded />} onClick={() => onAddWords(row)}>
+              {wordsLabel}
+            </Button>
+          </Stack>
+        )}
+        {status === 'editable' && isChanging && (
+          <Box sx={{ ml: -0.75 }}>
+            <Button size="small" startIcon={<EditNoteRounded />} onClick={() => onAddWords(row)}>
+              {wordsLabel}
+            </Button>
+          </Box>
+        )}
+
+        {status === 'taken-down' && (
+          <Typography variant="body2" color="text.secondary">
+            {editBlockedReason({ status: row.review_status, isLocked: row.is_locked })}
+          </Typography>
+        )}
+
+        {row.reply_body?.trim() && (
+          <VendorReplyNote
+            body={row.reply_body}
+            vendorName={row.vendor_name}
+            repliedAt={row.reply_at}
+            vendorAvatar={row.vendor_image_url}
+          />
+        )}
+
+        {chat.error && (
+          <Typography variant="body2" color="error">
+            {chat.error}
+          </Typography>
+        )}
       </Stack>
     </Paper>
   );
 }
+
+export default memo(ReviewQueueCard);
