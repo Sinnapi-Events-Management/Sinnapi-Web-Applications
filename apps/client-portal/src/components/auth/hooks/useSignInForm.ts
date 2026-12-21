@@ -4,9 +4,10 @@ import { useZodForm, useCaptcha } from '@sinnapi/ui/forms';
 import { signInToPortal } from '@/auth/portalAccess';
 import { safeReturnTo } from '@/auth/returnTo';
 import { signInSchema, emptySignInValues } from '../schema';
+import { HOME_PATH } from '@/lib/config';
 
 /** Where to land when the sign-in link carried no `returnTo`. */
-const DEFAULT_DESTINATION = '/dashboard';
+const DEFAULT_DESTINATION = HOME_PATH;
 
 /**
  * Password sign-in state machine: validates the credentials shape, submits them

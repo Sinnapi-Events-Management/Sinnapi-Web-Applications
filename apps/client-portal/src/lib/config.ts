@@ -1,4 +1,5 @@
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import DynamicFeedIcon from '@mui/icons-material/DynamicFeed';
 import SearchIcon from '@mui/icons-material/Search';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import EventNoteIcon from '@mui/icons-material/EventNote';
@@ -31,6 +32,13 @@ export const APP = {
   vendorPortalUrl: (import.meta.env.VITE_VENDOR_PORTAL_URL as string | undefined) ?? null,
 };
 
+/**
+ * Where a signed-in client lands when nothing asks for somewhere else: after
+ * sign-up, sign-in (unless `returnTo` says otherwise), a password reset, or a
+ * press on the logo. The feed since posts phase 4.
+ */
+export const HOME_PATH = '/posts';
+
 // Nav shape is owned by the shared `PortalShell`, so admin, client and vendor
 // configs stay interchangeable. Aliased for readability at the call sites.
 export type NavItem = PortalNavItem;
@@ -45,6 +53,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Overview',
     items: [
+      // First because it is where a client lands after signing in.
+      { label: 'Posts', to: '/posts', icon: DynamicFeedIcon },
       { label: 'Dashboard', to: '/dashboard', icon: DashboardIcon },
       { label: 'Discover', to: '/discover', icon: SearchIcon },
       // Beside Discover rather than under Planning: both answer "who should I
@@ -106,6 +116,10 @@ export function formatMoney(
     return new Intl.NumberFormat('en-UG', {
       style: 'currency',
       currency: cur,
+      // "UGX 910,800", never the locale's "USh" (user's call, 2026-12-20, all
+      // apps): the code is what banks, mobile money and our printed documents
+      // use, and it matches the shared `formatAmount` in @sinnapi/ui.
+      currencyDisplay: 'code',
       maximumFractionDigits: cur === 'UGX' ? 0 : 2,
     }).format(amount);
   } catch {

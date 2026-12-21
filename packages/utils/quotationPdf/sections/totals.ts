@@ -15,7 +15,7 @@ export function totalsHeight(doc: QuotationPdfDocument): number {
 /**
  * Zero rows are dropped rather than printed.
  *
- * "Discount USh 0" and "Tax USh 0" told the reader nothing and took two of the
+ * "Discount UGX 0" and "Tax UGX 0" told the reader nothing and took two of the
  * four lines in the most-read block on the page. A quote with neither now shows
  * subtotal and total, which is the whole truth of it.
  */

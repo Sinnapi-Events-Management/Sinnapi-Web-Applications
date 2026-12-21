@@ -1,93 +1,87 @@
-import { Box, QueryState, Typography } from '@sinnapi/ui';
-import { EmptyState } from '@sinnapi/ui/router';
+import { useEffect, useState } from 'react';
+import { Box, QueryState } from '@sinnapi/ui';
+import type { ReplyFilter } from '../../schema';
 import { useReviews } from '../../hooks/useReviews';
 import { useReviewFilters } from '../../hooks/useReviewFilters';
-import ReviewsSummary from './ReviewsSummary';
+import RatingRail from './RatingRail';
 import ReviewsToolbar from './ReviewsToolbar';
-import ReviewsList from './ReviewsList';
+import ReviewsList, { ReviewsSkeleton } from './ReviewsList';
+import { ReviewsAllReplied, ReviewsFirstRun, ReviewsTabEmpty } from './ReviewsEmpty';
+
+/** Clears the portal's top bar when the rail sticks (same as the quote page). */
+const RAIL_STICKY_TOP = 88;
 
 /**
- * The reviews screen for one vendor: what the reviews add up to, the controls
- * over them, and the reviews themselves.
+ * The reviews screen for one vendor (redesigned 2026-12-20, user's choices):
+ * a sticky rating rail beside the list from `lg`, the same card above the list
+ * below it; To reply / Replied / All tabs with search and sort; one column of
+ * review cards.
  *
- * All of the state is in two hooks — `useReviews` for the joined rows and every
- * figure derived from them, `useReviewFilters` for the three controls — so this
- * component is the arrangement and nothing else. That split is what keeps a
- * keystroke in the search box from re-deriving the average and the
- * distribution, and lets the layout change without anyone re-reading how a
- * score is computed.
+ * WHAT WENT. The pinned "Waiting for your reply" section above the score. It
+ * showed the owed reviews a second time, vanished when the To reply tab was
+ * picked (so the list jumped), and counted reviews moderation had pulled,
+ * which the cards themselves did not. The To reply tab, opened by default
+ * while anything is owed, now does that job alone.
  *
- * A vendor with no reviews at all gets the empty state on its own. Four zeroes,
- * an empty distribution and a toolbar filtering nothing is a worse first screen
- * than one sentence explaining where reviews come from — and it is also the
- * screen every vendor sees on their first day, so it is worth getting right.
- *
- * The empty state points at Bookings rather than at nothing. Reviews are
- * written off completed bookings, so the only thing a vendor can actually do
- * about having none is to go and deliver one.
+ * State is in two hooks: `useReviews` for the rows and every figure,
+ * `useReviewFilters` for the controls, so a keystroke in search never
+ * re-derives the score.
  */
 export default function ReviewsWorkspace({ vendorId }: { vendorId: string }) {
-  const { rows, bands, counts, average, publishedCount, isLoading, error, isEmpty } =
+  const { rows, bands, counts, stats, average, publishedCount, isLoading, error, isEmpty } =
     useReviews(vendorId);
-  const filters = useReviewFilters(rows);
+  // The default tab is decided once, on the first load: answering the last
+  // owed review must not flip the default to All and move the vendor off the
+  // tab they are working (they see "All replied" instead).
+  const [firstTab, setFirstTab] = useState<ReplyFilter | null>(null);
+  useEffect(() => {
+    if (firstTab === null && !isLoading) setFirstTab(counts['to-reply'] > 0 ? 'to-reply' : 'all');
+  }, [firstTab, isLoading, counts]);
+  const filters = useReviewFilters(rows, firstTab ?? 'to-reply');
 
-  // Reviews waiting for an answer come first (2026-11-17) — they were last.
-  // Shown once: the list below leaves them out while they lead the page.
-  const awaiting = rows.filter((r) => r.reply === null);
-  const showWaiting = awaiting.length > 0 && filters.reply !== 'awaiting';
-  const listRows = showWaiting ? filters.visible.filter((r) => r.reply !== null) : filters.visible;
+  const renderList = () => {
+    if (filters.visible.length > 0) return <ReviewsList rows={filters.visible} />;
+    if (filters.reply === 'to-reply' && !filters.isNarrowed) {
+      return <ReviewsAllReplied onSeeAll={() => filters.setReply('all')} />;
+    }
+    return (
+      <ReviewsTabEmpty
+        tab={filters.reply}
+        narrowed={filters.isNarrowed}
+        onClear={filters.clearAll}
+      />
+    );
+  };
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
+    <QueryState isLoading={isLoading} error={error} loadingFallback={<ReviewsSkeleton />}>
       {isEmpty ? (
-        <EmptyState
-          title="No reviews yet"
-          description="Clients can review you once a booking is complete. Every review lands here, and replying to it is what turns a good one into proof and a hard one into a recovery."
-          ctaLabel="View your bookings"
-          ctaHref="/bookings"
-        />
+        <ReviewsFirstRun />
       ) : (
-        <>
-          {showWaiting && (
-            <Box component="section" sx={{ mb: 3 }}>
-              <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 1 }}>
-                Waiting for your reply ({awaiting.length})
-              </Typography>
-              <ReviewsList
-                rows={awaiting}
-                isFilteredEmpty={false}
-                onClearFilters={filters.clearAll}
-              />
-            </Box>
-          )}
+        <Box
+          sx={{
+            display: 'grid',
+            gap: { xs: 2.5, lg: 3 },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '300px minmax(0, 1fr)' },
+            alignItems: 'start',
+          }}
+        >
+          <Box sx={{ position: { lg: 'sticky' }, top: { lg: RAIL_STICKY_TOP }, minWidth: 0 }}>
+            <RatingRail
+              average={average}
+              publishedCount={publishedCount}
+              bands={bands}
+              stats={stats}
+              star={filters.star}
+              onSelectStar={filters.toggleStar}
+            />
+          </Box>
 
-          <ReviewsSummary
-            bands={bands}
-            average={average}
-            publishedCount={publishedCount}
-            star={filters.star}
-            onSelectStar={filters.toggleStar}
-          />
-
-          <ReviewsToolbar
-            reply={filters.reply}
-            counts={counts}
-            onReply={filters.setReply}
-            term={filters.term}
-            onTerm={filters.setTerm}
-            onClearTerm={filters.clearTerm}
-            sort={filters.sort}
-            onSort={filters.setSort}
-            star={filters.star}
-            onClearStar={() => filters.toggleStar(filters.star)}
-          />
-
-          <ReviewsList
-            rows={listRows}
-            isFilteredEmpty={filters.isFilteredEmpty}
-            onClearFilters={filters.clearAll}
-          />
-        </>
+          <Box sx={{ minWidth: 0 }}>
+            <ReviewsToolbar counts={counts} filters={filters} />
+            {renderList()}
+          </Box>
+        </Box>
       )}
     </QueryState>
   );

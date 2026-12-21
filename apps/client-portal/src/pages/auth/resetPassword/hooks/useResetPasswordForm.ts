@@ -4,6 +4,7 @@ import { useZodForm } from '@sinnapi/ui/forms';
 import { supabase } from '@/lib/supabase';
 import { RESET_LINK_STALE_MESSAGE, updateOwnPassword } from '@sinnapi/utils/passwordWrite';
 import { resetPasswordSchema, emptyResetPasswordValues } from '../schema';
+import { HOME_PATH } from '@/lib/config';
 
 /**
  * The write half of the reset flow: validate the new password, set it, and drop
@@ -32,7 +33,7 @@ export function useResetPasswordForm() {
       setError(failure);
       return;
     }
-    navigate('/dashboard', { replace: true });
+    navigate(HOME_PATH, { replace: true });
   });
 
   return { control, error, submitting: isSubmitting, submit };

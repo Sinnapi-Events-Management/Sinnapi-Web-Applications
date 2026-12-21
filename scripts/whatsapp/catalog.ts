@@ -100,6 +100,9 @@ export const SAMPLES: Record<string, string> = {
   approved_amount_money: 'UGX 1,500,000',
   final_amount_money: 'UGX 1,500,000',
   withheld_amount_money: 'UGX 215,000',
+  actor_summary: 'Grace Achieng and 2 others',
+  comment_excerpt: 'Beautiful setup, which venue was this?',
+  post_excerpt: 'Our new canopy setup for 300 guests at Speke Resort',
 };
 
 export const TEMPLATES: WhatsAppTemplateSpec[] = [
@@ -397,6 +400,39 @@ export const TEMPLATES: WhatsAppTemplateSpec[] = [
     trigger: 'message.support_received.admin',
     title: 'New support request',
     text: '{{sender_name}}, a {{sender_kind_label}} account, has written to Sinnapi support.',
+  },
+  // ── Posts (feed) ────────────────────────────────────────────────────────
+  // One row each serves clients and vendors; the audience only picks the
+  // portal the link opens. Likes, reposts and new followers are in-app only.
+  {
+    trigger: 'post.commented',
+    title: 'New comment on your post',
+    text: '{{actor_summary}} commented on your post: "{{comment_excerpt}}".',
+  },
+  {
+    trigger: 'post.comment_replied',
+    title: 'New reply to your comment',
+    text: '{{actor_summary}} replied to your comment: "{{comment_excerpt}}".',
+  },
+  {
+    trigger: 'post.held',
+    title: 'Your post is waiting for review',
+    text: 'Sinnapi checks some posts before they go out, such as those with videos, links or contact details. Your post "{{post_excerpt}}" will appear once it has been checked.',
+  },
+  {
+    trigger: 'post.approved',
+    title: 'Your post is live',
+    text: 'Your post "{{post_excerpt}}" has been checked and is now on the feed.',
+  },
+  {
+    trigger: 'post.hidden',
+    title: 'Your post is hidden for review',
+    text: 'Several people reported your post "{{post_excerpt}}". It is hidden while Sinnapi reviews it, and we will tell you the outcome.',
+  },
+  {
+    trigger: 'post.removed',
+    title: 'Your post was removed',
+    text: 'Sinnapi removed your post "{{post_excerpt}}". Reason: {{reason}}. If you think this is a mistake, message Sinnapi support in the app.',
   },
   {
     trigger: 'message.support_ack',

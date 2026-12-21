@@ -17,7 +17,7 @@ type Props = {
  * PostgREST that way whenever precision would be lost in a JS number — while
  * `formatMoney` takes a number. Coercing here keeps that conversion in one
  * place, and a value that is not a finite number renders as an em dash rather
- * than `USh NaN`: "we do not know" and "nothing" are different statements to
+ * than `UGX NaN`: "we do not know" and "nothing" are different statements to
  * make about money.
  */
 function money(amount: number | string | null | undefined, currency: string): string {
@@ -43,10 +43,10 @@ function longDate(value: string | null): string | null {
  * branches that belong in a hook a test can call, not in JSX.
  *
  * Amounts are formatted here, once, through the portal's own `formatMoney`.
- * The breakdown is handed the same function so its line items read `USh` like
- * the total above them; the shared `MoneyBreakdown` otherwise prints the ISO
- * code, which is how the old card showed `USh 500,000` as its headline and
- * `UGX 400,000` in the itemisation directly beneath.
+ * The breakdown is handed the same function so its line items are written
+ * exactly like the total above them (the old card once showed `USh 500,000`
+ * as its headline and `UGX 400,000` directly beneath; both print the ISO code
+ * now).
  */
 export function usePaymentConfirmed({ payment, escrow, isEscrowLoading, email }: Props) {
   return useMemo(() => {

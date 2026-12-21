@@ -1067,21 +1067,6 @@ export type QuotationStatusEventModel = {
 
 // --- moderation -------------------------------------------------------------
 
-export type ReviewRef = {
-  id: string;
-  rating: number | null;
-  body: string | null;
-  vendor_id: string | null;
-};
-
-export type ReviewReportModel = {
-  id: string;
-  reason: string;
-  status: string;
-  created_at: string | null;
-  reviews: ReviewRef | ReviewRef[] | null;
-};
-
 export type MessageRef = {
   id: string;
   body: string | null;

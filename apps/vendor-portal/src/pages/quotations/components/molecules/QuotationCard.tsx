@@ -1,4 +1,4 @@
-import { Box, Skeleton, RecordCard, StatusChip, Typography } from '@sinnapi/ui';
+import { Box, CopyableCode, Skeleton, RecordCard, StatusChip, Typography } from '@sinnapi/ui';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { formatDate, formatMoney } from '@/lib/config';
 import { relativeDay } from '@/lib/bookingCopy';
@@ -61,6 +61,11 @@ export default function QuotationCard({ quotation: q, clientName, booking, onOpe
         )
       }
       onClick={onOpen}
+      // The quote code with a copy button, under the tappable area so copying
+      // never opens the quote (same as the bookings cards).
+      extra={
+        q.reference_no ? <CopyableCode value={q.reference_no} label="quote code" /> : undefined
+      }
     />
   );
 }

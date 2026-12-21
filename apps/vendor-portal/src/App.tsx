@@ -16,6 +16,9 @@ import EscrowPolicy from '@/pages/escrowPolicy';
 import Privacy from '@/pages/privacy';
 
 import Dashboard from '@/pages/dashboard';
+import Posts from '@/pages/posts';
+import PostDetail from '@/pages/postDetail';
+import PostAuthor from '@/pages/postAuthor';
 import Onboarding from '@/pages/onboarding';
 import GettingStarted from '@/pages/gettingStarted';
 import Subscription from '@/pages/subscription';
@@ -101,6 +104,12 @@ export default function App() {
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          {/* Same paths as the client portal, so shared links read alike. */}
+          <Route path="/posts" element={<Posts />} />
+          <Route path="/posts/sinnapi" element={<PostAuthor kind="sinnapi" />} />
+          <Route path="/posts/people/:id" element={<PostAuthor kind="person" />} />
+          <Route path="/posts/businesses/:id" element={<PostAuthor kind="vendor" />} />
+          <Route path="/posts/:id" element={<PostDetail />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/getting-started" element={<GettingStarted />} />
           <Route path="/subscription" element={<Subscription />} />

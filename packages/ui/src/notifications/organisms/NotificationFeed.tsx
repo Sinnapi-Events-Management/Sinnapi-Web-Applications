@@ -1,5 +1,6 @@
 'use client';
-import { Stack, Box, Alert } from '@mui/material';
+import type { ReactNode } from 'react';
+import { Stack, Box, Alert, Paper } from '@mui/material';
 import { NotificationRow } from '../molecules/NotificationRow';
 import { NotificationRowSkeleton } from '../molecules/NotificationRowSkeleton';
 import { DayGroupHeader } from '../molecules/DayGroupHeader';
@@ -48,6 +49,10 @@ export type NotificationFeedProps = {
  * arrivals buffer all arrive as props, which is what lets the client and vendor
  * portals render the same column while fetching through their own clients.
  *
+ * Rows live in one framed surface split by hairlines (2026-12-20) — the same
+ * flat list as the Messages inbox — with each day's sticky band inside the
+ * frame, rather than a stack of separately bordered cards with gaps.
+ *
  * The arrivals pill and the selection bar both sit above the list and both
  * stick, in that order: an arrival is news about the feed, a selection is a
  * pending action on it, and the action must never be scrolled out of reach
@@ -73,11 +78,13 @@ export function NotificationFeed({
 }: NotificationFeedProps) {
   if (isLoading) {
     return (
-      <Stack spacing={1.25}>
+      <ListFrame label="Loading notifications">
         {Array.from({ length: 6 }).map((_, i) => (
-          <NotificationRowSkeleton key={i} />
+          <Box component="li" key={i} sx={ROW_LINE}>
+            <NotificationRowSkeleton />
+          </Box>
         ))}
-      </Stack>
+      </ListFrame>
     );
   }
 
@@ -107,30 +114,65 @@ export function NotificationFeed({
         // matches may simply live in pages that have not been fetched yet.
         <NotificationEmpty {...empty} filtered={isFiltered} />
       ) : (
-        groups.map((group) => (
-          <Box key={group.key}>
-            <DayGroupHeader label={group.label} count={group.items.length} />
-            <Stack spacing={1.25} sx={{ mt: 0.5 }}>
-              {group.items.map((n) => (
-                <NotificationRow
-                  key={n.id}
-                  notification={n}
-                  active={n.id === activeId}
-                  onOpen={onOpen}
-                  selected={selection.isSelected(n.id)}
-                  onToggleSelected={selection.toggle}
-                  selectionActive={selection.active}
-                  onToggleRead={onToggleRead}
-                  target={resolveTarget(n)}
-                  onOpenTarget={onOpenTarget}
-                />
-              ))}
-            </Stack>
-          </Box>
-        ))
+        <ListFrame label="Notifications">
+          {groups.map((group) => (
+            <Box component="li" key={group.key} sx={GROUP_LINE}>
+              <DayGroupHeader label={group.label} count={group.items.length} />
+              <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                {group.items.map((n) => (
+                  <Box component="li" key={n.id} sx={ROW_LINE}>
+                    <NotificationRow
+                      notification={n}
+                      active={n.id === activeId}
+                      onOpen={onOpen}
+                      selected={selection.isSelected(n.id)}
+                      onToggleSelected={selection.toggle}
+                      selectionActive={selection.active}
+                      onToggleRead={onToggleRead}
+                      target={resolveTarget(n)}
+                      onOpenTarget={onOpenTarget}
+                      busy={busy}
+                    />
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          ))}
+        </ListFrame>
       )}
 
       <NotificationLoadMore paging={paging} />
     </Stack>
+  );
+}
+
+/** Closes the previous day's last row; the first band sits on the frame's edge. */
+const GROUP_LINE = {
+  listStyle: 'none',
+  '&:not(:first-of-type)': { borderTop: 1, borderColor: 'divider' },
+} as const;
+
+/** A hairline under every row but a group's last; the next band or the frame closes it. */
+const ROW_LINE = {
+  listStyle: 'none',
+  borderBottom: 1,
+  borderColor: 'divider',
+  '&:last-of-type': { borderBottom: 0 },
+} as const;
+
+/**
+ * The outlined surface holding the whole feed.
+ *
+ * `overflow: clip`, not `hidden`, rounds the corners: `hidden` makes the frame
+ * a scroll container, and the sticky day bands would then stick to a box that
+ * never scrolls instead of to the column that does.
+ */
+function ListFrame({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'clip' }}>
+      <Box component="ul" aria-label={label} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {children}
+      </Box>
+    </Paper>
   );
 }

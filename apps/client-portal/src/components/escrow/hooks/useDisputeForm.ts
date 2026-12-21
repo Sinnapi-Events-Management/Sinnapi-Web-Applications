@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useZodForm } from '@sinnapi/ui/forms';
 import { supabase } from '@/lib/supabase';
+import { escrowErrorMessage } from '@/hooks/queries';
 import { disputeFormSchema, emptyDisputeValues } from '../schema';
 
 /**
@@ -26,10 +27,12 @@ export function useDisputeForm(escrowId: string, onSuccess: () => void) {
       p_reason: reason.trim(),
     });
     if (rpcError) {
-      setError(rpcError.message);
+      // Postgres exception text is a wire format, not a sentence for a client.
+      setError(escrowErrorMessage(rpcError));
       return;
     }
     qc.invalidateQueries({ queryKey: ['escrow'] });
+    qc.invalidateQueries({ queryKey: ['booking-escrow'] });
     onSuccess();
   });
 

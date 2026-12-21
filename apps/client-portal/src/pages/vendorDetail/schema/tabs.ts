@@ -1,5 +1,10 @@
 /**
- * The vendor profile's seven sections, mirrored into the URL
+ * Posts (added 2026-12-19) sits right after Overview: a business has one
+ * profile, and its posts are part of it, as on a Facebook Page or a LinkedIn
+ * company page. A business's name on a post in the feed opens this page, and
+ * the old posts-only page forwards to `?tab=posts`.
+ *
+ * The vendor profile's sections, mirrored into the URL
  * (`/vendors/:slug?tab=availability`).
  *
  * Portfolio leads the bar: the work is what a visitor came to judge, so it is
@@ -37,6 +42,7 @@
 export const VENDOR_DETAIL_TABS = [
   'portfolio',
   'overview',
+  'posts',
   'quotations',
   'packages',
   'offers',

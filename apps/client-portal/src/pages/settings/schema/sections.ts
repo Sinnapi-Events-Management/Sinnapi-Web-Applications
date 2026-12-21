@@ -1,16 +1,17 @@
 import type { ComponentType } from 'react';
 import SecurityIcon from '@mui/icons-material/SecurityOutlined';
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTipOutlined';
+import BlockIcon from '@mui/icons-material/Block';
 
 /**
  * The page's sections, in the order the rail lists them.
  *
- * Two where the vendor portal has three — a client has no payout account, and the
- * rail is not padded out with a heading that would open an empty panel. The first
+ * A client has no payout account, so the vendor portal's payout section has no
+ * twin here; Blocked accounts came with Posts. The first
  * entry is the default tab, the one `useUrlTab` represents by the *absence* of
  * `?tab=`, so it is the entry that must not be reordered once links exist.
  */
-export const SETTINGS_TABS = ['security', 'privacy'] as const;
+export const SETTINGS_TABS = ['security', 'privacy', 'blocked'] as const;
 
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
@@ -29,6 +30,7 @@ export type SettingsTabMeta = {
 export const SETTINGS_TAB_META: Record<SettingsTab, SettingsTabMeta> = {
   security: { label: 'Security', hint: 'Password and your devices', icon: SecurityIcon },
   privacy: { label: 'Privacy & data', hint: 'Export and erasure', icon: PrivacyTipIcon },
+  blocked: { label: 'Blocked accounts', hint: 'People you blocked in Posts', icon: BlockIcon },
 };
 
 /**

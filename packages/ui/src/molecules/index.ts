@@ -64,6 +64,7 @@ export * from './IconBadge';
 export * from './ActionNote';
 export * from './InfoRow';
 export * from './CopyButton';
+export * from './CopyableCode';
 export * from './PhoneRow';
 export * from './PasswordStrength';
 export * from './MarketingConsent';
@@ -91,6 +92,8 @@ export * from './PaymentTermsChip';
 // what a vendor or an admin may do about one that runs out. Logic first, then
 // the two surfaces every portal renders it through.
 export * from './paymentWindow';
+export * from './quotationMilestones';
+export * from './MilestoneStepper';
 export * from './PaymentWindowChip';
 export * from './PaymentDeadline';
 // Post-event settlement — the vendor's ask, the client's answer, and the

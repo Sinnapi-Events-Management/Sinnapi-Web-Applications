@@ -28,7 +28,26 @@ export function DomainFilterChips({ filter, available }: DomainFilterChipsProps)
   if (options.length < 2) return null;
 
   return (
-    <Stack direction="row" flexWrap="wrap" gap={0.75} alignItems="center">
+    // One sideways-scrolling row (2026-12-20): wrapping pushed the feed down a
+    // row or two on every width, and the set is short enough to swipe.
+    <Stack
+      direction="row"
+      gap={0.75}
+      alignItems="center"
+      role="group"
+      aria-label="Filter by type"
+      sx={{
+        flexWrap: 'nowrap',
+        overflowX: 'auto',
+        overscrollBehaviorX: 'contain',
+        scrollbarWidth: 'none',
+        '&::-webkit-scrollbar': { display: 'none' },
+        // Room for focus rings, which a scroll box would otherwise clip.
+        py: 0.25,
+        px: 0.25,
+        '& > *': { flexShrink: 0 },
+      }}
+    >
       {options.map((d) => {
         const selected = filter.isSelected(d.key);
         return (

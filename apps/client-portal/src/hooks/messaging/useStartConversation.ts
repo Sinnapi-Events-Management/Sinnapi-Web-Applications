@@ -32,7 +32,8 @@ const MESSAGES: Record<string, string> = {
   account_unavailable: 'Your account is not currently able to start conversations.',
 };
 
-function explain(message: string | undefined) {
+/** A start-conversation RPC failure in plain words. Shared with the support page. */
+export function explainStartError(message: string | undefined) {
   const key = Object.keys(MESSAGES).find((k) => message?.includes(k));
   return key ? MESSAGES[key] : 'The conversation could not be opened. Please try again.';
 }
@@ -60,7 +61,7 @@ export function useStartConversation() {
       setBusy(false);
 
       if (rpcError || !data) {
-        setError(explain(rpcError?.message));
+        setError(explainStartError(rpcError?.message));
         return null;
       }
 

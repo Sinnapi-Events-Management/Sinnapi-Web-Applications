@@ -10,6 +10,7 @@ import {
   RATING_FLOORS,
   SORT_OPTIONS,
   DEFAULT_SORT,
+  SAVED_PARAM,
   type FacetKey,
   type FacetValues,
   type FilterOption,
@@ -26,10 +27,16 @@ export type VendorFilters = {
   /** Band tokens as the URL carries them — bind these to the dropdowns. */
   values: FacetValues;
   sort: VendorSortKey;
+  /** Narrowed to the client's saved vendors (`?saved=1`). */
+  savedOnly: boolean;
+  setSavedOnly: (next: boolean) => void;
   setFacet: (key: FacetKey, value: string) => void;
   setSort: (next: string) => void;
   reset: () => void;
-  /** How many facets currently narrow the grid. Sort isn't one: it reorders. */
+  /**
+   * How many filters currently narrow the grid — the facets plus "Saved
+   * only". Sort isn't one: it reorders.
+   */
   activeCount: number;
   isActive: boolean;
   /** The facets resolved into the numeric form the RPC takes. */
@@ -85,6 +92,8 @@ export function useVendorFilters(options: {
     return next;
   }, [searchParams, allowedSets]);
 
+  const savedOnly = searchParams.get(SAVED_PARAM) === '1';
+
   const rawSort = searchParams.get('sort')?.trim();
   const sort = (rawSort && ALLOWED_SORTS.has(rawSort) ? rawSort : DEFAULT_SORT) as VendorSortKey;
 
@@ -112,6 +121,16 @@ export function useVendorFilters(options: {
     [write],
   );
 
+  const setSavedOnly = useCallback(
+    (next: boolean) => {
+      write((params) => {
+        if (next) params.set(SAVED_PARAM, '1');
+        else params.delete(SAVED_PARAM);
+      });
+    },
+    [write],
+  );
+
   const setSort = useCallback(
     (next: string) => {
       write((params) => {
@@ -128,11 +147,13 @@ export function useVendorFilters(options: {
   const reset = useCallback(() => {
     write((params) => {
       for (const key of FACET_KEYS) params.delete(key);
+      params.delete(SAVED_PARAM);
       params.delete('sort');
     });
   }, [write]);
 
-  const activeCount = FACET_KEYS.reduce((count, key) => count + (values[key] ? 1 : 0), 0);
+  const activeCount =
+    FACET_KEYS.reduce((count, key) => count + (values[key] ? 1 : 0), 0) + (savedOnly ? 1 : 0);
 
   const query = useMemo<Omit<VendorSearchFilters, 'q'>>(() => {
     const price = values.price ? PRICE_RANGES[values.price] : undefined;
@@ -144,12 +165,15 @@ export function useVendorFilters(options: {
       priceMax: price?.max ?? undefined,
       minRating: values.rating ? RATING_FLOORS[values.rating] : undefined,
       sort,
+      savedOnly: savedOnly || undefined,
     };
-  }, [values, sort]);
+  }, [values, sort, savedOnly]);
 
   return {
     values,
     sort,
+    savedOnly,
+    setSavedOnly,
     setFacet,
     setSort,
     reset,

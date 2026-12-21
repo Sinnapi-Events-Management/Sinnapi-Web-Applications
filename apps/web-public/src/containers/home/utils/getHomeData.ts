@@ -1,5 +1,10 @@
-import { getEventTypes, listFeaturedVendors, listPublicEvents } from '@/lib/queries';
-import { getRankedCategories } from '@/lib/categories';
+import {
+  getEventTypes,
+  getServiceCategoryOptions,
+  listFeaturedVendors,
+  listPublicEvents,
+} from '@/lib/queries';
+import { shuffleFeatured } from '@/containers/vendors/utils/shuffleFeatured';
 
 /**
  * Upper bound on the featured spotlight. The rail scrolls horizontally, so this
@@ -19,7 +24,7 @@ const EVENTS_LIMIT = 3;
  *
  * Both sections come from dedicated Supabase RPCs — `list_featured_vendors_public`
  * and `list_public_events` — which own their own projection, visibility rules and
- * ordering. Nothing is ranked or filtered here: the two calls are independent, so
+ * ordering; the featured list only rotates within its tiers here. The calls are independent, so
  * they run concurrently and the page pays for one round trip, not two.
  *
  * Empty results are a legitimate state (the sections render their own empty /
@@ -30,13 +35,16 @@ export async function getHomeData() {
   const [featured, events, categories, eventTypes] = await Promise.all([
     listFeaturedVendors(FEATURED_LIMIT),
     listPublicEvents(EVENTS_LIMIT),
-    getRankedCategories(),
+    // A–Z by name (2026-12-13), like every other category list.
+    getServiceCategoryOptions(),
     // Ribbon copy only; an outage just hides the ribbon.
     getEventTypes().catch(() => []),
   ]);
 
   return {
-    featured,
+    // Same order as /vendors: paid partners first (highest plan first), each
+    // tier and then the hand-picked vendors rotating per 15-minute window.
+    featured: shuffleFeatured(featured),
     events,
     categories,
     categoryTotal: categories.length,

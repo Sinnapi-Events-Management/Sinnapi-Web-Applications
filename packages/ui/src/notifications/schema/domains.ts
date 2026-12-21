@@ -44,6 +44,9 @@ const DOMAIN_PREFIXES: { prefix: string; domain: NotificationDomain }[] = [
   { prefix: 'promotion', domain: { key: 'promotions', label: 'Promotions', accent: 'secondary' } },
   { prefix: 'discount', domain: { key: 'promotions', label: 'Promotions', accent: 'secondary' } },
   { prefix: 'event', domain: { key: 'events', label: 'Events', accent: 'primary' } },
+  // Likes, comments, follows and moderation outcomes on the feed. The dot
+  // keeps `posting…`-style keys from ever being claimed by accident.
+  { prefix: 'post.', domain: { key: 'posts', label: 'Posts', accent: 'secondary' } },
   // Sign-in alerts (`account.new_sign_in`). Security, so it reads as a warning.
   { prefix: 'account', domain: { key: 'account', label: 'Account', accent: 'warning' } },
 ];

@@ -22,7 +22,7 @@ import { DocumentPaper } from './DocumentPaper';
 const STAMPS: Partial<Record<InvoiceDisplayStatus, { label: string; tone: DocumentStampTone }>> = {
   draft: { label: 'DRAFT', tone: 'neutral' },
   partially_paid: { label: 'PARTLY PAID', tone: 'warning' },
-  overdue: { label: 'OVERDUE', tone: 'warning' },
+  overdue: { label: 'OVERDUE', tone: 'danger' },
   paid: { label: 'PAID', tone: 'success' },
   overpaid: { label: 'OVERPAID', tone: 'success' },
   void: { label: 'CANCELLED', tone: 'void' },
@@ -76,9 +76,12 @@ function MetaCell({
 export function InvoicePreview({
   invoice,
   today = kampalaToday(),
+  fluid,
 }: {
   invoice: InvoiceView;
   today?: string;
+  /** Fill the column instead of A4 width; see `DocumentPaper`. */
+  fluid?: boolean;
 }) {
   const display = invoiceDisplayStatus(invoice.status, invoice.dueDate, today);
   const cur = invoice.currency;
@@ -114,6 +117,7 @@ export function InvoicePreview({
   return (
     <DocumentPaper
       documentNo={invoice.documentNo}
+      fluid={fluid}
       isVoid={invoice.status === 'void'}
       label={`Invoice ${invoice.documentNo ?? 'draft'}`}
     >

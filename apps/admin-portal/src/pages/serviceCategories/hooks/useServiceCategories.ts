@@ -20,7 +20,7 @@ import { useCategoryDelete } from './useCategoryDelete';
  */
 export function useServiceCategories() {
   const qc = useQueryClient();
-  const table = useTableState({ sort: { field: 'sort_order', direction: 'asc' } });
+  const table = useTableState({ sort: { field: 'name', direction: 'asc' } });
   const { onPageChange } = table.controls;
   const resetPage = useCallback(() => onPageChange(0), [onPageChange]);
 

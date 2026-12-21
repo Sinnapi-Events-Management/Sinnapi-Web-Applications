@@ -1,4 +1,11 @@
-import { type DataTableColumn, StatusChip, Stack, Tooltip, Typography } from '@sinnapi/ui';
+import {
+  CopyableCode,
+  type DataTableColumn,
+  StatusChip,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@sinnapi/ui';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { settlementMethodLabel } from '@sinnapi/ui';
 import { formatDate, formatMoney } from '@/lib/config';
@@ -47,13 +54,7 @@ export const payoutColumns: DataTableColumn<PayoutModel>[] = [
       <Stack spacing={0}>
         <Typography variant="body2">{settlementMethodLabel(p.settlement_method)}</Typography>
         {p.settlement_reference && (
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
-          >
-            {p.settlement_reference}
-          </Typography>
+          <CopyableCode value={p.settlement_reference} label="payout reference" variant="caption" />
         )}
       </Stack>
     ),

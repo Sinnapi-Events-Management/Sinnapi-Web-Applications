@@ -26,10 +26,10 @@ export type MessageBubbleProps = {
 /**
  * One message.
  *
- * Own messages take the portal's action colour; incoming ones are a translucent
- * wash of the ink colour rather than a fixed grey, so the step off the card
- * holds in both the light scheme and the warm dark one. That choice is carried
- * over from the client portal's original inline bubble, which got it right.
+ * Own messages are a pale tint of the portal's gold with dark ink; incoming
+ * ones a translucent wash of the ink colour rather than a fixed grey. Both are
+ * tints, so they hold in the light scheme and the charcoal dark one alike, and
+ * the text on both stays well above 4.5:1.
  *
  * The asymmetric corner — square on the side the bubble is anchored to — is
  * what makes a column of bubbles read as a conversation with two sides rather
@@ -110,12 +110,20 @@ export function MessageBubble({
               ...(mine
                 ? { borderBottomRightRadius: grouped ? 2.5 : 0.75 }
                 : { borderBottomLeftRadius: grouped ? 2.5 : 0.75 }),
-              bgcolor: mine ? 'secondary.main' : (t) => alpha(t.palette.text.primary, 0.06),
-              color: mine ? 'secondary.contrastText' : 'text.primary',
-              // A hairline keeps the incoming wash from dissolving into a pale
-              // card; at 6% opacity the fill alone has no edge to read.
+              // Own messages are a pale gold TINT with dark ink (2026-12-20,
+              // user's call), WhatsApp's light-mode pattern. The old solid
+              // gold with white text was heavy on a white card and only
+              // ~2.6:1 contrast, under the 4.5:1 text minimum; dark ink on the
+              // tint is ~17:1. The same tonal fill works in the dark scheme,
+              // where solid gold on charcoal reads brown (portal colour rule).
+              bgcolor: (t) =>
+                mine ? alpha(t.palette.secondary.main, 0.08) : alpha(t.palette.text.primary, 0.05),
+              color: 'text.primary',
+              // A hairline gives each fill an edge; at this strength neither
+              // wash has one of its own against the card.
               border: 1,
-              borderColor: mine ? 'transparent' : (t) => alpha(t.palette.text.primary, 0.07),
+              borderColor: (t) =>
+                mine ? alpha(t.palette.secondary.main, 0.24) : alpha(t.palette.text.primary, 0.08),
               // A failed send stays legible but visibly not-delivered.
               opacity: message.failed ? 0.6 : 1,
             }}
@@ -157,7 +165,6 @@ export function MessageBubble({
                 mine={mine}
                 pending={message.pending}
                 failed={message.failed}
-                tone={mine ? 'onAccent' : 'default'}
               />
             </Box>
           </Box>

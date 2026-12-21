@@ -1,9 +1,16 @@
 import { Alert, AlertTitle, Typography } from '@sinnapi/ui';
+import type { QuotationBookingStage } from '@sinnapi/ui';
 import type { QuotationDetailModel } from '@/lib/types';
 
 type Props = {
   quotation: QuotationDetailModel;
   vendorName: string | null;
+  /**
+   * The booking stage. "Confirmed, now pick the date" is only true while no
+   * booking exists. After that it contradicts the summary beside it (found in
+   * the browser check, 2026-12-20).
+   */
+  bookingStage: QuotationBookingStage;
 };
 
 /**
@@ -25,7 +32,7 @@ type Props = {
  * answered — at that point the status chip and the booking card say what is
  * true, and a third voice repeating it is noise.
  */
-export default function PackageOrderStatusCallout({ quotation, vendorName }: Props) {
+export default function PackageOrderStatusCallout({ quotation, vendorName, bookingStage }: Props) {
   if (quotation.quote_origin !== 'package') return null;
 
   const vendor = vendorName ?? 'The vendor';
@@ -43,7 +50,7 @@ export default function PackageOrderStatusCallout({ quotation, vendorName }: Pro
     );
   }
 
-  if (quotation.status === 'accepted') {
+  if (quotation.status === 'accepted' && bookingStage === 'bookable') {
     return (
       <Alert severity="success" sx={{ mb: 2 }}>
         <AlertTitle>{vendor} confirmed your order</AlertTitle>

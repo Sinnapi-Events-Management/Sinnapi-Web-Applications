@@ -154,6 +154,14 @@ export type VendorMediaModel = {
 export type VendorSearchCardModel = VendorCardModel & {
   biography: string | null;
   categories: string[];
+  /**
+   * The card's cover: the vendor's starred portfolio image, else their first
+   * (`_vendor_cover_url`). Null when they have no photos — the card then
+   * shows the logo, then initials.
+   */
+  cover_image_url: string | null;
+  /** Current paid plan key ('elite', 'professional', …) or null. Drives the Partner seal. */
+  partner_plan: string | null;
 };
 
 /** Orderings `search_vendors_public` whitelists. Anything else falls back server-side. */
@@ -179,6 +187,13 @@ export type VendorSearchFilters = {
   priceMax?: number;
   minRating?: number;
   sort?: VendorSortKey;
+  /** Narrow to the signed-in client's saved vendors. */
+  savedOnly?: boolean;
+  /**
+   * Leave featured/partner vendors out of the grid — set while the Featured
+   * rail above it is showing them, so no vendor appears twice.
+   */
+  excludeFeatured?: boolean;
 };
 
 /** One page of the discovery grid, plus the size of the whole filtered set. */
@@ -199,6 +214,7 @@ export type VendorFacetCounts = {
 
 /** A reference-table row backing a filter dropdown (`service_categories`/`service_regions`). */
 export type FilterRefModel = {
+  id: string;
   key: string;
   name: string;
 };
@@ -461,6 +477,10 @@ export type QuotationBookingModel = {
   start_time: string | null;
   end_time: string | null;
   location: string | null;
+  /** `direct` = paid off-platform, invisible to Sinnapi. Only on the single-booking read. */
+  payment_type?: 'direct' | 'escrow' | null;
+  /** Set once escrow funded. Only on the single-booking read. */
+  payment_settled_at?: string | null;
 };
 
 /**
@@ -517,18 +537,20 @@ export type MyEventModel = {
    */
   payment_type: string | null;
   payment_terms_note: string | null;
+  /** The brief. Carried on the list so the edit drawer can open from a card. */
+  description: string | null;
+  /** The raw occasion id, so the edit form can seed its select. */
+  event_type_id: string | null;
+  /** Cover photo in `public-media`, or null for the tinted fallback band. */
+  cover_image_url: string | null;
+  created_at: string;
 };
 
 /**
- * One event as its own page reads it.
- *
- * `description` is here rather than on `MyEventModel` on purpose: a brief runs
- * to 2000 characters and the events grid never renders one, so putting it on
- * the list model would ship a page of briefs to draw a page of titles.
+ * One event as its own page reads it. Now the same projection as the list:
+ * the list carries `description` because a card's Edit action needs it.
  */
-export type MyEventDetailModel = MyEventModel & {
-  description: string | null;
-};
+export type MyEventDetailModel = MyEventModel;
 
 /**
  * The budget rollup for one event, from `event_budget_summary` — or, for the
@@ -804,20 +826,52 @@ export type ServiceCategoryOption = { id: string; key: string; name: string };
 export type EventTypeOption = { id: string; name: string };
 
 // ---------- Escrow / Payments ----------
+/** The booking side of an escrow row: its code, status and event day. */
+export type EscrowBookingRefModel = {
+  reference_no: string | null;
+  status: string | null;
+  event_date: string | null;
+};
+
+/**
+ * One escrow on the client's Escrow page.
+ *
+ * `gross_amount` is what the client paid; `agreed_amount` is what the vendor
+ * receives, and the gap is `commission_amount` + `psp_fee_amount` (the
+ * database checks the identity). `advance_released_at` / `balance_released_at`
+ * say which tranche has actually left Sinnapi, which is how the page tells
+ * "held" money from "released" money without guessing from the status.
+ */
 export type EscrowModel = {
   id: string;
   status: string;
+  created_at: string;
   gross_amount: number | null;
   net_payout_amount: number | null;
   agreed_amount: number | null;
+  commission_amount: number | null;
+  psp_fee_amount: number | null;
   advance_amount: number | null;
   balance_amount: number | null;
   advance_release_due_at: string | null;
+  advance_released_at: string | null;
+  balance_released_at: string | null;
   auto_release_due_at: string | null;
+  timers_frozen_at: string | null;
+  client_confirmed_at: string | null;
+  failure_reason: string | null;
   currency: string | null;
   booking_id: string | null;
-  bookings: BookingRefModel | BookingRefModel[] | null;
+  vendor_id: string | null;
+  bookings: EscrowBookingRefModel | EscrowBookingRefModel[] | null;
   vendors: VendorNameRefModel | VendorNameRefModel[] | null;
+};
+
+/** A refund to the client, for the Escrow page's "Refunded to you" figure. */
+export type EscrowRefundModel = {
+  amount: number | null;
+  currency: string | null;
+  status: string;
 };
 
 /**
@@ -964,7 +1018,28 @@ export type PaymentModel = {
   provider_method: string | null;
   paid_at: string | null;
   created_at: string;
+  /** The PSP's own id for this checkout (Pesapal's OrderTrackingId, PayPal's order id). */
+  provider_ref: string | null;
 };
+
+/**
+ * One row of the Payments page: the payment plus who it was for.
+ *
+ * The vendor comes through the payment's booking, which the payer can always
+ * read (it is their own). Null for a payment with no booking, or a booking
+ * that is no longer readable.
+ */
+export type PaymentListModel = PaymentModel & {
+  booking_id: string | null;
+  failure_reason: string | null;
+  bookings: {
+    reference_no: string | null;
+    vendors: { business_name: string } | null;
+  } | null;
+};
+
+/** The payer's whole history in three columns: feeds the summary and the tab counts. */
+export type PaymentTallyModel = Pick<PaymentModel, 'status' | 'amount' | 'currency'>;
 
 /**
  * One payment as the return page reads it after the PSP hands the browser
@@ -1161,9 +1236,17 @@ export type PublicOfferModel = VendorOfferModel & {
   package_count: number | null;
   /** The cheapest tier this offer touches, before the offer is applied. */
   from_price: number | null;
+  /** The vendor's business logo (`vendors.primary_image_url`). */
+  vendor_logo_url?: string | null;
+  /** The vendor's work photo for the card cover (`_vendor_cover_url`). */
+  vendor_cover_url?: string | null;
+  vendor_city?: string | null;
   /** Repeated on every row — the RPC counts and pages in one scan. */
   total_count: number | null;
 };
+
+/** Orderings `search_public_offers` recognises; anything else is 'recommended'. */
+export type OfferSortKey = 'recommended' | 'ending' | 'saving' | 'newest' | 'rating';
 
 /**
  * The offer a quotation was priced with, from `quotation_offer`.
@@ -1195,4 +1278,94 @@ export type QuotationOfferModel = {
    */
   starts_on: string | null;
   ends_on: string | null;
+};
+
+// ---------- Dashboard (`client_dashboard_overview`) ----------
+// Money is per currency everywhere on the dashboard: never summed across
+// currencies, never converted (user's decision, 2026-12-20).
+
+/** One currency's share of a money figure. */
+export type CurrencyAmount = { currency: string; amount: number };
+
+export type DashboardPaidRow = CurrencyAmount & { previous: number };
+
+export type DashboardKpisModel = {
+  paid: DashboardPaidRow[];
+  /** Currencies paid in during the previous window only — now at zero. */
+  paid_previous_only: Array<{ currency: string; previous: number }>;
+  in_escrow: CurrencyAmount[];
+  escrow_count: number;
+  upcoming_count: number;
+  next_booking_date: string | null;
+  /** Confirmed + in-progress upcoming bookings; requests are not promises. */
+  committed: CurrencyAmount[];
+  quotes_to_review: number;
+  quotes_awaiting_vendor: number;
+};
+
+export type DashboardAttentionModel = {
+  payments_due: {
+    count: number;
+    overdue: number;
+    next_due_at: string | null;
+    booking_id: string | null;
+  };
+  quotes_to_review: { count: number; quotation_id: string | null };
+  wrap_up: { count: number; booking_id: string | null };
+  reviews_to_leave: { count: number };
+};
+
+export type DashboardTrendSeries = {
+  currency: string;
+  points: Array<{ bucket: string; amount: number }>;
+};
+
+export type DashboardCategoryRow = { currency: string; category: string; amount: number };
+
+export type DashboardUpcomingBooking = {
+  id: string;
+  reference_no: string;
+  status: string;
+  event_date: string;
+  start_time: string | null;
+  amount: number;
+  currency: string;
+  vendor_name: string;
+  vendor_slug: string | null;
+  vendor_image_url: string | null;
+  category: string | null;
+  event_id: string | null;
+  event_title: string | null;
+};
+
+export type DashboardNextEvent = {
+  id: string;
+  title: string;
+  event_date: string;
+  location: string | null;
+  event_type: string | null;
+  booked_count: number;
+  requested_count: number;
+};
+
+/** `list_my_event_budgets` figures for one coming event, plus its title/date. */
+export type DashboardEventBudget = Omit<
+  MyEventBudgetModel,
+  'allocated_amount' | 'requirement_count'
+> & {
+  title: string;
+  event_date: string | null;
+};
+
+export type ClientDashboardOverviewModel = {
+  generated_at: string;
+  /** Today in Africa/Kampala — the floor "upcoming" is measured from. */
+  today: string;
+  kpis: DashboardKpisModel;
+  attention: DashboardAttentionModel;
+  spend_trend: DashboardTrendSeries[];
+  spend_by_category: DashboardCategoryRow[];
+  upcoming: DashboardUpcomingBooking[];
+  next_event: DashboardNextEvent | null;
+  event_budgets: DashboardEventBudget[];
 };

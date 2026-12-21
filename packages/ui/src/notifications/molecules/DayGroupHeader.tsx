@@ -1,5 +1,5 @@
 'use client';
-import { Box, Stack, Typography, Divider } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 
 export type DayGroupHeaderProps = {
   label: string;
@@ -7,9 +7,12 @@ export type DayGroupHeaderProps = {
 };
 
 /**
- * Sticky date separator between day sections of the feed, so the reader always
- * knows which day they are scrolling through once a section runs past a screen
- * height.
+ * Sticky day band inside the framed feed — "TODAY · 3" — so the reader always
+ * knows which day they are scrolling through once a section runs past a screen.
+ *
+ * A full-width band on the canvas colour rather than a label with a rule: it
+ * sits between hairline rows, and a second line drawn inside it read as an
+ * extra row. Opaque on purpose, because rows scroll underneath it.
  */
 export function DayGroupHeader({ label, count }: DayGroupHeaderProps) {
   return (
@@ -18,24 +21,27 @@ export function DayGroupHeader({ label, count }: DayGroupHeaderProps) {
         position: 'sticky',
         top: 0,
         zIndex: 1,
-        // The list scrolls under this, so it needs an opaque backdrop of its own.
-        bgcolor: 'background.default',
+        display: 'flex',
+        alignItems: 'baseline',
+        gap: 1,
+        px: 2,
         py: 0.75,
+        bgcolor: 'background.default',
+        borderBottom: 1,
+        borderColor: 'divider',
       }}
     >
-      <Stack direction="row" alignItems="center" spacing={1}>
-        <Typography
-          variant="overline"
-          color="text.secondary"
-          sx={{ lineHeight: 1.4, letterSpacing: '0.5px', whiteSpace: 'nowrap' }}
-        >
-          {label}
-        </Typography>
-        <Typography variant="caption" color="text.disabled" sx={{ whiteSpace: 'nowrap' }}>
-          {count}
-        </Typography>
-        <Divider sx={{ flex: 1 }} />
-      </Stack>
+      <Typography
+        component="h3"
+        variant="overline"
+        color="text.secondary"
+        sx={{ lineHeight: 1.6, letterSpacing: '0.6px', fontWeight: 600, whiteSpace: 'nowrap' }}
+      >
+        {label}
+      </Typography>
+      <Typography variant="caption" color="text.disabled" aria-label={`${count} notifications`}>
+        {count}
+      </Typography>
     </Box>
   );
 }

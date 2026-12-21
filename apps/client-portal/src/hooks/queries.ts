@@ -34,7 +34,10 @@ import type {
 import { supabase } from '@/lib/supabase';
 import { readFunctionError, EDGE_FUNCTION_TIMEOUT_MS } from '@/lib/functions';
 import { fetchLatestDeletionRequest } from '@/lib/accountApi';
+import { useAuth } from '@/auth/AuthProvider';
 import type {
+  OfferSortKey,
+  ClientDashboardOverviewModel,
   PackageModel,
   VendorDetailModel,
   VendorMediaModel,
@@ -66,14 +69,16 @@ import type {
   ServiceCategoryOption,
   EventTypeOption,
   EscrowModel,
+  EscrowRefundModel,
   EscrowDetailModel,
   SettlementRequestModel,
   SettlementEventModel,
   EscrowQuoteModel,
   EscrowEventModel,
   EscrowPayoutModel,
-  PaymentModel,
+  PaymentListModel,
   PaymentReturnModel,
+  PaymentTallyModel,
   ConversationModel,
   EngagedVendorModel,
   MessageModel,
@@ -137,9 +142,10 @@ function pagedOptions<Row>(
  * How many cards Discover pulls per "View more". Small on purpose: the grid is
  * image-heavy, and the marketplace is large enough that a first paint holding
  * the whole catalogue would cost seconds of transfer and decode for rows nobody
- * scrolls to. The RPC clamps anything above 48.
+ * scrolls to. The RPC clamps anything above 48. Twelve divides evenly into the
+ * grid's 1-, 2-, 3- and 4-column layouts, so a page never ends on a ragged row.
  */
-export const VENDOR_PAGE_SIZE = 8;
+export const VENDOR_PAGE_SIZE = 12;
 
 /** The filter arguments shared by the grid query and the facet counts. */
 function toVendorRpcArgs(filters: VendorSearchFilters) {
@@ -150,6 +156,7 @@ function toVendorRpcArgs(filters: VendorSearchFilters) {
     p_price_min: filters.priceMin ?? null,
     p_price_max: filters.priceMax ?? null,
     p_min_rating: filters.minRating ?? null,
+    p_saved_only: filters.savedOnly ?? false,
   };
 }
 
@@ -171,12 +178,14 @@ function toVendorCard(row: VendorSearchRow): VendorSearchCardModel {
     biography: row.biography,
     primary_image_url: row.primary_image_url,
     profile_image_url: row.profile_image_url,
+    cover_image_url: row.cover_image_url ?? null,
     starting_price: row.starting_price,
     starting_price_currency: row.starting_price_currency,
-    avg_rating: row.avg_rating,
+    avg_rating: Number(row.avg_rating ?? 0),
     review_count: row.review_count,
     is_featured: row.is_featured,
     categories: row.categories ?? [],
+    partner_plan: row.partner_plan ?? null,
   };
 }
 
@@ -197,14 +206,18 @@ function toVendorCard(row: VendorSearchRow): VendorSearchCardModel {
  */
 async function searchVendors(
   filters: VendorSearchFilters,
-  { offset, signal }: { offset: number; signal: AbortSignal },
+  {
+    offset,
+    signal,
+    limit = VENDOR_PAGE_SIZE,
+  }: { offset: number; signal: AbortSignal; limit?: number },
 ): Promise<VendorSearchPage> {
   const { data, error } = await supabase
     .rpc('search_vendors_public', {
       ...toVendorRpcArgs(filters),
       p_sort: filters.sort ?? 'recommended',
-      p_exclude_featured: false,
-      p_limit: VENDOR_PAGE_SIZE,
+      p_exclude_featured: filters.excludeFeatured ?? false,
+      p_limit: limit,
       p_offset: offset,
     })
     .abortSignal(signal);
@@ -288,6 +301,112 @@ export function useVendorFacetCounts(filters: VendorSearchFilters) {
 }
 
 /**
+ * Featured and partner vendors for the rail above Discover's grid — paid
+ * partners first (highest plan), then admin-featured, as
+ * `list_featured_vendors_public` orders them. Rarely changes, so it is held
+ * for five minutes rather than refetched on every visit.
+ */
+export function useFeaturedVendors(limit = 12) {
+  return useQuery({
+    queryKey: ['vendors', 'featured', limit],
+    queryFn: async ({ signal }): Promise<VendorSearchCardModel[]> => {
+      const { data, error } = await supabase
+        .rpc('list_featured_vendors_public', { p_limit: limit })
+        .abortSignal(signal);
+      throwIfAborted(signal);
+      if (error) throw error;
+      return ((data ?? []) as VendorSearchRow[]).map(toVendorCard);
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+const SAVED_IDS_KEY = ['vendors', 'saved', 'ids'] as const;
+
+/**
+ * The ids of every vendor the signed-in client has saved, as a Set, so each
+ * card's heart is a membership test instead of a column every vendor RPC would
+ * have to carry. RLS (`saved_vendors_read_own`) scopes the read to the caller.
+ */
+export function useSavedVendorIds() {
+  return useQuery({
+    queryKey: SAVED_IDS_KEY,
+    queryFn: async ({ signal }): Promise<Set<string>> => {
+      const { data, error } = await supabase
+        .from('saved_vendors')
+        .select('vendor_id')
+        .abortSignal(signal);
+      throwIfAborted(signal);
+      if (error) throw error;
+      return new Set((data ?? []).map((row: { vendor_id: string }) => row.vendor_id));
+    },
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Save or unsave a vendor. The heart flips at once (optimistic) and rolls
+ * back if the server refuses. On settle, every view built from the saved set
+ * re-reads: "Saved only" grids, their counts, and the dashboard panel.
+ */
+export function useToggleSavedVendor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ vendorId, save }: { vendorId: string; save: boolean }) => {
+      const { error } = await supabase.rpc(save ? 'save_vendor' : 'unsave_vendor', {
+        p_vendor_id: vendorId,
+      });
+      if (error) throw new Error(rpcErrorMessage(error));
+    },
+    onMutate: async ({ vendorId, save }) => {
+      await queryClient.cancelQueries({ queryKey: SAVED_IDS_KEY });
+      const previous = queryClient.getQueryData<Set<string>>(SAVED_IDS_KEY);
+      const next = new Set(previous ?? []);
+      if (save) next.add(vendorId);
+      else next.delete(vendorId);
+      queryClient.setQueryData(SAVED_IDS_KEY, next);
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(SAVED_IDS_KEY, context.previous);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: SAVED_IDS_KEY });
+      void queryClient.invalidateQueries({
+        predicate: (query) => {
+          const [root, kind, args] = query.queryKey as [string, string, Record<string, unknown>?];
+          if (root !== 'vendors') return false;
+          if (kind === 'saved-preview') return true;
+          // Only grids/counts already narrowed to the saved set can change.
+          return (
+            (kind === 'search' && args?.savedOnly === true) ||
+            (kind === 'facets' && args?.p_saved_only === true)
+          );
+        },
+      });
+    },
+  });
+}
+
+/**
+ * A few saved vendors and how many there are in all, for the dashboard panel.
+ * The same search RPC as Discover's "Saved only" view, so the two can never
+ * disagree about what counts as saved (a vendor gone private drops from both).
+ */
+export function useSavedVendorsPreview(limit = 4) {
+  return useQuery({
+    queryKey: ['vendors', 'saved-preview', limit],
+    queryFn: async ({ signal }) => {
+      const page = await searchVendors(
+        { savedOnly: true, sort: 'recommended' },
+        { offset: 0, signal, limit },
+      );
+      return { vendors: page.vendors, total: page.total };
+    },
+  });
+}
+
+/**
  * Category and region options for the discovery filters, read from the same
  * reference tables the admin portal maintains rather than hard-coded here — a
  * category an admin adds or retires shows up without a client-portal release.
@@ -302,12 +421,12 @@ export function useFilterRefData() {
       const [categories, regions] = await Promise.all([
         supabase
           .from('service_categories')
-          .select('key,name')
+          .select('id,key,name')
           .eq('is_active', true)
           .order('name', { ascending: true }),
         supabase
           .from('service_regions')
-          .select('key,name')
+          .select('id,key,name')
           .eq('is_active', true)
           .order('name', { ascending: true }),
       ]);
@@ -417,38 +536,97 @@ export function useVendorOffers(vendorId?: string) {
   });
 }
 
-/**
- * The offers directory — every live offer on the platform, filtered.
- *
- * Paged through `total_count`, which the RPC returns as a window function on
- * every row rather than as a second query: the count and the page are one scan,
- * and a count fetched separately can disagree with the page beside it when a
- * campaign ends between the two.
- */
-export function useOfferDirectory(params: {
+/** The filters the offers directory, its counts and its rails share. */
+export type OfferSearchFilters = {
   search?: string;
   categoryId?: string | null;
   regionId?: string | null;
-  page: number;
-  pageSize: number;
-}) {
-  const { search, categoryId, regionId, page, pageSize } = params;
+  sort?: OfferSortKey;
+  endsWithinDays?: number | null;
+};
 
-  return useQuery({
-    queryKey: ['offer-directory', search, categoryId, regionId, page, pageSize],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('search_public_offers', {
-        p_search: search?.trim() || null,
-        p_category_id: categoryId ?? null,
-        p_region_id: regionId ?? null,
-        p_limit: pageSize,
-        p_offset: page * pageSize,
-      });
-      if (error) throw error;
+/** Page size for the offers grid — divides evenly into 1–4 columns. */
+export const OFFER_PAGE_SIZE = 12;
 
-      const rows = (data ?? []) as PublicOfferModel[];
-      return { rows, total: Number(rows[0]?.total_count ?? 0) };
+async function searchOffers(
+  filters: OfferSearchFilters,
+  { offset, limit, signal }: { offset: number; limit: number; signal: AbortSignal },
+) {
+  const { data, error } = await supabase
+    .rpc('search_public_offers', {
+      p_search: filters.search?.trim() || null,
+      p_category_id: filters.categoryId ?? null,
+      p_region_id: filters.regionId ?? null,
+      p_limit: limit,
+      p_offset: offset,
+      p_sort: filters.sort ?? 'recommended',
+      p_ends_within_days: filters.endsWithinDays ?? null,
+    })
+    .abortSignal(signal);
+  throwIfAborted(signal);
+  if (error) throw error;
+  const rows = (data ?? []) as PublicOfferModel[];
+  return { rows, total: Number(rows[0]?.total_count ?? 0), offset };
+}
+
+/**
+ * The offers grid, as an infinite query (Load more) — the same paging Discover
+ * uses (user's choice, 2026-12-20, replacing numbered pages). Keeps the
+ * previous results on screen while a filter change loads, so the grid dims
+ * instead of collapsing.
+ */
+export function useOfferSearch(filters: OfferSearchFilters) {
+  return useInfiniteQuery({
+    queryKey: ['offers', 'search', filters],
+    queryFn: ({ pageParam, signal }) =>
+      searchOffers(filters, { offset: pageParam, limit: OFFER_PAGE_SIZE, signal }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => {
+      const loaded = last.offset + last.rows.length;
+      if (last.rows.length === 0 || loaded >= last.total) return undefined;
+      return loaded;
     },
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Offers ending within `days`, soonest first — the "Ending soon" rail. */
+export function useEndingSoonOffers(days: number, limit: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['offers', 'ending-soon', days, limit],
+    enabled,
+    queryFn: async ({ signal }) =>
+      (await searchOffers({ sort: 'ending', endsWithinDays: days }, { offset: 0, limit, signal }))
+        .rows,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Live offers per category under the other filters (category released), for
+ * the pills. Keyed by category id; absent means zero.
+ */
+export function useOfferCategoryCounts(filters: Pick<OfferSearchFilters, 'search' | 'regionId'>) {
+  const args = {
+    p_search: filters.search?.trim() || null,
+    p_region_id: filters.regionId ?? null,
+  };
+  return useQuery({
+    queryKey: ['offers', 'category-counts', args],
+    queryFn: async ({ signal }): Promise<Record<string, number>> => {
+      const { data, error } = await supabase
+        .rpc('count_public_offers_by_category', args)
+        .abortSignal(signal);
+      throwIfAborted(signal);
+      if (error) throw error;
+      return Object.fromEntries(
+        ((data ?? []) as { category_id: string; count: number }[]).map((row) => [
+          row.category_id,
+          Number(row.count),
+        ]),
+      );
+    },
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -539,18 +717,6 @@ export function useVendorMedia(vendorId: string | undefined) {
 }
 
 // ---------- Bookings ----------
-// The payment-window columns ride along on the list select so the bookings
-// table and the dashboard strip can show a client which of their bookings is
-// waiting on money — the one thing they most need to be told without opening
-// each booking in turn.
-const BOOKING_LIST_SELECT =
-  'id,reference_no,status,event_date,amount,currency,payment_type,payment_terms_status,vendor_id,' +
-  `${BOOKING_PAYMENT_WINDOW_COLUMNS},` +
-  'vendors(business_name,slug,primary_image_url)';
-
-/** Statuses the dashboard treats as "still happening". */
-const ACTIVE_BOOKING_STATUSES = ['requested', 'confirmed', 'in_progress'];
-
 /**
  * The list's columns as `search_bookings` returns them. `vendors` is a plain
  * jsonb column there (same `{ business_name, slug, primary_image_url }` shape
@@ -602,30 +768,6 @@ export function useBookingFacets(filters: PageFilters) {
     // Counts are the heaviest, least urgent call: reuse a set for a minute.
     staleTime: LIST_TIMING.countsStaleMs,
     placeholderData: keepPreviousData,
-  });
-}
-
-/**
- * The dashboard's "upcoming" strip — the few active bookings it previews.
- *
- * A separate query from the paginated list on purpose: the dashboard wants a
- * fixed handful filtered by status, which the list's page/sort state has no
- * bearing on. Filtering and limiting happen server-side rather than by pulling
- * every booking down and slicing five off the front.
- */
-export function useUpcomingBookings(limit = 5) {
-  return useQuery({
-    queryKey: ['bookings', 'upcoming', limit],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('bookings')
-        .select(BOOKING_LIST_SELECT)
-        .in('status', ACTIVE_BOOKING_STATUSES)
-        .order('event_date', { ascending: false })
-        .limit(limit);
-      if (error) throw error;
-      return (data ?? []) as unknown as BookingListModel[];
-    },
   });
 }
 
@@ -856,7 +998,9 @@ export function useVendorContact(ownerId: string | null | undefined) {
  * shape, and a runtime concatenation widens it to `string` — at which point the
  * inferred row becomes `GenericStringError` and the cast below stops compiling.
  */
-const QUOTATION_BOOKING_SELECT = 'id,reference_no,status,event_date,start_time,end_time,location';
+// `payment_type` / `payment_settled_at` feed the quote page's Paid step.
+const QUOTATION_BOOKING_SELECT =
+  'id,reference_no,status,event_date,start_time,end_time,location,payment_type,payment_settled_at';
 const QUOTATION_BOOKING_KEYED_SELECT =
   'id,reference_no,status,event_date,start_time,end_time,location,quotation_id';
 
@@ -953,16 +1097,38 @@ export function useQuotationStatusHistory(id: string) {
 }
 
 // ---------- Events ----------
+/**
+ * The columns every event surface reads. The list carries `description` too:
+ * the edit drawer opens from a card and needs the whole brief to seed its form.
+ */
+const MY_EVENT_COLUMNS =
+  'id,title,description,event_date,location,status,source,budget_min,budget_max,currency,payment_type,payment_terms_note,cover_image_url,created_at,event_type_id,event_type:event_types(key,name)';
+
+/**
+ * The events the signed-in client posted.
+ *
+ * Scoped to `posted_by` explicitly. RLS alone is not enough here:
+ * `events_public_read` lets ANY signed-in user read every published public
+ * event, so the old `source = 'client'` filter listed other clients' events
+ * as "My Events". Soft-deleted rows are excluded for the same reason — the
+ * owner clause of that policy still lets the poster read them.
+ *
+ * The key carries the user id so a sign-out/sign-in on one tab cannot serve
+ * the previous account's list from cache; `['my-events']` invalidations still
+ * match it by prefix.
+ */
 export function useMyEvents() {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
   return useQuery({
-    queryKey: ['my-events'],
+    queryKey: ['my-events', uid],
+    enabled: !!uid,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('events')
-        .select(
-          'id,title,event_date,location,status,source,budget_min,budget_max,currency,payment_type,payment_terms_note,event_type:event_types(key,name)',
-        )
-        .eq('source', 'client')
+        .select(MY_EVENT_COLUMNS)
+        .eq('posted_by', uid as string)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as MyEventModel[];
@@ -979,16 +1145,20 @@ export function useMyEvents() {
  * grid's cache warms the page it opens.
  */
 export function useMyEvent(id: string) {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
   return useQuery({
-    queryKey: ['my-event', id],
-    enabled: !!id,
+    queryKey: ['my-event', id, uid],
+    enabled: !!id && !!uid,
     queryFn: async () => {
+      // Owner-scoped like the list: without it, any published event's id
+      // opened the planning page for an event the reader does not own.
       const { data, error } = await supabase
         .from('events')
-        .select(
-          'id,title,description,event_date,location,status,source,budget_min,budget_max,currency,payment_type,payment_terms_note,event_type:event_types(key,name)',
-        )
+        .select(MY_EVENT_COLUMNS)
         .eq('id', id)
+        .eq('posted_by', uid as string)
+        .is('deleted_at', null)
         .maybeSingle();
       if (error) throw error;
       return (data ?? null) as unknown as MyEventDetailModel | null;
@@ -1380,18 +1550,61 @@ export function useEventTypeOptions() {
 }
 
 // ---------- Escrow / Payments ----------
+const ESCROW_LIST_SELECT =
+  'id,status,created_at,gross_amount,net_payout_amount,agreed_amount,commission_amount,' +
+  'psp_fee_amount,advance_amount,balance_amount,advance_release_due_at,advance_released_at,' +
+  'balance_released_at,auto_release_due_at,timers_frozen_at,client_confirmed_at,failure_reason,' +
+  'currency,booking_id,vendor_id,bookings(reference_no,status,event_date),vendors(business_name)';
+
+/**
+ * Every escrow the signed-in client funded, newest first.
+ *
+ * Scoped to `client_id` on purpose: `escrow_read` also admits vendor owners,
+ * so without the filter a client who owns a vendor saw their customers'
+ * escrows here (with a dispute button on each). One escrow per booking keeps
+ * the whole list small, so the page filters, sorts and pages it in memory.
+ */
 export function useEscrow() {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
   return useQuery({
-    queryKey: ['escrow'],
-    queryFn: async () => {
+    queryKey: ['escrow', uid],
+    enabled: !!uid,
+    queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .from('escrow_transactions')
-        .select(
-          'id,status,gross_amount,net_payout_amount,agreed_amount,advance_amount,balance_amount,advance_release_due_at,auto_release_due_at,currency,booking_id,bookings(reference_no),vendors(business_name)',
-        )
-        .order('created_at', { ascending: false });
+        .select(ESCROW_LIST_SELECT)
+        .eq('client_id', uid!)
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
       if (error) throw error;
-      return (data ?? []) as EscrowModel[];
+      return (data ?? []) as unknown as EscrowModel[];
+    },
+  });
+}
+
+/**
+ * The client's refunds that actually went out (`completed` only: a
+ * `settlement_recorded` refund still awaits a second admin's sign-off), for
+ * the Escrow page's "Refunded to you" figure. A partial refund's amount lives only here, not on
+ * the escrow row. Under the `['escrow', …]` key so the page's realtime
+ * refresh covers it.
+ */
+export function useEscrowRefunds() {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
+  return useQuery({
+    queryKey: ['escrow', uid, 'refunds'],
+    enabled: !!uid,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .from('refunds')
+        .select('amount,currency,status')
+        .eq('client_id', uid!)
+        .eq('status', 'completed')
+        .abortSignal(signal);
+      if (error) throw error;
+      return (data ?? []) as EscrowRefundModel[];
     },
   });
 }
@@ -1400,20 +1613,123 @@ export function useEscrow() {
  * One page of the client's payment history. Previously capped at 50 rows with
  * no way to reach the rest; pagination replaces the cap.
  */
-export function usePayments(params: PageParams) {
-  return useQuery(
-    pagedOptions(['payments'], params, () =>
-      paginate<PaymentModel>(
-        supabase
-          .from('payments')
-          .select('id,purpose,amount,currency,status,provider,provider_method,paid_at,created_at', {
-            count: 'exact',
-          }),
-        params,
-        { field: 'created_at', ascending: false },
-      ),
+const PAYMENT_LIST_SELECT =
+  'id,purpose,amount,currency,status,provider,provider_method,provider_ref,paid_at,created_at,' +
+  'booking_id,failure_reason,bookings(reference_no,vendors(business_name))';
+
+/**
+ * Filters the Payments page sends, both optional:
+ *   - `statuses`: comma-separated `payment_status` values (a tab can cover
+ *     two, e.g. pending + processing);
+ *   - `q`: a search over the provider reference, the booking code and the
+ *     vendor's name.
+ */
+export type PaymentListFilters = { statuses?: string; q?: string };
+
+/**
+ * Booking ids of the signed-in client's own bookings whose code or vendor
+ * name matches `term`. Two reads because PostgREST cannot OR a parent column
+ * with a column of an embedded table in one filter.
+ */
+async function bookingIdsMatching(term: string, signal?: AbortSignal): Promise<string[]> {
+  const pattern = toIlikePattern(term);
+  let byCodeQuery = supabase
+    .from('bookings')
+    .select('id')
+    .ilike('reference_no', pattern)
+    .limit(200);
+  let byVendorQuery = supabase
+    .from('bookings')
+    .select('id,vendors!inner(business_name)')
+    .ilike('vendors.business_name', pattern)
+    .limit(200);
+  if (signal) {
+    byCodeQuery = byCodeQuery.abortSignal(signal);
+    byVendorQuery = byVendorQuery.abortSignal(signal);
+  }
+  const [byCode, byVendor] = await Promise.all([byCodeQuery, byVendorQuery]);
+  if (byCode.error) throw byCode.error;
+  if (byVendor.error) throw byVendor.error;
+  return [
+    ...new Set([...(byCode.data ?? []), ...(byVendor.data ?? [])].map((b) => b.id as string)),
+  ];
+}
+
+/**
+ * One page of the signed-in client's payments, newest first by default.
+ *
+ * Scoped to `payer_id` on purpose. `payments_read` also lets a vendor owner
+ * read payments made on their bookings, so without it a person who is both a
+ * client and a vendor owner would see their customers' payments in "Your
+ * payment history".
+ */
+export async function fetchPayments(
+  uid: string,
+  params: PageParams,
+  filters: PaymentListFilters,
+  signal?: AbortSignal,
+): Promise<Paged<PaymentListModel>> {
+  let query = supabase
+    .from('payments')
+    .select(PAYMENT_LIST_SELECT, { count: 'exact' })
+    .eq('payer_id', uid);
+
+  const statuses = filters.statuses?.split(',').filter(Boolean) ?? [];
+  if (statuses.length) query = query.in('status', statuses);
+
+  const term = filters.q?.trim();
+  if (term) {
+    const ids = await bookingIdsMatching(term, signal);
+    // Inside an `or=(…)` tree commas and parens are syntax, so the reference
+    // pattern is double-quoted; quotes and backslashes are dropped from the
+    // term first so it cannot close that quote early.
+    const safe = term.replace(/["\\]/g, '');
+    const clauses = [`provider_ref.ilike."%${safe}%"`];
+    if (ids.length) clauses.push(`booking_id.in.(${ids.join(',')})`);
+    query = query.or(clauses.join(','));
+  }
+
+  if (signal) query = query.abortSignal(signal);
+  return paginate<PaymentListModel>(query.throwOnError() as unknown as PageQuery, params, {
+    field: 'created_at',
+    ascending: false,
+  });
+}
+
+export function usePayments(params: PageParams, filters: PaymentListFilters) {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
+  return useQuery({
+    // `['payments']` stays the prefix so existing invalidations still match.
+    ...pagedOptions(['payments', uid, filters], params, (signal) =>
+      fetchPayments(uid!, params, filters, signal),
     ),
-  );
+    enabled: !!uid,
+  });
+}
+
+/**
+ * Status, amount and currency of every payment the client has made: the
+ * summary strip and the tab counts are computed from these on the client.
+ * A client's payment history is short (a few per booking), so three columns
+ * of all of it is cheaper than a counts RPC and needs no migration.
+ */
+export function usePaymentTally() {
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
+  return useQuery({
+    queryKey: ['payments', uid, 'tally'],
+    enabled: !!uid,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .from('payments')
+        .select('status,amount,currency')
+        .eq('payer_id', uid!)
+        .abortSignal(signal);
+      if (error) throw error;
+      return (data ?? []) as PaymentTallyModel[];
+    },
+  });
 }
 
 /**
@@ -1850,32 +2166,27 @@ export function useLatestDeletionRequest() {
   });
 }
 
-export function useDashboardCounts() {
+/**
+ * Everything on the dashboard, from `client_dashboard_overview`.
+ *
+ * Keyed under `['dashboard-counts', …]` on purpose: every mutation that moves a
+ * dashboard figure (booking, quote, payment, notification read) already
+ * invalidates that prefix, so they keep refreshing this read without each one
+ * learning a new key. Errors throw rather than degrading to zeros — a tile
+ * reading "0" when the read failed tells the client something false.
+ */
+export function useClientDashboardOverview(days: number, granularity: 'day' | 'week' | 'month') {
   return useQuery({
-    queryKey: ['dashboard-counts'],
+    queryKey: ['dashboard-counts', 'overview', days, granularity],
     queryFn: async () => {
-      const [bookings, quotes, escrow, unread] = await Promise.all([
-        supabase
-          .from('bookings')
-          .select('id', { count: 'exact', head: true })
-          .in('status', ['requested', 'confirmed', 'in_progress']),
-        supabase
-          .from('quotations')
-          .select('id', { count: 'exact', head: true })
-          .eq('status', 'sent'),
-        supabase
-          .from('escrow_transactions')
-          .select('id', { count: 'exact', head: true })
-          .in('status', ['held', 'release_requested']),
-        getUnreadNotificationCount(),
-      ]);
-      return {
-        activeBookings: bookings.count ?? 0,
-        openQuotes: quotes.count ?? 0,
-        escrowHeld: escrow.count ?? 0,
-        unread,
-      };
+      const { data, error } = await supabase.rpc('client_dashboard_overview', {
+        p_days: days,
+        p_granularity: granularity,
+      });
+      if (error) throw error;
+      return data as ClientDashboardOverviewModel;
     },
+    placeholderData: keepPreviousData,
   });
 }
 

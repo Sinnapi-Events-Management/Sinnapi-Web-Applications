@@ -219,3 +219,6 @@ export const fonts = {
   body: '"Cormorant Garamond", Georgia, serif',
   heading: '"Cormorant Garamond", Georgia, serif',
 } as const;
+
+// The pale gold tonal pair (pill / initials) shared across kits.
+export { GOLD_TONE, goldToneSx } from './goldTone';

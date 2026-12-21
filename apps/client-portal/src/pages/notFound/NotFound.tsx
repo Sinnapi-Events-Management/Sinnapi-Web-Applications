@@ -11,8 +11,8 @@ export default function NotFound() {
           404
         </Typography>
         <Typography variant="h5">Page not found</Typography>
-        <Button component={RouterLink} to="/dashboard" variant="contained" sx={{ mt: 3 }}>
-          Back to dashboard
+        <Button component={RouterLink} to="/" variant="contained" sx={{ mt: 3 }}>
+          Go to home
         </Button>
       </Box>
     </Box>

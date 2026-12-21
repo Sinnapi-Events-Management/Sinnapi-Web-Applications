@@ -1,4 +1,4 @@
-import { Typography, type DataTableColumn } from '@sinnapi/ui';
+import { CopyableCode, type DataTableColumn } from '@sinnapi/ui';
 import {
   DocumentStatusChip,
   formatDocumentDate,
@@ -14,11 +14,7 @@ export function clientInvoiceColumns(today: string): DataTableColumn<ClientInvoi
       field: 'document_no',
       headerName: 'Number',
       sortable: true,
-      render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
-          {r.document_no}
-        </Typography>
-      ),
+      render: (r) => <CopyableCode value={r.document_no} label="invoice number" />,
     },
     { field: 'vendor', headerName: 'From', render: (r) => r.vendor_snapshot?.business_name ?? '—' },
     { field: 'title', headerName: 'For', render: (r) => r.title ?? '—' },
@@ -55,11 +51,7 @@ export function clientReceiptColumns(): DataTableColumn<ClientReceiptListRow>[] 
       field: 'document_no',
       headerName: 'Number',
       sortable: true,
-      render: (r) => (
-        <Typography variant="body2" sx={{ fontVariantNumeric: 'lining-nums tabular-nums' }}>
-          {r.document_no}
-        </Typography>
-      ),
+      render: (r) => <CopyableCode value={r.document_no} label="receipt number" />,
     },
     { field: 'vendor', headerName: 'From', render: (r) => r.vendor_snapshot?.business_name ?? '—' },
     { field: 'description', headerName: 'For', render: (r) => r.description },

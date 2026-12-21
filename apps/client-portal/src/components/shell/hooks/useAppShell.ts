@@ -4,7 +4,7 @@ import type { PortalAccount, PortalBrand } from '@sinnapi/ui/router';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/PersonOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { APP, NAV_SECTIONS } from '@/lib/config';
+import { APP, HOME_PATH, NAV_SECTIONS } from '@/lib/config';
 import { useAuth } from '@/auth/AuthProvider';
 import { useProfile } from '@/hooks/queries';
 import { useTopBarMessages } from './useTopBarMessages';
@@ -17,7 +17,7 @@ const BRAND: PortalBrand = {
   logoSrc: '/logo.png',
   logoDarkSrc: '/logo-light.png',
   iconSrc: '/logo-icon.ico',
-  homeTo: '/dashboard',
+  homeTo: HOME_PATH,
 };
 
 /**

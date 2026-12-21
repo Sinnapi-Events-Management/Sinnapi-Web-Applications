@@ -6,6 +6,7 @@ import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import StarOutlineIcon from '@mui/icons-material/StarOutline';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import DynamicFeedOutlinedIcon from '@mui/icons-material/DynamicFeedOutlined';
 import { VENDOR_DETAIL_TABS, type VendorDetailTab } from '../../schema';
 
 type Props = {
@@ -28,6 +29,7 @@ type Props = {
  */
 const TAB_META: Record<VendorDetailTab, Omit<DetailTabItem<VendorDetailTab>, 'value'>> = {
   overview: { label: 'Overview', icon: <StorefrontOutlinedIcon fontSize="small" /> },
+  posts: { label: 'Posts', icon: <DynamicFeedOutlinedIcon fontSize="small" /> },
   quotations: { label: 'Quotations', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
   packages: { label: 'Packages', icon: <LocalOfferOutlinedIcon fontSize="small" /> },
   offers: { label: 'Offers', icon: <LocalActivityOutlinedIcon fontSize="small" /> },

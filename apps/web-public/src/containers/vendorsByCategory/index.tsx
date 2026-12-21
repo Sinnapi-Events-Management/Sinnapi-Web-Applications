@@ -1,7 +1,7 @@
 import VendorLanding from '@/components/organisms/vendorLanding';
 import { CategoryLinkRail } from '@/components/molecules/categoryTile';
-import { getRankedCategories } from '@/lib/categories';
 import { titleize } from '@/lib/config/site';
+import { getServiceCategoryOptions } from '@/lib/queries';
 import JsonLd from '@/lib/seo/JsonLd';
 import { vendorItemListSchema, webPageGraph } from '@/lib/seo/schema';
 import { getVendorsByCategoryData } from './hooks/getVendorsByCategoryData';
@@ -18,7 +18,7 @@ export default async function VendorsByCategoryContainer({
 }) {
   const [vendors, categories] = await Promise.all([
     getVendorsByCategoryData(params.category),
-    getRankedCategories(),
+    getServiceCategoryOptions(),
   ]);
   const name = categories.find((c) => c.key === params.category)?.name ?? titleize(params.category);
 

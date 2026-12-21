@@ -38,3 +38,5 @@ coverage
 supabase/reset-admin-password.sql
 supabase/reset-client-password.sql
 supabase/reset-vendor-password.sql
+
+testing-accounts.md

@@ -1,5 +1,14 @@
 import { useMemo } from 'react';
-import { Alert, Box, DataTable, PageTitle, Pagination, Stack, StatusTabs } from '@sinnapi/ui';
+import {
+  Alert,
+  Box,
+  CopyableCode,
+  DataTable,
+  PageTitle,
+  Pagination,
+  Stack,
+  StatusTabs,
+} from '@sinnapi/ui';
 import { EmptyState } from '@sinnapi/ui/router';
 import {
   DocumentListCard,
@@ -83,7 +92,8 @@ export default function Documents() {
                   key={r.id}
                   title={r.vendor_snapshot?.business_name ?? 'Vendor'}
                   amount={r.status === 'void' ? '—' : formatOwed(r.balance_due, r.currency)}
-                  meta={`${r.document_no} · due ${formatDocumentDate(r.due_date)}`}
+                  // The number moved to the copy strip below, so it isn't shown twice.
+                  meta={`Due ${formatDocumentDate(r.due_date)}`}
                   chip={
                     <DocumentStatusChip
                       kind="invoice"
@@ -91,6 +101,7 @@ export default function Documents() {
                     />
                   }
                   onClick={() => d.openInvoice(r.id)}
+                  extra={<CopyableCode value={r.document_no} label="invoice number" />}
                 />
               ))}
               <Pager
@@ -134,9 +145,11 @@ export default function Documents() {
                   key={r.id}
                   title={r.vendor_snapshot?.business_name ?? 'Vendor'}
                   amount={formatDocumentMoney(r.amount, r.currency)}
-                  meta={`${r.document_no} · ${formatDocumentDate(r.payment_date)}`}
+                  // The number is in the copy strip below, so it isn't shown twice.
+                  meta={`Paid ${formatDocumentDate(r.payment_date)}`}
                   chip={<DocumentStatusChip kind="receipt" status={r.status} />}
                   onClick={() => d.openReceipt(r.id)}
+                  extra={<CopyableCode value={r.document_no} label="receipt number" />}
                 />
               ))}
               <Pager

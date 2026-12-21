@@ -113,6 +113,18 @@ export const portalThemeBase: ThemeOptions = {
       },
     },
     MuiCard: { styleOverrides: { root: { borderRadius: 12 } } },
+    // Outlined surfaces (feed cards, sidebars, section cards): a hairline plus a
+    // very soft 1px shadow, the Stripe / Linear way of lifting white cards off
+    // a light grey canvas. Dark mode keeps hairlines only, since a shadow on
+    // charcoal reads as a smudge.
+    MuiPaper: {
+      styleOverrides: {
+        outlined: {
+          boxShadow: '0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.03)',
+          [DARK]: { boxShadow: 'none' },
+        },
+      },
+    },
     MuiChip: {
       styleOverrides: {
         root: ({ ownerState }) => ({ borderRadius: 999, ...tonalChipInDark(ownerState) }),
@@ -137,17 +149,19 @@ export const portalThemeBase: ThemeOptions = {
 };
 
 /**
- * Light scheme warmed toward the secondary (gold) family: the page canvas is the
- * palest gold tint (`secondary.lightest`) while cards/paper stay white, so every
- * surface sits on a soft golden field and white content lifts off it. This is
- * the ambient 60% of the 60-30-10 balance.
+ * Light scheme: a cool light-grey canvas (#F7F8FA) with white cards and a
+ * cool hairline (#E6E8EC), the Stripe / Linear layering. Changed 2026-12-20:
+ * the earlier canvas, the palest gold tint (`secondary.lightest`), read as a
+ * dull beige behind white cards. Gold is now spent only on actions, active
+ * tabs and tags (well under 10% of the screen), which makes it stand out more.
  */
 export const portalLightPalette = {
   ...palette.light,
   background: {
     ...palette.light.background,
-    default: palette.light.secondary.lightest,
+    default: '#F7F8FA',
   },
+  divider: '#E6E8EC',
 };
 
 /**

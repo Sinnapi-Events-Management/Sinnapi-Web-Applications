@@ -11,6 +11,7 @@ import { hasAnyPerm } from '@/admin/permissions';
 import { useProfile } from '@/hooks/queries';
 import { useTopBarMessages } from './useTopBarMessages';
 import { useTopBarNotifications } from './useTopBarNotifications';
+import { useQueueCounts } from '@/pages/postsModeration/hooks/postsModerationApi';
 import logo from '@/assets/logo.png';
 import logoLight from '@/assets/logo-light.png';
 import logoIcon from '@/assets/logo-icon.ico';
@@ -68,11 +69,23 @@ export function useAppShell() {
     [name, roles, profile?.avatar_url, signOut, navigate],
   );
 
+  // Posts waiting for a decision. Same query the moderation page's tabs read,
+  // so the badge and the tab counts agree; only fetched for moderators.
+  const canModeratePosts = has('posts.moderate');
+  const postQueue = useQueueCounts(canModeratePosts);
+  const postsWaiting = postQueue.data
+    ? postQueue.data.held_posts + postQueue.data.hidden_posts + postQueue.data.held_comments
+    : 0;
+
   // The sidebar's own badges. Same two numbers the top bar shows, read from the
   // feeds rather than fetched again, so the two can never disagree.
   const badges = useMemo(
-    () => ({ notifications: notifications.unread, messages: messages.unread }),
-    [notifications.unread, messages.unread],
+    () => ({
+      notifications: notifications.unread,
+      messages: messages.unread,
+      posts: postsWaiting,
+    }),
+    [notifications.unread, messages.unread, postsWaiting],
   );
 
   return {

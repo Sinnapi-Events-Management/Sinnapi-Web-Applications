@@ -1,14 +1,11 @@
 import { one } from '@/lib/rel';
-import type { DirectoryProfile, ReviewModel, ReviewResponseRel } from '@/lib/types';
+import type { BookingReviewResponseRel, DirectoryProfile, ReviewModel } from '@/lib/types';
 import type { ReplyFilter, ReviewSort, StarFilter } from './reviewFilters';
 
 /**
- * Whether a review is one clients can actually see.
- *
- * Only `published` counts towards the vendor's standing. A review pulled for
- * moderation still belongs in the list — the vendor should know it exists, and
- * why their count moved — but folding it into the average would report a score
- * no client is being shown.
+ * Whether a review is one clients can actually see. Only `published` counts
+ * towards the vendor's standing; a review pulled by moderation still belongs in
+ * the list, so the vendor knows why their count moved.
  */
 export type ReviewVisibility = 'published' | 'pending' | 'hidden' | 'removed';
 
@@ -19,14 +16,31 @@ export type ReviewRow = {
   title: string | null;
   body: string | null;
   createdAt: string;
+  /** Set when the client changed the review after it was first posted. */
+  editedAt: string | null;
   /** The reviewer as the directory resolved them, or the generic fallback. */
   reviewer: string;
+  clientId: string | null;
   avatarUrl: string | null;
-  /** The vendor's published reply, or `null` while the review is unanswered. */
+  bookingId: string | null;
+  referenceNo: string | null;
+  eventTitle: string | null;
+  eventDate: string | null;
+  /** The vendor's live reply, or `null` while the review is unanswered. */
   reply: string | null;
+  /** When they replied — the edit date if they changed it since. */
+  replyAt: string | null;
   visibility: ReviewVisibility;
   /** True only for a published review — the ones carrying the public score. */
   isPublic: boolean;
+  /**
+   * A reply is owed: published and unanswered. The ONE rule for the To reply
+   * tab, its count, the rail figure and the card's gold edge (they used to
+   * disagree: the pinned count included reviews moderation had pulled).
+   */
+  needsReply: boolean;
+  /** This vendor has an open report on it, waiting for Sinnapi to decide. */
+  reportedOpen: boolean;
 };
 
 const VISIBILITIES: readonly string[] = ['published', 'pending', 'hidden', 'removed'];
@@ -35,17 +49,19 @@ function toVisibility(status: string): ReviewVisibility {
   return VISIBILITIES.includes(status) ? (status as ReviewVisibility) : 'published';
 }
 
+/** The live reply: a withdrawn one leaves a soft-deleted row behind. */
+function liveReply(rel: ReviewModel['review_responses']): BookingReviewResponseRel | null {
+  const rows = Array.isArray(rel) ? rel : rel ? [rel] : [];
+  return rows.find((row) => !row.deleted_at && row.body?.trim()) ?? null;
+}
+
 /**
- * Joins each review to its author and its reply.
+ * Joins each review to its author, its booking and its reply.
  *
- * The name is resolved from a directory map built once for the whole page
- * rather than looked up per card: RLS keeps the profile row out of the embed,
- * so a card that fetched its own reviewer would issue one request per review.
- *
- * A reviewer the directory could not resolve reads as "Client" rather than
- * blank — every reviewer has a completed booking with this vendor, so that is
- * a slow directory rather than a stranger, and a nameless card is worse than a
- * generic one.
+ * The name comes from a directory map built once for the page (RLS keeps the
+ * profile row out of the embed). An unresolved reviewer reads as "Client":
+ * every reviewer has a booking with this vendor, so that is a slow directory,
+ * not a stranger.
  */
 export function toReviewRows(
   reviews: ReviewModel[],
@@ -53,8 +69,10 @@ export function toReviewRows(
 ): ReviewRow[] {
   return reviews.map((review) => {
     const profile = review.client_id ? profiles[review.client_id] : undefined;
-    const response = one<ReviewResponseRel>(review.review_responses);
+    const reply = liveReply(review.review_responses);
     const visibility = toVisibility(review.status);
+    const isPublic = visibility === 'published';
+    const event = one(review.bookings?.events ?? null);
 
     return {
       id: review.id,
@@ -62,31 +80,38 @@ export function toReviewRows(
       title: review.title,
       body: review.body,
       createdAt: review.created_at,
+      editedAt: review.edited_at ?? null,
       reviewer: profile?.full_name || 'Client',
+      clientId: review.client_id,
       avatarUrl: profile?.avatar_url ?? null,
-      // An empty body is not a reply: the row can exist with nothing in it, and
-      // a card headed "Your response" above blank space would tell the vendor
-      // they had answered when they hadn't.
-      reply: response?.body?.trim() ? response.body : null,
+      bookingId: review.booking_id ?? null,
+      referenceNo: review.bookings?.reference_no ?? null,
+      eventTitle: event?.title ?? null,
+      eventDate: review.bookings?.event_date ?? null,
+      reply: reply?.body ?? null,
+      replyAt: reply ? (reply.edited_at ?? reply.created_at) : null,
       visibility,
-      isPublic: visibility === 'published',
+      isPublic,
+      needsReply: isPublic && !reply,
+      reportedOpen: (review.review_reports ?? []).some((r) => r.status === 'open'),
     };
   });
 }
 
 /**
- * Whether a review answers the toolbar's search term.
- *
- * Matched against the reviewer, the headline and the body — the three things a
- * vendor remembers a review by. Their own reply is deliberately not searched:
- * they wrote it, and matching on it would surface reviews whose text has
- * nothing to do with what was typed.
+ * Whether a review answers the search: reviewer, headline, body, event or
+ * booking code. Their own reply is not searched: they wrote it, and matching
+ * on it would surface reviews that have nothing to do with what was typed.
  */
 export function matchesReviewTerm(row: ReviewRow, term: string): boolean {
   const needle = term.trim().toLowerCase();
   if (!needle) return true;
 
-  return [row.reviewer, row.title ?? '', row.body ?? ''].join(' ').toLowerCase().includes(needle);
+  return [row.reviewer, row.title, row.body, row.eventTitle, row.referenceNo]
+    .map((field) => field ?? '')
+    .join(' ')
+    .toLowerCase()
+    .includes(needle);
 }
 
 export type ReviewQuery = {
@@ -98,7 +123,7 @@ export type ReviewQuery = {
 /** The three axes applied together, in the browser — none of them costs a request. */
 export function filterReviewRows(rows: ReviewRow[], query: ReviewQuery): ReviewRow[] {
   return rows.filter((row) => {
-    if (query.reply === 'awaiting' && row.reply !== null) return false;
+    if (query.reply === 'to-reply' && !row.needsReply) return false;
     if (query.reply === 'replied' && row.reply === null) return false;
     if (query.star !== 0 && row.rating !== query.star) return false;
     return matchesReviewTerm(row, query.term);
@@ -106,11 +131,8 @@ export function filterReviewRows(rows: ReviewRow[], query: ReviewQuery): ReviewR
 }
 
 /**
- * Sorts a copy, never the input.
- *
- * Score ties fall back to recency so the order is total: two 5★ reviews would
- * otherwise sit in whatever order the previous sort left them, and a list that
- * reshuffles under an unchanged control reads as a bug.
+ * Sorts a copy, never the input. Score ties fall back to recency so the order
+ * is total and the list never reshuffles under an unchanged control.
  */
 export function sortReviewRows(rows: ReviewRow[], sort: ReviewSort): ReviewRow[] {
   const newestFirst = (a: ReviewRow, b: ReviewRow) =>
@@ -125,13 +147,13 @@ export function sortReviewRows(rows: ReviewRow[], sort: ReviewSort): ReviewRow[]
 }
 
 /**
- * How many reviews sit under each reply tab.
- *
- * Counted on every row rather than on the searched set, so typing narrows the
- * list without rewriting the badges under the vendor's cursor — and so the
- * "Awaiting reply" tab always agrees with the figure in the KPI row above it.
+ * How many reviews sit under each tab, counted on every row rather than the
+ * searched set, so typing narrows the list without rewriting the badges.
  */
 export function toReplyCounts(rows: ReviewRow[]): Record<ReplyFilter, number> {
-  const replied = rows.reduce((total, row) => total + (row.reply ? 1 : 0), 0);
-  return { all: rows.length, awaiting: rows.length - replied, replied };
+  return {
+    'to-reply': rows.filter((row) => row.needsReply).length,
+    replied: rows.filter((row) => row.reply !== null).length,
+    all: rows.length,
+  };
 }

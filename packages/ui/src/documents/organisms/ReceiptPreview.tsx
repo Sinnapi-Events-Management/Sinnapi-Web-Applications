@@ -20,7 +20,14 @@ import { DocumentPaper } from './DocumentPaper';
  * when the receipt is linked, or the vendor's own outstanding figure when
  * it is standalone.
  */
-export function ReceiptPreview({ receipt }: { receipt: ReceiptView }) {
+export function ReceiptPreview({
+  receipt,
+  fluid,
+}: {
+  receipt: ReceiptView;
+  /** Fill the column instead of A4 width; see `DocumentPaper`. */
+  fluid?: boolean;
+}) {
   const cur = receipt.currency;
   const isVoid = receipt.status === 'void';
 
@@ -44,6 +51,7 @@ export function ReceiptPreview({ receipt }: { receipt: ReceiptView }) {
   return (
     <DocumentPaper
       documentNo={receipt.documentNo}
+      fluid={fluid}
       isVoid={isVoid}
       label={`Receipt ${receipt.documentNo}`}
     >

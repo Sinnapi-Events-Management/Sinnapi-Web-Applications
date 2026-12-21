@@ -28,6 +28,10 @@ export default function InboxTabs({ counts, value, onChange }: Props) {
       onChange={(_, next: InboxTab) => onChange(next)}
       variant="scrollable"
       scrollButtons="auto"
+      // Gold for the active tab, like every other tab row (portal colour rule:
+      // teal is for navigation only).
+      textColor="secondary"
+      indicatorColor="secondary"
       aria-label="Filter conversations by status"
       sx={{ minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none' } }}
     >

@@ -217,6 +217,10 @@ export function formatMoney(amount: number | null, currency: string | null): str
     return new Intl.NumberFormat('en-UG', {
       style: 'currency',
       currency: cur,
+      // "UGX 910,800", never the locale's "USh" (user's call, 2026-12-20, all
+      // apps): the code is what banks, mobile money and our printed documents
+      // use, and it matches the shared `formatAmount` in @sinnapi/ui.
+      currencyDisplay: 'code',
       maximumFractionDigits: cur === 'UGX' ? 0 : 2,
     }).format(amount);
   } catch {

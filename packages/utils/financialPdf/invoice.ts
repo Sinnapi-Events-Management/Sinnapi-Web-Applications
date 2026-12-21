@@ -30,7 +30,8 @@ function stampFor(invoice: InvoiceView, today: string): Stamp {
     case 'partially_paid':
       return { label: 'PARTLY PAID', fill: INK.warningTint, ink: INK.warningInk };
     case 'overdue':
-      return { label: 'OVERDUE', fill: INK.warningTint, ink: INK.warningInk };
+      // Red, as on screen (the app's Overdue chip and the paper stamp).
+      return { label: 'OVERDUE', fill: INK.voidTint, ink: INK.voidInk };
     case 'void':
       return { label: 'VOID', fill: INK.voidTint, ink: INK.voidInk };
     case 'draft':
@@ -97,6 +98,10 @@ function drawParties(pdf: jsPDF, invoice: InvoiceView, y: number): number {
   return Math.max(ly, ry) + 12;
 }
 
+const CELL_PAD_X = 8;
+const RULE_W = 0.7;
+const LAST_COLUMN = 3;
+
 function drawItems(pdf: jsPDF, invoice: InvoiceView, y: number): number {
   const cur = invoice.currency;
   const body = invoice.items.length
@@ -123,30 +128,42 @@ function drawItems(pdf: jsPDF, invoice: InvoiceView, y: number): number {
     // A row moves whole to the next page rather than splitting, so a wrapped
     // description never strands its second line under a repeated header.
     rowPageBreak: 'avoid',
+    // Same frame as the on-screen table (2026-12-20): a tinted head band, a
+    // clear rule between every row, an outer border, no inner vertical lines.
+    // jsPDF-autotable has no rounded table frame, so the PDF's corners are square.
     headStyles: {
       textColor: INK.muted,
+      fillColor: INK.tableHead,
       fontStyle: 'bold',
       fontSize: SIZE.label,
-      cellPadding: { top: 0, bottom: 7, left: 0, right: 0 },
-      lineColor: INK.ink,
-      lineWidth: { bottom: 1.1 },
+      cellPadding: { top: 7, bottom: 7, left: CELL_PAD_X, right: CELL_PAD_X },
+      lineColor: INK.rule,
     },
     bodyStyles: {
       textColor: INK.ink,
       fontSize: SIZE.body,
-      cellPadding: { top: 8, bottom: 8, left: 0, right: 0 },
-      lineColor: INK.hairline,
-      lineWidth: { bottom: 0.6 },
+      cellPadding: { top: 8, bottom: 8, left: CELL_PAD_X, right: CELL_PAD_X },
+      lineColor: INK.rule,
       valign: 'top',
     },
     columnStyles: {
-      0: { cellWidth: 'auto', cellPadding: { top: 8, bottom: 8, left: 0, right: 10 } },
-      1: { halign: 'right', cellWidth: 46 },
-      2: { halign: 'right', cellWidth: 92 },
-      3: { halign: 'right', cellWidth: 100 },
+      0: { cellWidth: 'auto' },
+      1: { halign: 'right', cellWidth: 52 },
+      2: { halign: 'right', cellWidth: 96 },
+      3: { halign: 'right', cellWidth: 104, fontStyle: 'bold' },
     },
     didParseCell: (data) => {
       if (data.section === 'head' && data.column.index > 0) data.cell.styles.halign = 'right';
+      const first = data.column.index === 0;
+      const last = data.column.index === LAST_COLUMN;
+      // A repeated head on a new page carries the top border, so every page's
+      // piece of the table is closed on all four sides.
+      data.cell.styles.lineWidth = {
+        top: data.section === 'head' ? RULE_W : 0,
+        bottom: RULE_W,
+        left: first ? RULE_W : 0,
+        right: last ? RULE_W : 0,
+      };
     },
   });
 

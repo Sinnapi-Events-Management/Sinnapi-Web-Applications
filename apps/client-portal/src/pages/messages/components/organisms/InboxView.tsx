@@ -1,0 +1,90 @@
+import { Alert, Stack } from '@sinnapi/ui';
+import { InboxLayout, InboxToolbar, ConversationListPanel } from '@sinnapi/ui/messaging';
+import ConversationThread from '@/components/messaging/ConversationThread';
+import { useMessagesPage } from '../../hooks/useMessagesPage';
+import { useNewConversation } from '../../hooks/useNewConversation';
+import StartConversationMenu from '../molecules/StartConversationMenu';
+import InboxTabs from '../molecules/InboxTabs';
+import VendorPickerDialog from './VendorPickerDialog';
+
+/**
+ * The full inbox, for when client↔vendor messaging is switched on: vendor
+ * threads and the support thread side by side, list on the left (one framed
+ * list with row lines), the open thread on the right; on phones the thread
+ * slides over the list.
+ *
+ * `useMessagesPage` owns the rows, filters and open thread (in the URL);
+ * `useNewConversation` owns starting one.
+ */
+export default function InboxView() {
+  const page = useMessagesPage();
+  const start = useNewConversation();
+
+  const master = (
+    <Stack spacing={2}>
+      <InboxToolbar
+        search={page.search}
+        audience="client"
+        typeFilter={page.typeFilter}
+        resultCount={page.rows.length}
+        action={
+          <StartConversationMenu
+            onMessageVendor={start.pickVendor}
+            onContactSupport={start.contactSupport}
+            busy={start.isBusy}
+            compact
+          />
+        }
+      />
+
+      <InboxTabs counts={page.counts} value={page.tab} onChange={page.setTab} />
+
+      <ConversationListPanel
+        rows={page.rows}
+        audience="client"
+        isLoading={page.isLoading}
+        error={page.error}
+        activeId={page.activeId}
+        onOpen={page.open}
+        isFiltered={page.isFiltered}
+        onClearFilters={page.clearAll}
+        emptyTitle="No conversations yet"
+        emptyDescription="Message a vendor you are working with, or ask the Sinnapi team a question."
+        emptyAction={
+          <StartConversationMenu
+            onMessageVendor={start.pickVendor}
+            onContactSupport={start.contactSupport}
+            busy={start.isBusy}
+          />
+        }
+      />
+    </Stack>
+  );
+
+  return (
+    <>
+      {/* Failures from starting a conversation surface here rather than inside
+          the dialog, because `contactSupport` has no dialog to fail in. */}
+      {start.error && !start.vendorPickerOpen && (
+        <Alert severity="error" onClose={start.clearError} sx={{ mb: 2 }}>
+          {start.error}
+        </Alert>
+      )}
+
+      <InboxLayout
+        master={master}
+        detail={<ConversationThread conversation={page.active} onClose={page.close} />}
+        detailOpen={!!page.active}
+        onCloseDetail={page.close}
+      />
+
+      <VendorPickerDialog
+        open={start.vendorPickerOpen}
+        onClose={start.closeVendorPicker}
+        onPick={start.messageVendor}
+        busy={start.isBusy}
+        error={start.error}
+      />
+    </>
+  );
+}

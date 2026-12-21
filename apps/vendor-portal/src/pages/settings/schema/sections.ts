@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalanceOutlined';
 import SecurityIcon from '@mui/icons-material/SecurityOutlined';
 import PrivacyTipIcon from '@mui/icons-material/PrivacyTipOutlined';
+import BlockIcon from '@mui/icons-material/Block';
 
 /**
  * The page's sections, in the order the rail lists them.
@@ -12,7 +13,7 @@ import PrivacyTipIcon from '@mui/icons-material/PrivacyTipOutlined';
  * `useUrlTab` represents by the *absence* of `?tab=`, so it is the entry that must
  * not be reordered once links exist.
  */
-export const SETTINGS_TABS = ['payouts', 'security', 'privacy'] as const;
+export const SETTINGS_TABS = ['payouts', 'security', 'blocked', 'privacy'] as const;
 
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
@@ -31,6 +32,7 @@ export type SettingsTabMeta = {
 export const SETTINGS_TAB_META: Record<SettingsTab, SettingsTabMeta> = {
   payouts: { label: 'Bank account', hint: 'Where your money is sent', icon: AccountBalanceIcon },
   security: { label: 'Security', hint: 'Password and your devices', icon: SecurityIcon },
+  blocked: { label: 'Blocked accounts', hint: 'People you blocked in Posts', icon: BlockIcon },
   privacy: { label: 'Privacy & data', hint: 'Export and erasure', icon: PrivacyTipIcon },
 };
 

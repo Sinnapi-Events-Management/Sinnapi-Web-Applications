@@ -7,6 +7,7 @@ import { useVendorCard } from '@/components/molecules/vendorCard/hooks/useVendor
 import VendorCardMedia from '@/components/molecules/vendorCard/atoms/VendorCardMedia';
 import RatingLine from '@/components/molecules/vendorCard/atoms/RatingLine';
 import VendorCardName from '@/components/molecules/vendorCard/atoms/VendorCardName';
+import PartnerSeal from '@/components/molecules/vendorCard/atoms/PartnerSeal';
 import { GOLD_FILL, goldFillLabel } from '@/lib/sx';
 import type { VendorListingModel } from '@/lib/types';
 
@@ -89,6 +90,7 @@ export default function FeaturedVendorCard({ vendor }: { vendor: VendorListingMo
           )}
 
           <VendorCardName name={vendor.business_name} />
+          {vendor.partner_plan && <PartnerSeal planKey={vendor.partner_plan} />}
 
           {vendor.base_city && (
             <Stack

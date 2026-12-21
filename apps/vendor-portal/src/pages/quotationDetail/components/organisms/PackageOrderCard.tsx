@@ -2,17 +2,18 @@ import {
   Alert,
   Button,
   QuotationLineItems,
-  SectionCard,
   Skeleton,
   Stack,
+  Typography,
   type QuotationPricing,
 } from '@sinnapi/ui';
-import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
+import { QuietPanel } from '@sinnapi/ui/router';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
 import PackageOrderLocks from '../molecules/PackageOrderLocks';
 import PackageApprovalDialog from '../molecules/PackageApprovalDialog';
 import { usePackageQuoteApproval } from '../../hooks/usePackageQuoteApproval';
+import { PACKAGE_ORDER_ANCHOR } from '../../hooks/useQuotationDetailPage';
 import { one } from '@/lib/rel';
 import type { QuotationDetailModel, QuotationItemModel } from '@/lib/types';
 
@@ -46,11 +47,10 @@ export default function PackageOrderCard({ quotation, items, pricing }: Props) {
   const eventType = one<{ id: string; name: string }>(quotation.event_types);
 
   return (
-    <SectionCard
-      title="Package order awaiting your approval"
-      icon={<ShoppingBagOutlinedIcon />}
-      subtitle="The client ordered this at your published price. Approve it or decline it."
-    >
+    <QuietPanel id={PACKAGE_ORDER_ANCHOR} title="Package order to approve">
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        The client ordered this at your published price. Approve it or decline it.
+      </Typography>
       <Stack spacing={2.5}>
         {approval.terms?.package_changed && (
           <Alert severity="warning">
@@ -125,6 +125,6 @@ export default function PackageOrderCard({ quotation, items, pricing }: Props) {
         onCancel={approval.cancel}
         onConfirm={() => void approval.confirm()}
       />
-    </SectionCard>
+    </QuietPanel>
   );
 }

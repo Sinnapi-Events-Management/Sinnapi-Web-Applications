@@ -3,9 +3,10 @@ import AuthLayout from '@/components/auth/AuthLayout';
 import SignInForm from '@/components/auth/SignInForm';
 import { safeReturnTo } from '@/auth/returnTo';
 import { useSignIn } from './hooks/useSignIn';
+import { HOME_PATH } from '@/lib/config';
 
 /** Where an already-signed-in visitor lands when the URL names no `returnTo`. */
-const DEFAULT_DESTINATION = '/dashboard';
+const DEFAULT_DESTINATION = HOME_PATH;
 
 /**
  * A signed-in visitor is sent on, and `returnTo` is honoured here as well as
@@ -20,9 +21,9 @@ const DEFAULT_DESTINATION = '/dashboard';
  * instead of `/payments/return`, with the payment's ids gone from the URL.
  */
 export default function SignIn() {
-  const { redirectToDashboard } = useSignIn();
+  const { redirectHome } = useSignIn();
   const [params] = useSearchParams();
-  if (redirectToDashboard) {
+  if (redirectHome) {
     return <Navigate to={safeReturnTo(params.get('returnTo'), DEFAULT_DESTINATION)} replace />;
   }
   return (

@@ -44,6 +44,8 @@ export type ThreadPanelProps = {
   composerSlot?: React.ReactNode;
   /** Rendered above the thread — banners that apply to the whole conversation. */
   banner?: React.ReactNode;
+  /** Starts the composer's draft (see `ThreadComposerProps.prefill`). */
+  composerPrefill?: { text: string; key: number } | null;
 
   /** Shown in the desktop detail column before a conversation is picked. */
   placeholderTitle?: string;
@@ -104,6 +106,7 @@ export function ThreadPanel({
   headerChildren,
   composerSlot,
   banner,
+  composerPrefill,
   placeholderTitle = 'Select a conversation',
   placeholderDescription = 'Pick a thread on the left to read its history and reply.',
   emptyHint,
@@ -164,6 +167,7 @@ export function ThreadPanel({
             onAttachFiles={onAttachFiles}
             onRemoveAttachment={onRemoveAttachment}
             disabledReason={disabledReason}
+            prefill={composerPrefill}
           />
         )}
       </Box>

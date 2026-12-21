@@ -11,6 +11,7 @@ import CategoryChips from './atoms/CategoryChips';
 import VendorCardMedia from './atoms/VendorCardMedia';
 import RatingLine from './atoms/RatingLine';
 import VendorCardName from './atoms/VendorCardName';
+import PartnerSeal from './atoms/PartnerSeal';
 
 /**
  * Presentational Server Component for a single vendor in a listing grid.
@@ -76,6 +77,7 @@ export default function VendorCard({
         </Box>
         <CardContent sx={{ width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <VendorCardName name={vendor.business_name} />
+          {vendor.partner_plan && <PartnerSeal planKey={vendor.partner_plan} />}
           {vendor.base_city && (
             <Stack
               direction="row"

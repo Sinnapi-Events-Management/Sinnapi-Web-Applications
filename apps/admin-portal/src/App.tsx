@@ -45,6 +45,8 @@ import Rbac from '@/pages/rbac';
 import BlockedAccounts from '@/pages/blockedAccounts';
 import ReviewsModeration from '@/pages/reviewsModeration';
 import MessagingModeration from '@/pages/messagingModeration';
+import PostsModeration from '@/pages/postsModeration';
+import PostModerationCase from '@/pages/postModerationCase';
 import NotificationTemplates from '@/pages/notificationTemplates';
 import Newsletters from '@/pages/newsletters';
 import NewsletterDetail from '@/pages/newsletterDetail';
@@ -171,6 +173,8 @@ export default function App() {
             element={g('security.access.read', <BlockedAccounts />)}
           />
 
+          <Route path="/posts" element={g('posts.moderate', <PostsModeration />)} />
+          <Route path="/posts/:id" element={g('posts.moderate', <PostModerationCase />)} />
           <Route
             path="/reviews-moderation"
             element={g('moderation.manage', <ReviewsModeration />)}

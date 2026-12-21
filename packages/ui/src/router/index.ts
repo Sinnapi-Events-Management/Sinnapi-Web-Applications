@@ -6,6 +6,10 @@ export * from './atoms/AppLink';
 export * from './atoms/BackButton';
 export * from './molecules/AuthSwitchPrompt';
 export * from './molecules/StatCard';
+// Quiet card + phone action bar shared by both portals' quotation pages.
+export * from './molecules/QuietPanel';
+export * from './molecules/StickyActionBar';
+export * from './molecules/RecordTabsPanel';
 export * from './organisms/EmptyState';
 export * from './organisms/portalShell';
 export * from './hooks/useAppLinkSx';

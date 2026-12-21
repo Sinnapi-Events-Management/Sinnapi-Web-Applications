@@ -15,6 +15,13 @@ export type RecordCardProps = {
   footer?: ReactNode;
   /** Makes the whole card one tap target. Omit for read-only records. */
   onClick?: () => void;
+  /**
+   * A strip under the tappable area for controls of its own, e.g. a booking
+   * code with a copy button. Rendered OUTSIDE the action area on purpose:
+   * that area is a <button>, and a button inside a button is invalid HTML
+   * that swallows the inner tap.
+   */
+  extra?: ReactNode;
 };
 
 /**
@@ -23,7 +30,7 @@ export type RecordCardProps = {
  * 390px screen hides the amount and status off the right edge, which are the
  * two things a vendor opened the list to see.
  */
-export function RecordCard({ title, amount, meta, chip, footer, onClick }: RecordCardProps) {
+export function RecordCard({ title, amount, meta, chip, footer, onClick, extra }: RecordCardProps) {
   const body = (
     <Stack spacing={0.75}>
       <Stack direction="row" justifyContent="space-between" spacing={1.5} alignItems="baseline">
@@ -74,6 +81,21 @@ export function RecordCard({ title, amount, meta, chip, footer, onClick }: Recor
         </CardActionArea>
       ) : (
         <Box sx={{ p: 1.75 }}>{body}</Box>
+      )}
+      {extra != null && (
+        <Box
+          sx={{
+            px: 1.75,
+            py: 0.25,
+            borderTop: 1,
+            borderColor: 'divider',
+            display: 'flex',
+            alignItems: 'center',
+            minHeight: 44,
+          }}
+        >
+          {extra}
+        </Box>
       )}
     </Card>
   );

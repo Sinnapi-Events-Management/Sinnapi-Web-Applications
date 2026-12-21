@@ -4,6 +4,7 @@ import SignUpForm from '@/components/auth/SignUpForm';
 import CheckInboxPanel from '@/components/auth/CheckInboxPanel';
 import { useSignUpForm } from '@/components/auth/hooks/useSignUpForm';
 import { useSignUp } from './hooks/useSignUp';
+import { HOME_PATH } from '@/lib/config';
 
 /**
  * Two screens behind one route: the registration form, then the confirmation
@@ -18,11 +19,11 @@ import { useSignUp } from './hooks/useSignUp';
  * owns the page's only h1.
  */
 export default function SignUp() {
-  const { redirectToDashboard } = useSignUp();
+  const { redirectHome } = useSignUp();
   const { control, error, loading, sentTo, submit, startOver, captcha, canSubmit } =
     useSignUpForm();
 
-  if (redirectToDashboard) return <Navigate to="/dashboard" replace />;
+  if (redirectHome) return <Navigate to={HOME_PATH} replace />;
 
   if (sentTo) {
     return (

@@ -542,7 +542,9 @@ export function usePackageQuoteTerms(id: string | null | undefined, enabled = tr
  * shape, and a runtime concatenation widens it to `string` — at which point the
  * inferred row becomes `GenericStringError` and the cast below stops compiling.
  */
-const QUOTATION_BOOKING_SELECT = 'id,reference_no,status,event_date,start_time,end_time,location';
+// `payment_type` / `payment_settled_at` feed the quote page's Paid step.
+const QUOTATION_BOOKING_SELECT =
+  'id,reference_no,status,event_date,start_time,end_time,location,payment_type,payment_settled_at';
 const QUOTATION_BOOKING_KEYED_SELECT =
   'id,reference_no,status,event_date,start_time,end_time,location,quotation_id';
 
@@ -763,7 +765,7 @@ export function useServiceCategories() {
         .from('service_categories')
         .select('id,name')
         .eq('is_active', true)
-        .order('sort_order', { ascending: true })
+        // A–Z by name everywhere (2026-12-13), not the admin's sort_order.
         .order('name', { ascending: true });
       if (error) throw error;
       return (data ?? []) as ServiceCategoryModel[];
@@ -1392,12 +1394,27 @@ export function useVendorReviews(vendorId?: string) {
     queryKey: ['v-reviews', vendorId],
     enabled: !!vendorId,
     queryFn: async () => {
-      const { data } = await supabase
+      // The error is thrown, not dropped: a failed read used to come back as an
+      // empty list, and the page told the vendor "No reviews yet".
+      // Reply dates and `deleted_at` are selected and the live reply is picked
+      // in JS (see `useBookingReview` for why a filter on the embed is wrong);
+      // a withdrawn reply used to show here as if it were still published.
+      // `bookings` gives each card its event and booking code.
+      const { data, error } = await supabase
         .from('reviews')
-        .select('id,rating,title,body,status,created_at,client_id,review_responses(id,body)')
+        .select(
+          'id,rating,title,body,status,created_at,edited_at,client_id,booking_id,' +
+            'review_responses(id,body,created_at,edited_at,deleted_at),' +
+            'bookings(reference_no,event_date,events(title)),' +
+            // RLS returns only this vendor's own reports, which is all the
+            // card needs: whether one of theirs is still open.
+            'review_reports(status)',
+        )
         .eq('vendor_id', vendorId!)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
-      return (data ?? []) as ReviewModel[];
+      if (error) throw error;
+      return (data ?? []) as unknown as ReviewModel[];
     },
   });
 }

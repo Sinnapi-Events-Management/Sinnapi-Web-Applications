@@ -1,5 +1,5 @@
 'use client';
-import { Stack, Alert, Box, Typography, Button } from '@mui/material';
+import { Stack, Alert, Box, Typography, Button, Paper } from '@mui/material';
 import ForumIcon from '@mui/icons-material/Forum';
 import { ConversationRow, ConversationRowSkeleton } from '../molecules/ConversationRow';
 import type { MessagingAudience } from '../conversationType';
@@ -73,11 +73,13 @@ export function ConversationListPanel({
 }: ConversationListPanelProps) {
   if (isLoading) {
     return (
-      <Stack spacing={1.25}>
+      <ListFrame>
         {Array.from({ length: 6 }).map((_, i) => (
-          <ConversationRowSkeleton key={i} />
+          <Box component="li" key={i} sx={ROW_LINE}>
+            <ConversationRowSkeleton />
+          </Box>
         ))}
-      </Stack>
+      </ListFrame>
     );
   }
 
@@ -108,21 +110,42 @@ export function ConversationListPanel({
   }
 
   return (
-    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-      <Stack spacing={1.25}>
-        {rows.map((c) => (
-          <Box component="li" key={c.id} sx={{ listStyle: 'none' }}>
-            <ConversationRow
-              conversation={c}
-              audience={audience}
-              active={c.id === activeId}
-              onOpen={onOpen}
-              typing={typingIn?.has(c.id)}
-              showTypeChip={showTypeChip}
-            />
-          </Box>
-        ))}
-      </Stack>
-    </Box>
+    <ListFrame>
+      {rows.map((c) => (
+        <Box component="li" key={c.id} sx={ROW_LINE}>
+          <ConversationRow
+            conversation={c}
+            audience={audience}
+            active={c.id === activeId}
+            onOpen={onOpen}
+            typing={typingIn?.has(c.id)}
+            showTypeChip={showTypeChip}
+          />
+        </Box>
+      ))}
+    </ListFrame>
+  );
+}
+
+/** A hairline under every row but the last; the frame closes the bottom. */
+const ROW_LINE = {
+  listStyle: 'none',
+  borderBottom: 1,
+  borderColor: 'divider',
+  '&:last-of-type': { borderBottom: 0 },
+} as const;
+
+/**
+ * One outlined surface holding the whole list, rows split by hairlines
+ * (2026-12-20, all three inboxes) — the WhatsApp / Messenger list rather than
+ * a stack of separate bordered cards with gaps between them.
+ */
+function ListFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
+      <Box component="ul" aria-label="Conversations" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {children}
+      </Box>
+    </Paper>
   );
 }

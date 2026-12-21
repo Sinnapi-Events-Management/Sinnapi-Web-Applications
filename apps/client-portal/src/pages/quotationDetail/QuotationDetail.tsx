@@ -1,60 +1,53 @@
-import { Box, DetailTabPanel, QueryState } from '@sinnapi/ui';
+import { Box, QueryState, QuotationActionDialog, Stack } from '@sinnapi/ui';
 import { BackButton, EmptyState } from '@sinnapi/ui/router';
-import { FEATURES } from '@sinnapi/utils/constants';
 import QuotationHero from './components/organisms/QuotationHero';
 import QuotationFeedbackBanner from './components/organisms/QuotationFeedbackBanner';
-import QuotationActionBar from './components/organisms/QuotationActionBar';
-import QuotationBookingBar from './components/organisms/QuotationBookingBar';
-import QuotationTabs from './components/molecules/QuotationTabs';
-import OverviewSection from './components/organisms/OverviewSection';
-import QuoteSection from './components/organisms/QuoteSection';
-import PaymentSection from './components/organisms/PaymentSection';
+import QuotationSummaryCard from './components/organisms/QuotationSummaryCard';
+import QuotationVendorCard from './components/organisms/QuotationVendorCard';
+import QuotationItemsCard from './components/organisms/QuotationItemsCard';
+import QuotationFactsCard from './components/organisms/QuotationFactsCard';
+import QuotationActivityPanel from './components/organisms/QuotationActivityPanel';
+import QuotationMobileActionBar from './components/organisms/QuotationMobileActionBar';
 import MessagesSection from './components/organisms/MessagesSection';
-import ProgressSection from './components/organisms/ProgressSection';
 import CreateBookingDialog from './components/organisms/CreateBookingDialog';
-import { useQuotationDetailPage } from './hooks/useQuotationDetailPage';
+import PackageOrderStatusCallout from './components/molecules/PackageOrderStatusCallout';
+import { QUOTATION_ACTIVITY_ANCHOR, useQuotationDetailPage } from './hooks/useQuotationDetailPage';
 
 /**
- * A single quotation as the client sees it: who it is from, what it covers,
- * what it costs, how it is to be paid, what has been said about it, and what
- * they can do about it.
+ * Two columns only from `lg`. Breakpoints go by window width, but the portal
+ * sidebar takes about 264px of it: at 900px a 340px rail left the main column
+ * about 200px wide (seen in the browser check, 2026-12-20).
+ */
+/** Clears the portal's fixed top bar; matches the vendor profile's sticky rail. */
+const RAIL_STICKY_TOP = 88;
+
+/**
+ * A single quotation as the client sees it (redesigned 2026-12-20: two columns,
+ * a sticky summary and quiet cards, as the user chose).
  *
- * Four things stay above the tabs and never move: the hero, which says which
- * quote this is; the last note on it, when there is one; the response bar; and
- * the booking bar. Those last two are the only parts of the page that *do*
- * anything. Everything below them is a record, split into five sections that
- * each fit a screen.
+ * LAYOUT
+ *   hero        which quote, from whom, and a stepper showing where it stands
+ *   note        the last word on it (a revision or decline reason), when there is one
+ *   main        what it covers → details → history / messages
+ *   rail        summary (total, payment split, next step) → vendor
  *
- * THE FEEDBACK BANNER IS ABOVE THE TABS FOR A REASON. Notes on a quotation live
- * in `quotation_status_history.reason`, rendered only by the status trail, in
- * the last tab. A client whose quote has read `revised` for three days had no
- * way to see what they themselves had asked for without going and finding it.
- * It now sits between the hero and the actions, which is both where the
- * question is asked and the order it should be answered in.
+ * From `lg` the rail is a sticky right column, so the price and the button stay
+ * in view while the client reads the line items. Below `lg` it is one column,
+ * and the rail's two cards split around the main content: the summary comes
+ * straight after the hero (the price and what to do are the first things
+ * wanted) and the vendor card last. Below `md` the leading button also moves to a sticky
+ * bottom bar.
  *
- * THE BOOKING BAR IS ABOVE THE TABS FOR THE SAME REASON. "Create booking" used
- * to live only on a card in Progress — the last tab, the one furthest right on
- * a bar that scrolls on a phone, and the one section the page describes to the
- * client as a record. An accepted quote is not finished: it has no date on it,
- * so nothing is on the vendor's calendar and there is nothing for escrow to
- * fund. Clients could not find the step that fixes that. It now takes the slot
- * the response bar vacates at the moment it vacates it — `accepted` is settled,
- * so the response bar renders nothing from then on — and the two read as one
- * place that always holds whatever is outstanding.
+ * The split works by making the rail `display: contents` on small screens, so
+ * its two cards become grid items in their own right and `order` places them.
+ * One tree, no duplicated components per breakpoint.
  *
- * The dialog behind it is mounted HERE rather than by either of the two cards
- * that open it. An inactive tab panel is unmounted, so a dialog owned by the
- * Progress card could only be opened from Progress — which is why the
- * quotations list's shortcut used to have to carry `?tab=progress&book=1` and
- * now needs only `?book=1`.
+ * Both dialogs are mounted here. "Accept" and "Create booking" are opened from
+ * the summary card or the sticky bar, and `?book=1` from the quotations list
+ * opens the booking dialog with nothing else on screen.
  *
- * This file is the composition and nothing else: it holds no condition about
- * when a card appears and does no arithmetic on the price.
- * `useQuotationDetailPage` owns the reads, every derived figure — including the
- * total — the open section, the note and the conversation. That matters more
- * than it looks: a page whose cards each read `quotation.total` for themselves
- * is a page where they can each be wrong separately, and the way that showed up
- * was all of them agreeing on zero.
+ * This file is composition only: `useQuotationDetailPage` owns the reads,
+ * every derived figure, the gating and the next step.
  */
 export default function QuotationDetail() {
   const {
@@ -68,10 +61,15 @@ export default function QuotationDetail() {
     pricing,
     offer,
     advance,
+    isLapsed,
     tab,
     setTab,
     feedback,
+    actions,
     booking,
+    next,
+    progress,
+    payment,
     conversation,
     messageVendor,
     pdf,
@@ -98,8 +96,8 @@ export default function QuotationDetail() {
             quotation={quotation}
             vendor={vendor}
             event={event}
-            pricing={pricing}
             pdf={pdf}
+            progress={progress}
           />
 
           <QuotationFeedbackBanner
@@ -108,62 +106,102 @@ export default function QuotationDetail() {
             isStarting={conversation.isStarting}
           />
 
-          <QuotationActionBar quotation={quotation} />
-
-          <QuotationBookingBar booking={booking} />
-
-          <QuotationTabs value={tab} onChange={setTab} unreadCount={conversation.unreadCount} />
-
-          <DetailTabPanel value="overview" active={tab} idPrefix="quotation">
-            <OverviewSection
-              quotation={quotation}
-              vendor={vendor}
-              vendorContact={vendorContact}
-              isVendorContactLoading={isVendorContactLoading}
-              event={event}
-              onMessageVendor={() => void messageVendor()}
-              isMessaging={conversation.isStarting}
-            />
-          </DetailTabPanel>
-          <DetailTabPanel value="quote" active={tab} idPrefix="quotation">
-            <QuoteSection
-              quotation={quotation}
-              items={items}
-              pricing={pricing}
-              offer={offer}
-              vendorName={vendor?.business_name ?? null}
-            />
-          </DetailTabPanel>
-          <DetailTabPanel value="payment" active={tab} idPrefix="quotation">
-            <PaymentSection
-              pricing={pricing}
-              advance={advance}
-              daysBefore={quotation.advance_release_days_before}
-            />
-          </DetailTabPanel>
-          {FEATURES.clientVendorMessaging && (
-            <DetailTabPanel value="messages" active={tab} idPrefix="quotation">
-              <MessagesSection
-                conversation={conversation.conversation}
-                vendorName={vendor?.business_name ?? 'the vendor'}
-                vendorId={quotation.vendor_id}
-                isLoading={conversation.isLoading}
-                isStarting={conversation.isStarting}
-                error={conversation.error}
-                onClearError={conversation.clearError}
-                onStart={() => void messageVendor()}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                lg: 'minmax(0, 1fr) 340px',
+                xl: 'minmax(0, 1fr) 380px',
+              },
+              columnGap: 3,
+              rowGap: { xs: 2, lg: 3 },
+              alignItems: 'start',
+            }}
+          >
+            {/* ── Main column ─────────────────────────────────────────── */}
+            <Stack spacing={{ xs: 2, lg: 3 }} sx={{ order: { xs: 2, lg: 0 }, minWidth: 0 }}>
+              <PackageOrderStatusCallout
+                quotation={quotation}
+                vendorName={vendor?.business_name ?? null}
+                bookingStage={booking.stage}
               />
-            </DetailTabPanel>
-          )}
-          <DetailTabPanel value="progress" active={tab} idPrefix="quotation">
-            <ProgressSection
-              quotationId={quotationId}
-              quotationStatus={quotation.status}
-              booking={booking}
-            />
-          </DetailTabPanel>
+              <QuotationItemsCard items={items} pricing={pricing} offer={offer} />
+              <QuotationFactsCard quotation={quotation} event={event} />
+              <QuotationActivityPanel
+                id={QUOTATION_ACTIVITY_ANCHOR}
+                quotationId={quotationId}
+                status={quotation.status}
+                tab={tab}
+                onTabChange={setTab}
+                unreadCount={conversation.unreadCount}
+                messages={
+                  <MessagesSection
+                    conversation={conversation.conversation}
+                    vendorName={vendor?.business_name ?? 'the vendor'}
+                    vendorId={quotation.vendor_id}
+                    isLoading={conversation.isLoading}
+                    isStarting={conversation.isStarting}
+                    error={conversation.error}
+                    onClearError={conversation.clearError}
+                    onStart={() => void messageVendor()}
+                  />
+                }
+              />
+            </Stack>
 
-          {/* Mounted by the page so both entry points reach it — see above. */}
+            {/* ── Right rail (sticky from lg; dissolved into the grid below) ── */}
+            <Box
+              component="aside"
+              aria-label="Quote summary"
+              sx={{
+                display: { xs: 'contents', lg: 'flex' },
+                flexDirection: 'column',
+                gap: 3,
+                position: { lg: 'sticky' },
+                top: { lg: RAIL_STICKY_TOP },
+                minWidth: 0,
+              }}
+            >
+              <Box sx={{ order: { xs: 1, lg: 0 }, minWidth: 0 }}>
+                <QuotationSummaryCard
+                  quotation={quotation}
+                  pricing={pricing}
+                  advance={advance}
+                  offer={offer}
+                  isLapsed={isLapsed}
+                  booking={booking.booking}
+                  payment={payment}
+                  next={next}
+                />
+              </Box>
+              <Box sx={{ order: { xs: 3, lg: 0 }, minWidth: 0 }}>
+                <QuotationVendorCard
+                  vendor={vendor}
+                  vendorId={quotation.vendor_id}
+                  vendorContact={vendorContact}
+                  isVendorContactLoading={isVendorContactLoading}
+                  onMessageVendor={() => void messageVendor()}
+                  isMessaging={conversation.isStarting}
+                />
+              </Box>
+            </Box>
+          </Box>
+
+          <QuotationMobileActionBar next={next} pricing={pricing} />
+
+          {/* Confirmation for Accept / Request changes / Cancel. */}
+          <QuotationActionDialog
+            action={actions.pending}
+            reference={quotation.reference_no}
+            reason={actions.reason}
+            onReasonChange={actions.setReason}
+            busy={actions.isBusy}
+            error={actions.error}
+            onConfirm={actions.confirm}
+            onCancel={actions.cancel}
+          />
+
           <CreateBookingDialog
             quotation={quotation}
             vendor={vendor}

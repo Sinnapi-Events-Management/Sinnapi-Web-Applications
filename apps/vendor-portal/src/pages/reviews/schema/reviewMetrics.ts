@@ -1,8 +1,7 @@
-import type { Kpi } from '@sinnapi/ui/analytics';
 import type { ReviewRow } from './reviewRows';
 import { STAR_SCORES } from './reviewFilters';
 
-/** Reviews newer than this are "recent" in the KPI row. */
+/** Reviews newer than this are "new" in the rating rail. */
 const RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** One score in the distribution, with its share of the published total. */
@@ -14,26 +13,20 @@ export type RatingBand = {
 };
 
 /**
- * The score a client sees on the public profile.
- *
- * Averaged over published reviews only. A review sitting in moderation is not
- * on the profile, so counting it here would put a number on this page that the
- * vendor could not find anywhere a client looks.
+ * The score a client sees on the public profile: published reviews only. A
+ * review in moderation is not on the profile, so counting it would put a
+ * number here the vendor could not find anywhere a client looks.
  */
 export function toAverageRating(rows: ReviewRow[]): number {
   const published = rows.filter((row) => row.isPublic);
   if (published.length === 0) return 0;
-
-  const total = published.reduce((sum, row) => sum + row.rating, 0);
-  return total / published.length;
+  return published.reduce((sum, row) => sum + row.rating, 0) / published.length;
 }
 
 /**
- * The five scores, highest first, always all five.
- *
- * A score nobody has given still gets its row: the gap between "no 1★ reviews"
- * and "1★ not shown" is the whole point of a distribution, and dropping empty
- * bands would also make the chart change height as reviews arrive.
+ * The five scores, highest first, always all five. A score nobody gave keeps
+ * its row: "no 1★ reviews" is the point of a distribution, and dropping empty
+ * bands would make the chart change height as reviews arrive.
  */
 export function toRatingBands(rows: ReviewRow[]): RatingBand[] {
   const published = rows.filter((row) => row.isPublic);
@@ -46,63 +39,27 @@ export function toRatingBands(rows: ReviewRow[]): RatingBand[] {
   });
 }
 
-/**
- * The four figures above the list.
- *
- * The average is *not* one of them: `KpiTile` rounds a `number` to the nearest
- * integer, which would print a hard-won 4.6 as "5" and a struggling 3.4 as "3".
- * It gets the display treatment on the breakdown card instead, where the
- * decimal survives and the star row can sit under it.
- *
- * Reply rate earns a tile over a second raw count because it is the one figure
- * here a vendor is graded on rather than dealt: the review count is whatever
- * clients decided to leave, but every unanswered review is a choice, and a
- * percentage is what makes "3 waiting" read as either fine or a problem.
- *
- * Deltas are all null — nothing here is a period total, so there is no previous
- * period to compare against, and inventing one would put a coloured arrow next
- * to a number that did not move.
- */
-export function toReviewKpis(rows: ReviewRow[], now: number): Kpi[] {
-  const published = rows.filter((row) => row.isPublic);
-  const replied = rows.filter((row) => row.reply !== null).length;
-  const awaiting = rows.length - replied;
-  const recent = rows.filter(
-    (row) => now - new Date(row.createdAt).getTime() <= RECENT_WINDOW_MS,
-  ).length;
+/** The three figures under the score in the rating rail. */
+export type ReviewStats = {
+  /** Published and unanswered — the same rule as the To reply tab. */
+  toReply: number;
+  /**
+   * Share of published reviews answered, or `null` with none. Over published
+   * reviews because those are the only ones a reply can be owed on; a pulled
+   * review left unanswered is not a missed reply.
+   */
+  replyRate: number | null;
+  /** Reviews received in the last 30 days. */
+  recent: number;
+};
 
-  return [
-    {
-      key: 'published',
-      label: 'Published reviews',
-      value: published.length,
-      format: 'number',
-      delta: null,
-      noDeltaLabel: 'All time',
-    },
-    {
-      key: 'awaiting',
-      label: 'Awaiting your reply',
-      value: awaiting,
-      format: 'number',
-      delta: null,
-      noDeltaLabel: 'Live total',
-    },
-    {
-      key: 'replyRate',
-      label: 'Reply rate',
-      value: rows.length ? replied / rows.length : 0,
-      format: 'percent',
-      delta: null,
-      noDeltaLabel: 'All time',
-    },
-    {
-      key: 'recent',
-      label: 'New in 30 days',
-      value: recent,
-      format: 'number',
-      delta: null,
-      noDeltaLabel: 'Rolling 30 days',
-    },
-  ];
+export function toReviewStats(rows: ReviewRow[], now: number): ReviewStats {
+  const published = rows.filter((row) => row.isPublic);
+  const answered = published.filter((row) => row.reply !== null).length;
+  return {
+    toReply: published.length - answered,
+    replyRate: published.length ? answered / published.length : null,
+    recent: rows.filter((row) => now - new Date(row.createdAt).getTime() <= RECENT_WINDOW_MS)
+      .length,
+  };
 }

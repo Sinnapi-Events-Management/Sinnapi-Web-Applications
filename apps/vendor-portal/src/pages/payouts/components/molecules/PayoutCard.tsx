@@ -1,9 +1,18 @@
-import { RecordCard, StatusChip, Typography, settlementMethodLabel } from '@sinnapi/ui';
+import {
+  CopyableCode,
+  RecordCard,
+  StatusChip,
+  Typography,
+  settlementMethodLabel,
+} from '@sinnapi/ui';
 import { formatDate, formatMoney } from '@/lib/config';
 import type { PayoutModel } from '@/lib/types';
 import { PAYOUT_KIND_LABEL } from '../../schema/Columns';
 
-/** One payment to the vendor on a phone: what it was for, how much, when, how. */
+/**
+ * One payment to the vendor on a phone: what it was for, how much, when, how,
+ * and the settlement reference to match against their statement, with copy.
+ */
 export default function PayoutCard({ payout: p }: { payout: PayoutModel }) {
   const paidOn = p.settled_at ?? p.completed_at;
   return (
@@ -18,6 +27,11 @@ export default function PayoutCard({ payout: p }: { payout: PayoutModel }) {
             Add your bank account in Settings so we can send this.
           </Typography>
         )
+      }
+      extra={
+        p.settlement_reference ? (
+          <CopyableCode value={p.settlement_reference} label="payout reference" />
+        ) : undefined
       }
     />
   );

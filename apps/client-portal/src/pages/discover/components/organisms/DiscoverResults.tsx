@@ -1,8 +1,11 @@
-import { Grid, Box, Alert, LoadMoreResults } from '@sinnapi/ui';
-import VendorCard from '@/components/vendor/VendorCard';
-import type { VendorSearchCardModel } from '@/lib/types';
-import VendorCardSkeleton from '../atoms/VendorCardSkeleton';
+import { Box, Alert, LoadMoreResults } from '@sinnapi/ui';
 import { EmptyState } from '@sinnapi/ui/router';
+import type { VendorSearchCardModel } from '@/lib/types';
+import { VENDOR_PAGE_SIZE } from '@/hooks/queries';
+import MarketplaceCardSkeleton from '@/components/marketplace/atoms/MarketplaceCardSkeleton';
+import { MARKETPLACE_GRID_SX } from '@/components/marketplace/schema/cardSx';
+import DiscoverVendorCard from '../molecules/DiscoverVendorCard';
+import type { VendorCardActions } from '../../hooks/useVendorCardActions';
 
 type DiscoverResultsProps = {
   vendors: VendorSearchCardModel[];
@@ -11,25 +14,20 @@ type DiscoverResultsProps = {
   isLoading: boolean;
   isRefreshing: boolean;
   isFiltered: boolean;
+  savedOnly: boolean;
   hasMore: boolean;
   isLoadingMore: boolean;
   onLoadMore: () => void;
+  onClearFilters: () => void;
+  actions: VendorCardActions;
 };
 
-/** One skeleton row, matching the page size the grid actually fetches. */
-const SKELETON_COUNT = 8;
-
-const GRID_ITEM = { xs: 12, sm: 6, md: 4, lg: 3 } as const;
+const GRID_SX = MARKETPLACE_GRID_SX;
 
 /**
- * The grid itself, plus the three states around it: first load, error, and no
- * matches.
- *
- * `isRefreshing` dims the current cards rather than replacing them with
- * skeletons. Changing a filter re-queries the server, and swapping a full grid
- * for placeholders on every keystroke makes the page jump and reads as though
- * the results were lost; keeping the stale cards visible and slightly faded
- * says "these are about to change" without the collapse.
+ * The grid itself, plus the states around it: first load, error, and no
+ * matches. `isRefreshing` dims the current cards rather than swapping them for
+ * skeletons, so changing a filter never collapses the page.
  */
 export default function DiscoverResults({
   vendors,
@@ -38,9 +36,12 @@ export default function DiscoverResults({
   isLoading,
   isRefreshing,
   isFiltered,
+  savedOnly,
   hasMore,
   isLoadingMore,
   onLoadMore,
+  onClearFilters,
+  actions,
 }: DiscoverResultsProps) {
   if (error) {
     return (
@@ -52,26 +53,36 @@ export default function DiscoverResults({
 
   if (isLoading) {
     return (
-      <Grid container spacing={3}>
-        {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
-          <Grid item {...GRID_ITEM} key={index}>
-            <VendorCardSkeleton />
-          </Grid>
+      <Box sx={GRID_SX}>
+        {Array.from({ length: VENDOR_PAGE_SIZE }).map((_, index) => (
+          <MarketplaceCardSkeleton key={index} />
         ))}
-      </Grid>
+      </Box>
     );
   }
 
   if (vendors.length === 0) {
+    if (savedOnly) {
+      return (
+        <EmptyState
+          title="No saved vendors here yet"
+          description="Tap the heart on any vendor to keep them on your shortlist. Saved vendors stay private to you."
+          ctaLabel="Browse all vendors"
+          onCta={onClearFilters}
+        />
+      );
+    }
     return isFiltered ? (
       <EmptyState
         title="No vendors match those filters"
         description="Try a different search term, or widen the category, location or price filters."
+        ctaLabel="Clear filters"
+        onCta={onClearFilters}
       />
     ) : (
       <EmptyState
         title="No vendors listed yet"
-        description="Verified providers appear here as they join the marketplace."
+        description="Approved providers appear here as they join the marketplace."
       />
     );
   }
@@ -79,19 +90,18 @@ export default function DiscoverResults({
   return (
     <>
       <Box
-        sx={{
-          opacity: isRefreshing ? 0.55 : 1,
-          transition: 'opacity .15s ease',
-        }}
+        sx={{ ...GRID_SX, opacity: isRefreshing ? 0.55 : 1, transition: 'opacity .15s ease' }}
         aria-busy={isRefreshing}
       >
-        <Grid container spacing={3}>
-          {vendors.map((vendor) => (
-            <Grid item {...GRID_ITEM} key={vendor.id}>
-              <VendorCard vendor={vendor} />
-            </Grid>
-          ))}
-        </Grid>
+        {vendors.map((vendor) => (
+          <DiscoverVendorCard
+            key={vendor.id}
+            vendor={vendor}
+            saved={actions.isSaved(vendor.id)}
+            onToggleSave={actions.toggleSaved}
+            onRequestQuote={actions.requestQuote}
+          />
+        ))}
       </Box>
 
       <LoadMoreResults

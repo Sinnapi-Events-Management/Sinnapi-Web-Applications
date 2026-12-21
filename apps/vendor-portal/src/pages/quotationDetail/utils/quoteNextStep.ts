@@ -1,6 +1,13 @@
+import type { QuotationPaymentState } from '@sinnapi/ui';
+
 /**
  * "What do I do now?" for one quotation, as data — the quotation twin of the
  * booking page's `nextStep`. Pure, so every state reads in one place.
+ *
+ * Since the 2026-12-20 redesign this only decides the words and the main
+ * button. Where the quote stands on its path is the shared
+ * `quotationMilestones` (drawn by `MilestoneStepper`), which the client's page
+ * uses too.
  */
 
 export type QuoteNextStepInput = {
@@ -17,17 +24,20 @@ export type QuoteNextStepInput = {
   clientNote: string | null;
   bookingStage: 'not-accepted' | 'bookable' | 'booked' | 'released';
   bookingId: string | null;
+  /** The booking's own status (`requested` = waiting for the vendor to confirm). */
+  bookingStatus: string | null;
+  /** Where the client's money stands; see `quotationPaymentState`. */
+  payment: QuotationPaymentState;
   canWithdraw: boolean;
 };
 
 export type QuotePrimary =
   | { kind: 'build'; label: string; title: string; prefill: boolean }
-  | { kind: 'tab'; tab: 'quote'; label: string }
+  /** Scroll to the package order card in the main column. */
+  | { kind: 'review'; label: string }
   | { kind: 'link'; to: string; label: string };
 
 export type QuoteNextStep = {
-  steps: string[];
-  current: number;
   tone: 'todo' | 'waiting' | 'ok' | 'stopped';
   title: string;
   body: string;
@@ -37,11 +47,8 @@ export type QuoteNextStep = {
   showWithdraw: boolean;
 };
 
-const STEPS = ['Request', 'Price sent', 'Accepted', 'Booked'];
-
 export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
   const base = {
-    steps: STEPS,
     quote: null as string | null,
     primary: null as QuotePrimary | null,
     showWithdraw: false,
@@ -53,16 +60,14 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
       if (i.quoteOrigin === 'package' && i.status === 'requested') {
         return {
           ...base,
-          current: 0,
           tone: 'todo',
           title: 'The client chose one of your packages',
           body: 'Check the order, then approve it or change the price.',
-          primary: { kind: 'tab', tab: 'quote', label: 'Review the order' },
+          primary: { kind: 'review', label: 'Review the order' },
         };
       }
       return {
         ...base,
-        current: 0,
         tone: 'todo',
         title: 'New request — send your price',
         body: 'Read what the client asked for, then tell them what it will cost.',
@@ -77,7 +82,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
     case 'revised':
       return {
         ...base,
-        current: 1,
         tone: 'todo',
         title: 'The client asked for changes',
         body: 'Change your price or items and send it again.',
@@ -96,7 +100,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
       if (i.isLapsed || i.status === 'expired') {
         return {
           ...base,
-          current: 1,
           tone: 'todo',
           title: 'Your price has expired',
           body: 'The client can no longer accept it. If you still want the job, send a new price.',
@@ -111,7 +114,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
       }
       return {
         ...base,
-        current: 1,
         tone: 'waiting',
         title: 'Waiting for the client',
         body:
@@ -128,19 +130,77 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
 
     case 'accepted':
       if (i.bookingStage === 'booked' && i.bookingId) {
-        return {
-          ...base,
-          current: STEPS.length,
-          tone: 'ok',
-          title: 'The client booked a date',
-          body: 'Open the booking to answer it and see the money.',
-          primary: { kind: 'link', to: `/bookings/${i.bookingId}`, label: 'Open the booking' },
+        const open = {
+          kind: 'link',
+          to: `/bookings/${i.bookingId}`,
+          label: 'Open the booking',
+        } as const;
+        if (i.bookingStatus === 'requested') {
+          return {
+            ...base,
+            tone: 'todo',
+            title: 'The client picked a date',
+            body: 'Open the booking to confirm the date, or decline if you are not free.',
+            primary: open,
+          };
+        }
+        if (i.bookingStatus === 'completed') {
+          return {
+            ...base,
+            tone: 'ok',
+            title: 'Job done',
+            body: 'This booking is complete.',
+            primary: open,
+          };
+        }
+        // Same words as the stepper's Paid step, so the two never disagree.
+        const byPayment: Partial<
+          Record<
+            QuotationPaymentState,
+            { tone: QuoteNextStep['tone']; title: string; body: string }
+          >
+        > = {
+          unpaid: {
+            tone: 'waiting',
+            title: 'Booked: waiting for payment',
+            body: 'The date is confirmed. We will tell you when the client pays.',
+          },
+          funded: {
+            tone: 'ok',
+            title: 'Paid: money with Sinnapi',
+            body: 'The client has paid. Sinnapi holds the money and pays it to you as agreed.',
+          },
+          flagged: {
+            tone: 'waiting',
+            title: 'Payment being checked',
+            body: 'Sinnapi is reviewing this payment. Open the booking for the details.',
+          },
+          refunded: {
+            tone: 'stopped',
+            title: 'Money returned to the client',
+            body: 'The payment for this booking was refunded. Open the booking for the details.',
+          },
+          partly_refunded: {
+            tone: 'stopped',
+            title: 'Part of the money was returned',
+            body: 'Part of the payment was refunded to the client. Open the booking for the details.',
+          },
+          direct: {
+            tone: 'ok',
+            title: 'Booked',
+            body: 'The client is paying you directly, so Sinnapi does not track this payment.',
+          },
         };
+        const copy = byPayment[i.payment] ?? {
+          tone: 'ok' as const,
+          title: 'Booked',
+          body: 'Open the booking to see the date and the money.',
+        };
+        return { ...base, ...copy, primary: open };
       }
       if (i.bookingStage === 'released') {
         return {
           ...base,
-          current: 3,
           tone: 'stopped',
           title: 'The booking from this quote ended',
           body: 'It was declined or cancelled. Open it to see why.',
@@ -151,7 +211,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
       }
       return {
         ...base,
-        current: 2,
         tone: 'waiting',
         title: 'Accepted — the client will pick a date',
         body: 'Nothing to do yet. When they book, you will get a booking request to answer.',
@@ -160,8 +219,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
     case 'declined':
       return {
         ...base,
-        steps: [],
-        current: 0,
         tone: 'stopped',
         title: 'The client declined this quote',
         body: i.clientNote ? 'This is what they said:' : 'Nothing more is needed from you.',
@@ -171,8 +228,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
     case 'voided':
       return {
         ...base,
-        steps: [],
-        current: 0,
         tone: 'stopped',
         title: 'This quote was cancelled',
         body: i.clientNote ? 'The reason given:' : 'Nothing more is needed from you.',
@@ -180,6 +235,6 @@ export function quoteNextStep(i: QuoteNextStepInput): QuoteNextStep {
       };
 
     default:
-      return { ...base, current: 0, tone: 'ok', title: 'Quote', body: '' };
+      return { ...base, tone: 'ok', title: 'Quote', body: '' };
   }
 }

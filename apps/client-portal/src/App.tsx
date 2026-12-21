@@ -11,6 +11,9 @@ import Terms from '@/pages/terms';
 import EscrowPolicy from '@/pages/escrowPolicy';
 import Privacy from '@/pages/privacy';
 
+import Posts from '@/pages/posts';
+import PostDetail from '@/pages/postDetail';
+import PostAuthor from '@/pages/postAuthor';
 import Dashboard from '@/pages/dashboard';
 import Discover from '@/pages/discover';
 import Offers from '@/pages/offers';
@@ -59,7 +62,14 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/dashboard" replace />} />
+          {/* Clients land on the feed (posts phase 4); the dashboard is one
+              click away in the nav. */}
+          <Route index element={<Navigate to="/posts" replace />} />
+          <Route path="/posts" element={<Posts />} />
+          <Route path="/posts/sinnapi" element={<PostAuthor kind="sinnapi" />} />
+          <Route path="/posts/people/:id" element={<PostAuthor kind="person" />} />
+          <Route path="/posts/businesses/:id" element={<PostAuthor kind="vendor" />} />
+          <Route path="/posts/:id" element={<PostDetail />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/offers" element={<Offers />} />

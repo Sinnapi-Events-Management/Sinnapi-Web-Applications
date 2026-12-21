@@ -6,10 +6,12 @@
 //       Validate every template against Meta's rules. No network.
 //   deno run -A scripts/whatsapp/templates.ts preview [trigger]
 //       Print messages filled with the sample values, as a phone would show them.
-//   deno run -A scripts/whatsapp/templates.ts sql > supabase/migrations/<ts>_whatsapp_templates.sql
-//       The seed migration. Rows go in SWITCHED OFF (is_active = false).
-//   deno run -A --env-file=supabase/functions/.env scripts/whatsapp/templates.ts submit
-//       Create every template on Meta (skips ones that already exist).
+//   deno run -A scripts/whatsapp/templates.ts sql [trigger-prefix] > supabase/migrations/<ts>_whatsapp_templates.sql
+//       The seed migration. Rows go in SWITCHED OFF (is_active = false). With a
+//       prefix (e.g. `post.`), only those templates.
+//   deno run -A --env-file=supabase/functions/.env scripts/whatsapp/templates.ts submit [trigger-prefix]
+//       Create every template on Meta (skips ones that already exist). With a
+//       prefix (e.g. `post.`), only those templates.
 //   deno run -A --env-file=supabase/functions/.env scripts/whatsapp/templates.ts status
 //       Show Meta's review status for each, and print the SQL that switches on
 //       the APPROVED ones. Run that SQL in the Supabase SQL editor.
@@ -116,7 +118,7 @@ function seedSql(compiled: Compiled[]): string {
 -- scripts/whatsapp/catalog.ts. Edit the catalog and regenerate into a NEW
 -- migration; never hand-edit this file.
 --
--- One WhatsApp template per trigger that sends an email today (${compiled.length}).
+-- One WhatsApp template per notification trigger (${compiled.length}).
 -- \`body_template\` holds the readable copy with named blanks; what Meta
 -- actually delivers is the approved template \`provider_template\`, whose
 -- numbered blanks {{1}}, {{2}}, … are filled from the payload keys in
@@ -265,15 +267,21 @@ switch (command) {
     }
     break;
   case 'sql':
-    console.log(seedSql(compiled));
+    // `sql post.` seeds only the templates whose trigger starts with that
+    // prefix, for a migration that adds a new group without restating the rest.
+    console.log(seedSql(compiled.filter((c) => !arg || c.spec.trigger.startsWith(arg))));
     break;
   case 'submit':
-    await submit(compiled);
+    // `submit post.` sends only that group, so a new feature's templates go
+    // to Meta without touching anything else on the account.
+    await submit(compiled.filter((c) => !arg || c.spec.trigger.startsWith(arg)));
     break;
   case 'status':
     await status(compiled);
     break;
   default:
-    console.error('usage: templates.ts check | preview [trigger] | sql | submit | status');
+    console.error(
+      'usage: templates.ts check | preview [trigger] | sql [prefix] | submit [prefix] | status',
+    );
     Deno.exit(1);
 }

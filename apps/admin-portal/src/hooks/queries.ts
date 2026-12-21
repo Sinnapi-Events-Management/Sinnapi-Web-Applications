@@ -80,7 +80,6 @@ import type {
   EventDetailModel,
   EventTypeModel,
   EventTypeOption,
-  ReviewReportModel,
   MessageFlagModel,
   NotificationTemplateModel,
   SettingModel,
@@ -1709,19 +1708,6 @@ export async function fetchQuotationDocument(quotationId: string): Promise<Quota
   return data as QuotationDocument;
 }
 
-export function useReviewReports() {
-  return useQuery({
-    queryKey: ['review-reports'],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from('review_reports')
-        .select('id,reason,status,created_at,reviews(id,rating,body,vendor_id)')
-        .order('created_at', { ascending: false });
-      return (data ?? []) as ReviewReportModel[];
-    },
-  });
-}
-
 export function useMessageFlags() {
   return useQuery({
     queryKey: ['message-flags'],
@@ -1822,7 +1808,7 @@ export function useServiceCategoriesAdmin(params: PageParams) {
       if (f.is_active) q = q.eq('is_active', f.is_active);
       if (f.parent_id) q = q.eq('parent_id', f.parent_id);
       if (f.search) q = q.or(refSearchClause(f.search));
-      return paginate<ServiceCategoryModel>(q, params, { field: 'sort_order', ascending: true });
+      return paginate<ServiceCategoryModel>(q, params, { field: 'name', ascending: true });
     }),
   );
 }
@@ -2741,7 +2727,13 @@ export function useAdminVendorPackageOffers(vendorId?: string) {
 
 /** The tab an operator is filtering the offers console by. */
 export type OfferStatusFilter =
-  'all' | 'live' | 'scheduled' | 'paused' | 'suspended' | 'ended' | 'exhausted';
+  | 'all'
+  | 'live'
+  | 'scheduled'
+  | 'paused'
+  | 'suspended'
+  | 'ended'
+  | 'exhausted';
 
 export type AdminOfferParams = PageParams & {
   search?: string;

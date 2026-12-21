@@ -1,106 +1,76 @@
-import { PageTitle, QueryState, Stack, Typography } from '@sinnapi/ui';
-import { EmptyState } from '@sinnapi/ui/router';
+import { Box, PageTitle, QueryState, Stack } from '@sinnapi/ui';
 import { ReviewComposerDialog } from '@sinnapi/ui/reviews';
-import ReviewQueueCard from './components/molecules/ReviewQueueCard';
 import { useReviews } from './hooks/useReviews';
+import ReviewsSummary from './components/organisms/ReviewsSummary';
+import ReviewsToolbar from './components/organisms/ReviewsToolbar';
+import ReviewsList, { ReviewsSkeleton } from './components/organisms/ReviewsList';
+import {
+  ReviewsAllCaughtUp,
+  ReviewsDoneBanner,
+  ReviewsFirstRun,
+  ReviewsTabEmpty,
+} from './components/organisms/ReviewsEmpty';
 
 /**
- * The client's ratings: the ones still owed, and the ones already left.
+ * My ratings (redesigned 2026-12-20, user's choices): a summary strip, then
+ * To rate / Rated tabs with search and sort, over one column of cards.
  *
- * WHAT THIS PAGE USED TO BE. First a read-only list that was always empty,
- * because nothing in the product could write a review — the booking page's
- * "Leave a review" button linked here, so a client followed it, read "No
- * reviews yet → View bookings", and arrived back where they started. Then two
- * titled section cards, each with a subtitle and a paragraph, over rows whose
- * only control was a button that opened a dialog.
+ * WHY A COLUMN. The old full-width cards put the vendor's name and the date
+ * some 2,000px apart on a desktop monitor. The page is capped at a readable
+ * width and centred, the same at every size, and the cards are designed for a
+ * phone first.
  *
- * WHAT IT IS NOW. The rows, with their stars on them. A client who lands here
- * sees the vendors they can rate and taps a star; nothing is read first, and
- * nothing is opened. The two groups are separated by one short line each
- * instead of a card apiece, because a heading that explains the list underneath
- * it is a heading on a list that was not clear enough.
+ * WHAT STAYED. Rating is still one tap on a big star, and the tap is the
+ * write. The words are still optional, behind a button, in the one shared
+ * `ReviewComposerDialog`. See the reviews kit for why both matter to the
+ * clients who asked for them.
  *
- * WHY THE OUTSTANDING ROWS LEAD. This page is read for one of two reasons and
- * only one of them is a task: either the client is doing the thing they were
- * asked to do, or they are looking back at what they said. The task goes first,
- * and its count is in its heading so a client with one rating left can see that
- * from the top.
- *
- * Layout only — `useReviews` owns the read, the split, the per-row write and
- * the composer, and the composer itself is the shared dialog the booking page
- * and the vendor profile also open.
+ * Layout only. `useReviews` owns the read, the split, the view, the writes and
+ * the composer.
  */
 export default function Reviews() {
-  const {
-    rows,
-    awaiting,
-    written,
-    outstanding,
-    isLoading,
-    error,
-    editing,
-    open,
-    close,
-    rate,
-    submit,
-    busyId,
-    saved,
-    rowError,
-    isSaving,
-    saveError,
-  } = useReviews();
+  const page = useReviews();
+  const { view, editing, summary } = page;
+  const searching = view.query !== '';
+
+  const renderTab = () => {
+    if (page.visible.length === 0) {
+      if (view.tab === 'to-rate' && !searching) {
+        return (
+          <ReviewsAllCaughtUp ratedCount={summary.rated} onSeeRated={() => view.setTab('rated')} />
+        );
+      }
+      return (
+        <ReviewsTabEmpty tab={view.tab} searching={searching} onClearSearch={view.clearSearch} />
+      );
+    }
+    return (
+      <Stack spacing={1.5}>
+        {/* The last waiting vendor was just rated: say so, without moving the rows. */}
+        {view.tab === 'to-rate' && summary.toRate === 0 && !searching && <ReviewsDoneBanner />}
+        <ReviewsList {...page} />
+      </Stack>
+    );
+  };
 
   return (
-    <>
+    <Box sx={{ maxWidth: 880, mx: 'auto', width: '100%' }}>
       <PageTitle title="My ratings" subtitle="Tap a star to rate a vendor you worked with." />
 
-      <QueryState isLoading={isLoading} error={error}>
-        {rows.length === 0 ? (
-          <EmptyState
-            title="Nothing to rate yet"
-            description="You can rate a vendor once your event starts."
-            ctaLabel="View bookings"
-            ctaHref="/bookings"
-          />
+      <QueryState
+        isLoading={page.isLoading}
+        error={page.error}
+        loadingFallback={<ReviewsSkeleton />}
+      >
+        {page.rows.length === 0 ? (
+          <ReviewsFirstRun />
         ) : (
-          <Stack spacing={1.5}>
-            {awaiting.length > 0 && (
-              <Typography variant="overline" color="text.secondary">
-                {outstanding > 0 ? `Rate these vendors (${outstanding})` : 'Just rated'}
-              </Typography>
-            )}
-
-            {awaiting.map((row) => (
-              <ReviewQueueCard
-                key={row.booking_id}
-                row={row}
-                onRate={rate}
-                onAddWords={open}
-                isSaving={busyId === row.booking_id}
-                justSaved={saved.includes(row.booking_id)}
-                error={rowError?.bookingId === row.booking_id ? rowError.message : null}
-              />
-            ))}
-
-            {/* Omitted entirely until there is a history, rather than shown as
-                a heading over an explanation of its own emptiness. */}
-            {written.length > 0 && (
-              <Typography variant="overline" color="text.secondary" sx={{ pt: 1 }}>
-                Already rated
-              </Typography>
-            )}
-
-            {written.map((row) => (
-              <ReviewQueueCard
-                key={row.booking_id}
-                row={row}
-                onRate={rate}
-                onAddWords={open}
-                isSaving={busyId === row.booking_id}
-                justSaved={saved.includes(row.booking_id)}
-                error={rowError?.bookingId === row.booking_id ? rowError.message : null}
-              />
-            ))}
+          <Stack spacing={{ xs: 2.5, md: 3 }}>
+            <ReviewsSummary summary={summary} />
+            <div>
+              <ReviewsToolbar tabs={page.tabs} view={view} />
+              {renderTab()}
+            </div>
           </Stack>
         )}
       </QueryState>
@@ -119,11 +89,11 @@ export default function Reviews() {
               }
             : null
         }
-        isBusy={isSaving}
-        error={saveError}
-        onSubmit={submit}
-        onClose={close}
+        isBusy={page.isSaving}
+        error={page.saveError}
+        onSubmit={page.submit}
+        onClose={page.close}
       />
-    </>
+    </Box>
   );
 }

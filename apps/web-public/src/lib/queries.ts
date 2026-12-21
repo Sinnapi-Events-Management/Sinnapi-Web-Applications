@@ -25,6 +25,7 @@ import type {
   CategoryOption,
   SuggestionRow,
   RecentActivity,
+  VendorPartnerModel,
 } from './types';
 
 // Public columns only — vendor email/phone are intentionally excluded everywhere.
@@ -76,6 +77,19 @@ export async function getVendorBySlug(slug: string): Promise<VendorDetailModel |
     .is('deleted_at', null)
     .maybeSingle();
   return (data as VendorDetailModel) ?? null;
+}
+
+/**
+ * The vendor's paid partner plan, or null when they are not a current paid
+ * partner (or on any failure: the seal is a bonus, never a reason to fail the
+ * page). The RPC decides "paid and current", so the page never re-derives it.
+ */
+export async function getVendorPartner(vendorId: string): Promise<VendorPartnerModel | null> {
+  const supa = createPublicClient();
+  if (!supa) return null;
+  const { data, error } = await supa.rpc('get_vendor_partner_public', { p_vendor_id: vendorId });
+  if (error) return null;
+  return ((data ?? []) as VendorPartnerModel[])[0] ?? null;
 }
 
 /**
@@ -306,9 +320,10 @@ export async function getServiceCategoryOptions(): Promise<CategoryOption[]> {
   const { data } = await supa
     .from('service_categories')
     .select('id,key,name')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true });
-  return (data ?? []) as CategoryOption[];
+    .eq('is_active', true);
+  // A–Z by name everywhere (2026-12-13), with the same collator as
+  // `getServiceCategories` so the order doesn't depend on DB collation.
+  return ((data ?? []) as CategoryOption[]).sort((a, b) => byName.compare(a.name, b.name));
 }
 
 /**

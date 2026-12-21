@@ -1,19 +1,19 @@
 /**
- * The vocabulary the review list is worked along.
+ * The vocabulary the review list is worked along (redesigned 2026-12-20).
  *
- * Three separate axes rather than one merged "filter": a vendor asks "what do I
- * still owe a reply to", "what did the unhappy clients say" and "which review
- * was that" as different questions, and collapsing them into a single control
- * would make each of them harder to ask.
+ * Three axes, not one merged filter: "what do I still owe a reply to", "what
+ * did the unhappy clients say" and "which review was that" are different
+ * questions. The tab answers the first, the star bars the second, search the
+ * third.
  */
 
-/** Whether a review has been answered — the axis this page exists to work. */
-export type ReplyFilter = 'all' | 'awaiting' | 'replied';
+/** The tabs. `to-reply` is published and unanswered only: see `ReviewRow.needsReply`. */
+export type ReplyFilter = 'to-reply' | 'replied' | 'all';
 
 export const REPLY_FILTERS: { value: ReplyFilter; label: string }[] = [
-  { value: 'all', label: 'All reviews' },
-  { value: 'awaiting', label: 'Awaiting reply' },
+  { value: 'to-reply', label: 'To reply' },
   { value: 'replied', label: 'Replied' },
+  { value: 'all', label: 'All' },
 ];
 
 /** A single score to narrow to, or `0` for every score. */
@@ -26,8 +26,7 @@ export type ReviewSort = 'newest' | 'oldest' | 'lowest' | 'highest';
 
 /**
  * "Lowest rated" sits above "Highest rated" on purpose. A vendor sorting by
- * score is almost always looking for the review that is costing them bookings,
- * not the one they already feel good about.
+ * score is almost always looking for the review that is costing them bookings.
  */
 export const REVIEW_SORTS: { value: ReviewSort; label: string }[] = [
   { value: 'newest', label: 'Newest first' },
@@ -35,3 +34,5 @@ export const REVIEW_SORTS: { value: ReviewSort; label: string }[] = [
   { value: 'lowest', label: 'Lowest rated' },
   { value: 'highest', label: 'Highest rated' },
 ];
+
+export const DEFAULT_SORT: ReviewSort = 'newest';

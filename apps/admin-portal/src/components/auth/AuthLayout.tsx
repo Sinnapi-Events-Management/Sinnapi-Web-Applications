@@ -20,7 +20,7 @@ export default function AuthLayout({
       </Grid>
 
       {/* children section - right column with form and title/subtitle, centered vertically and horizontally */}
-      <Grid item xs={12} md={6} lg={5} sx={{ bgcolor: 'secondary.lightest' }}>
+      <Grid item xs={12} md={6} lg={5} sx={{ bgcolor: 'background.default' }}>
         <Box
           sx={{
             minHeight: '100dvh',

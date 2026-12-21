@@ -58,6 +58,13 @@ export type ThreadComposerProps = {
   autoFocus?: boolean;
   /** `accept` for the file picker; mirrors the bucket's allowed mime types. */
   accept?: string;
+  /**
+   * Starts the draft for the user, e.g. a support quick topic ("I need help
+   * with a payment: "). Applied whenever `key` changes, into an empty draft or
+   * one still holding the previous prefill untouched — never over anything the
+   * user typed. The field is then focused with the caret at the end.
+   */
+  prefill?: { text: string; key: number } | null;
 };
 
 const DEFAULT_ACCEPT =
@@ -90,8 +97,28 @@ export function ThreadComposer({
   maxRows = 6,
   autoFocus = false,
   accept = DEFAULT_ACCEPT,
+  prefill = null,
 }: ThreadComposerProps) {
   const [value, setValue] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const lastPrefill = useRef('');
+
+  useEffect(() => {
+    if (!prefill) return;
+    setValue((current) =>
+      !current.trim() || current === lastPrefill.current ? prefill.text : current,
+    );
+    lastPrefill.current = prefill.text;
+    // After the value lands, so the caret goes to the end of the new text.
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+    // Keyed on `key`: the same topic picked twice still re-applies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.key]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -268,6 +295,7 @@ export function ThreadComposer({
           // The pill above owns the border and the focus ring, so the field
           // inside it must not draw a second one.
           InputProps={{ disableUnderline: true }}
+          inputRef={inputRef}
           inputProps={{ 'aria-label': 'Message' }}
           sx={{
             alignSelf: 'center',

@@ -1,4 +1,12 @@
-import { Box, Skeleton, PaymentWindowChip, RecordCard, StatusChip, Typography } from '@sinnapi/ui';
+import {
+  Box,
+  CopyableCode,
+  Skeleton,
+  PaymentWindowChip,
+  RecordCard,
+  StatusChip,
+  Typography,
+} from '@sinnapi/ui';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { formatDate, formatMoney } from '@/lib/config';
 import { bookingListHint, relativeDay } from '@/lib/bookingCopy';
@@ -16,7 +24,10 @@ type Props = {
 /**
  * One booking on a phone: who, for what, when (and how far away), how much,
  * where it stands — and, when there is one, the single thing to do about it.
- * The reference code is left to the booking page; nobody scans a list by it.
+ * The reference code sits in a slim strip under the card with a copy button
+ * (user's request, 2026-12-20), so a vendor can paste it into WhatsApp without
+ * opening the booking. It lives outside the tappable area, so copying never
+ * opens the booking.
  */
 export default function BookingCard({ booking: b, clientName, what, onOpen }: Props) {
   const when = relativeDay(b.event_date);
@@ -66,6 +77,9 @@ export default function BookingCard({ booking: b, clientName, what, onOpen }: Pr
         </>
       }
       onClick={onOpen}
+      extra={
+        b.reference_no ? <CopyableCode value={b.reference_no} label="booking code" /> : undefined
+      }
     />
   );
 }

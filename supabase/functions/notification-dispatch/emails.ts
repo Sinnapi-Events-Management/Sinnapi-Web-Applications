@@ -152,6 +152,17 @@ export function deepLink(audience: string, payload: Record<string, unknown>): st
   const conversationId = id('conversation_id');
   if (conversationId) return `${root}/messages/${conversationId}`;
 
+  // Posts. Every portal serves `/posts/:id` (admin's is the moderation case).
+  const postId = id('post_id');
+  if (postId) return `${root}/posts/${postId}`;
+
+  // A new follower: the followed profile's Followers tab.
+  const followTargetId = id('follow_target_id');
+  if (followTargetId && audience !== 'admin') {
+    const segment = payload.follow_target_kind === 'vendor' ? 'businesses' : 'people';
+    return `${root}/posts/${segment}/${followTargetId}?tab=followers`;
+  }
+
   return `${root}/`;
 }
 

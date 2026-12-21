@@ -95,6 +95,7 @@ export function PackageShowcase({
   const fallbackTierId = defaultTierId ?? defaultPackageTier(pkg)?.id ?? null;
 
   const [selectedTierId, setSelectedTierId] = useState<string | null>(fallbackTierId);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   // Re-seeds when the package itself changes — a list that swaps one package
   // for another under the same mounted showcase would otherwise keep pointing
@@ -123,8 +124,10 @@ export function PackageShowcase({
     onTierChange?.(tierId);
   };
 
+  // `useFlexGap`: spacing as `gap`, not child margins, so the action below can
+  // take `mt: 'auto'` — margin-based spacing would override it.
   const body = (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} useFlexGap sx={{ flex: 1, minWidth: 0 }}>
       <Stack direction="row" alignItems="flex-start" spacing={1.5}>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="h6" sx={{ lineHeight: 1.25 }}>
@@ -227,22 +230,43 @@ export function PackageShowcase({
         </Typography>
       )}
 
-      {tier && renderAction && <Box>{renderAction(tier, pricing, pricing.offer)}</Box>}
+      {/* Pinned to the card's foot: side by side in a grid, cards stretch to
+          the tallest one, and the buttons line up across the row however much
+          each package lists above them. */}
+      {tier && renderAction && (
+        <Box sx={{ mt: 'auto' }}>{renderAction(tier, pricing, pricing.offer)}</Box>
+      )}
     </Stack>
   );
 
   if (variant === 'plain') return body;
 
   return (
-    <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
-      {pkg.cover_image_url && (
+    // Fills its cell (height 100%) so cards in one grid row share a height;
+    // where the parent doesn't stretch, 100% of auto is auto and nothing changes.
+    <Paper
+      variant="outlined"
+      sx={{
+        borderRadius: 3,
+        overflow: 'hidden',
+        height: '100%',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {pkg.cover_image_url && !coverFailed && (
         <Box
           component="img"
           src={pkg.cover_image_url}
           alt=""
           loading="lazy"
+          // A deleted or mis-pointed file drops the cover instead of showing
+          // the browser's broken-image icon over a grey band.
+          onError={() => setCoverFailed(true)}
           sx={{
             display: 'block',
+            flexShrink: 0,
             width: '100%',
             // A fixed ratio rather than a fixed height: the same card sits in a
             // three-across grid on a desktop and full-bleed on a phone, and a
@@ -253,7 +277,9 @@ export function PackageShowcase({
           }}
         />
       )}
-      <Box sx={{ p: { xs: 2.5, sm: 3 } }}>{body}</Box>
+      <Box sx={{ p: { xs: 2.5, sm: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {body}
+      </Box>
     </Paper>
   );
 }
